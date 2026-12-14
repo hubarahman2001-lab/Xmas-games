@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16324f">
+<title>Snowball Fight controller</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../shared/firebase-config.js"></script>
+<script src="../shared/net.js"></script>
+<script src="../shared/kit.js"></script>
+<style>
+@font-face { font-family: 'Baloo 2'; font-weight: 400 800; src: url(../fonts/baloo-2.woff2) format('woff2'); font-display: swap; }
+:root { --ink: #16324f; --tc: #12b3c8; --ease: cubic-bezier(.32,.72,0,1); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Baloo 2', system-ui, sans-serif; color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(120% 70% at 50% 0%, #ffffff, #dcefff 55%, #b8dcf6); }
+.view { position: fixed; inset: 0; display: none; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+.view.on { display: flex; }
+h1 { margin: 8px 0 14px; font-size: 2.6rem; line-height: .95; color: #fff; -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
+.card { background: #fff; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink); padding: 16px; }
+label { display: block; font-weight: 800; margin: 8px 0 4px; }
+input { width: 100%; font: inherit; font-size: 1.4rem; font-weight: 700; padding: 8px 14px; border: 3px solid var(--ink); border-radius: 14px; outline: none; -webkit-user-select: text; user-select: text; }
+#code { letter-spacing: 8px; text-transform: uppercase; text-align: center; }
+.btn { width: 100%; margin-top: 14px; padding: 12px; font: inherit; font-size: 1.4rem; font-weight: 800; color: #fff; border: 3px solid var(--ink); border-radius: 18px;
+  background: linear-gradient(#45d3e4, #12b3c8); box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 #ffffff77; transition: transform .14s var(--ease); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.msg { min-height: 1.3em; font-weight: 700; color: #c8102e; margin: 8px 0 0; }
+.top { display: flex; align-items: center; gap: 10px; }
+.team { padding: 2px 14px; border-radius: 999px; color: #fff; background: var(--tc); border: 2px solid var(--ink); font-weight: 800; }
+.top b { font-size: 1.3rem; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ammo { display: flex; gap: 6px; } .ammo svg { width: 30px; height: 30px; transition: transform .2s var(--ease), opacity .2s; } .ammo svg.off { opacity: .2; transform: scale(.7); }
+#pad { flex: 1; margin: 12px 0; border-radius: 26px; border: 3px solid var(--ink); background: linear-gradient(#f4fbff, #d9ecfa); box-shadow: inset 0 0 0 6px #ffffff88; position: relative; overflow: hidden; }
+#pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-weight: 700; opacity: .65; pointer-events: none; }
+#status { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 2rem; font-weight: 800; pointer-events: none; }
+.moves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mv { height: 84px; border: 3px solid var(--ink); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 var(--ink); display: grid; place-items: center; transition: transform .1s; }
+.mv.down { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); background: #e3f6ff; }
+.mv svg { width: 44px; height: 44px; }
+body.hit #pad { animation: shake .4s; background: #ffd9de; } @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.copy { font-size: 10px; opacity: .5; text-align: center; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<section id="vJoin" class="view on">
+  <h1>Snowball<br>Fight</h1>
+  <div class="card">
+    <label for="code">Room code</label><input id="code" maxlength="5" autocomplete="off" inputmode="text">
+    <label for="name">Your name</label><input id="name" maxlength="12" autocomplete="nickname" placeholder="e.g. Sara">
+    <button id="joinBtn" class="btn">Join the fight</button>
+    <p id="msg" class="msg"></p>
+  </div>
+  <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
+</section>
+<section id="vPlay" class="view">
+  <div class="top"><span id="team" class="team">Team</span><b id="me"></b><div id="ammo" class="ammo"></div></div>
+  <div id="pad"><canvas id="pc"></canvas><div id="status">Waiting for the start...</div><div id="hint">Pull back from anywhere and let go to throw</div></div>
+  <div class="moves">
+    <button class="mv" data-mv="-1" aria-label="Move left"><svg viewBox="0 0 48 48"><path d="M30 8 12 24l18 16" fill="none" stroke="#16324f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="mv" data-mv="1" aria-label="Move right"><svg viewBox="0 0 48 48"><path d="m18 8 18 16-18 16" fill="none" stroke="#16324f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</section>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+  $('code').value = (qs.get('c') || '').toUpperCase(); $('name').value = localStorage.getItem('xmasName') || '';
+  let J = null, ammo = 3, live = false;
+  const ball = '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#fff" stroke="#16324f" stroke-width="3"/><path d="M9 12a7 7 0 0 1 6-5" stroke="#bcd8ef" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  const drawAmmo = () => $('ammo').innerHTML = [0, 1, 2].map(i => ball.replace('<svg', `<svg class="${i < ammo ? '' : 'off'}"`)).join('');
+  $('joinBtn').onclick = () => {
+    KIT.SFX.unlock(); const code = NET.cleanCode($('code').value), name = $('name').value.trim() || 'Elf';
+    if (code.length !== 5) return $('msg').textContent = 'Type the 5-letter code from the big screen.';
+    localStorage.setItem('xmasName', name); $('msg').textContent = 'Joining...';
+    J = NET.join(code, {
+      open: () => J.send({ t: 'name', name }),
+      error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
+      close: () => { $('status').textContent = 'The big screen closed the game.'; live = false; },
+      data: d => {
+        if (d.t === 'full') return $('msg').textContent = 'This game is full (40 players).';
+        if (d.t === 'hello') { document.documentElement.style.setProperty('--tc', d.color); $('team').textContent = d.name; $('me').textContent = name; $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); drawAmmo(); }
+        if (d.t === 'go') { $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = ''; }, 2700); }
+        if (d.t === 'ammo') { ammo = d.n; drawAmmo(); }
+        if (d.t === 'hit') { KIT.buzz([80, 40, 120]); document.body.classList.add('hit'); setTimeout(() => document.body.classList.remove('hit'), 450); }
+        if (d.t === 'got') KIT.buzz(30);
+        if (d.t === 'end') { live = false; $('status').textContent = d.draw ? 'A draw!' : d.win ? 'Your team won!' : 'Next time!'; }
+      },
+    });
+  };
+  // move buttons: hold to walk
+  let mv = 0; const sendMv = v => { if (mv === v) return; mv = v; J && J.send({ t: 'in', mv }); };
+  document.querySelectorAll('.mv').forEach(b => {
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); sendMv(+b.dataset.mv); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => { b.classList.remove('down'); if (mv === +b.dataset.mv) sendMv(0); }));
+  });
+  // slingshot pad
+  const pad = $('pad'), pc = $('pc'), c = pc.getContext('2d'); let drag = null;
+  function size() { const r = pad.getBoundingClientRect(), d = devicePixelRatio || 1; pc.width = r.width * d; pc.height = r.height * d; c.setTransform(d, 0, 0, d, 0, 0); paint(); }
+  function paint() {
+    const r = pad.getBoundingClientRect(); c.clearRect(0, 0, r.width, r.height); if (!drag) return;
+    const dx = drag.x - drag.sx, dy = drag.y - drag.sy, p = Math.min(1, Math.hypot(dx, dy) / 160);
+    c.strokeStyle = '#16324f'; c.lineWidth = 5; c.lineCap = 'round'; c.setLineDash([2, 12]); c.beginPath(); c.moveTo(drag.sx, drag.sy); c.lineTo(drag.x, drag.y); c.stroke(); c.setLineDash([]);
+    const ex = drag.sx - dx * 1.3, ey = drag.sy - dy * 1.3; c.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--tc'); c.lineWidth = 10 + p * 8;
+    c.beginPath(); c.moveTo(drag.sx, drag.sy); c.lineTo(ex, ey); c.stroke();
+    const a = Math.atan2(ey - drag.sy, ex - drag.sx); c.beginPath(); c.moveTo(ex + Math.cos(a) * 20, ey + Math.sin(a) * 20); c.lineTo(ex + Math.cos(a + 2.4) * 22, ey + Math.sin(a + 2.4) * 22); c.lineTo(ex + Math.cos(a - 2.4) * 22, ey + Math.sin(a - 2.4) * 22); c.fillStyle = c.strokeStyle; c.fill();
+    c.fillStyle = '#fff'; c.strokeStyle = '#16324f'; c.lineWidth = 3; c.beginPath(); c.arc(drag.x, drag.y, 22, 0, 7); c.fill(); c.stroke();
+    c.font = '800 16px "Baloo 2"'; c.fillStyle = '#16324f'; c.textAlign = 'center'; c.fillText(Math.round(p * 100) + '%', drag.x, drag.y - 32);
+  }
+  addEventListener('resize', size); setTimeout(size, 50);
+  pad.addEventListener('pointerdown', e => { const r = pad.getBoundingClientRect(); drag = { sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top }; pad.setPointerCapture(e.pointerId); size(); });
+  pad.addEventListener('pointermove', e => { if (!drag) return; const r = pad.getBoundingClientRect(); drag.x = e.clientX - r.left; drag.y = e.clientY - r.top; paint(); });
+  pad.addEventListener('pointerup', () => {
+    if (!drag) return; const dx = drag.sx - drag.x, dy = drag.sy - drag.y, p = Math.min(1, Math.hypot(dx, dy) / 160); drag = null; paint();
+    if (p < .12 || !J) return;
+    if (!live || ammo < 1) { $('hint').textContent = !live ? 'Wait for the start' : 'Out of snowballs, making more...'; return; }
+    J.send({ t: 'throw', x: dx, y: dy, p }); KIT.buzz(15); $('hint').textContent = 'Pull back from anywhere and let go to throw';
+  });
+})();
+</script>
+</body>
+</html>

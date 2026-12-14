@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowball Fight</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="../shared/firebase-config.js"></script>
+<script src="../shared/net.js"></script>
+<script src="../shared/kit.js"></script>
+<style>
+@font-face { font-family: 'Baloo 2'; font-weight: 400 800; src: url(../fonts/baloo-2.woff2) format('woff2'); font-display: swap; }
+:root { --ink: #16324f; --ice: #eaf6ff; --holly: #e8384f; --frost: #12b3c8; --ease: cubic-bezier(.32,.72,0,1); }
+* { box-sizing: border-box; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe8fb; font-family: 'Baloo 2', system-ui, sans-serif; color: var(--ink); }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.btn { white-space: nowrap; font: inherit; font-weight: 800; font-size: 1.5rem; color: #fff; padding: 12px 34px; border: 3px solid var(--ink); border-radius: 18px; cursor: pointer;
+  background: linear-gradient(#ff6a7c, var(--holly)); box-shadow: 0 6px 0 var(--ink), inset 0 3px 0 #ffffff66; transition: transform .16s var(--ease); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink), inset 0 3px 0 #ffffff66; }
+.btn:disabled { filter: grayscale(.7) opacity(.6); cursor: default; }
+.icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink); cursor: pointer; display: grid; place-items: center; }
+#lobby { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 28px; padding: 36px 48px; z-index: 5;
+  background: radial-gradient(90% 70% at 30% 20%, #ffffffee, #e4f3ffcc 60%, #cfe8fbaa); transition: opacity .4s var(--ease); }
+#lobby.off { opacity: 0; pointer-events: none; }
+h1 { margin: 0; font-size: clamp(3rem, 6vw, 5.4rem); line-height: .9; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); }
+h1 small { display: block; font-size: .32em; -webkit-text-stroke: 0; color: var(--ink); text-shadow: none; letter-spacing: 1px; margin-top: 10px; }
+.card { background: #fff; border: 3px solid var(--ink); border-radius: 26px; box-shadow: 0 6px 0 var(--ink); padding: 20px; }
+.qr { width: min(100%, 36vh); aspect-ratio: 1; margin: 0 auto; } .qr svg { width: 100%; height: 100%; display: block; }
+.code { display: flex; gap: 6px; justify-content: center; margin: 12px 0 4px; }
+.code span { width: 48px; height: 58px; display: grid; place-items: center; font-size: 2.2rem; font-weight: 800; background: var(--ice); border: 3px solid var(--ink); border-radius: 12px; }
+.small { margin: 4px 0 0; text-align: center; font-weight: 600; opacity: .75; } .small a { color: var(--ink); }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: start; }
+.team h2 { margin: 0 0 8px; font-size: 2rem; display: flex; justify-content: space-between; align-items: baseline; }
+.team h2 b { font-size: 1.2rem; opacity: .7; }
+.team.holly h2 { color: var(--holly); } .team.frost h2 { color: var(--frost); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 60px; }
+.chip { padding: 2px 12px; border-radius: 999px; font-weight: 700; color: #fff; border: 2px solid var(--ink); animation: pop .35s var(--ease); }
+.holly .chip { background: var(--holly); } .frost .chip { background: var(--frost); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.go { grid-column: 1 / -1; display: flex; gap: 18px; align-items: center; }
+.go p { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.right { display: grid; gap: 20px; align-content: start; }
+#hud { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 14px; z-index: 4; }
+#hud.on { display: flex; }
+.score { min-width: 160px; padding: 4px 18px; border-radius: 18px; border: 3px solid var(--ink); color: #fff; font-weight: 800; font-size: 2.4rem; text-align: center; box-shadow: 0 5px 0 var(--ink); line-height: 1.1; }
+.score small { display: block; font-size: .9rem; opacity: .9; }
+.score.h { background: var(--holly); } .score.f { background: var(--frost); }
+.clock { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font-size: 2.2rem; font-weight: 800; box-shadow: 0 5px 0 var(--ink); }
+.clock.hurry { color: var(--holly); animation: beat .5s infinite alternate; } @keyframes beat { to { transform: scale(1.1); } }
+#end { position: fixed; inset: 0; display: none; place-items: center; z-index: 6; background: #16324f88; }
+#end.on { display: grid; }
+#end .card { text-align: center; min-width: 440px; animation: pop .5s var(--ease); }
+#end h2 { margin: 0; font-size: 3.6rem; line-height: 1; }
+#mvp { list-style: none; padding: 0; margin: 14px 0 20px; font-size: 1.3rem; font-weight: 700; }
+#mvp li { display: flex; justify-content: space-between; gap: 30px; padding: 4px 8px; border-bottom: 2px dashed #16324f33; }
+.copy { position: fixed; left: 12px; bottom: 8px; font-size: 11px; opacity: .55; z-index: 9; }
+#banner { position: fixed; left: 50%; top: 42%; transform: translate(-50%,-50%) scale(.4); font-size: 9rem; font-weight: 800; color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 0 8px 0 var(--ink); opacity: 0; z-index: 7; pointer-events: none; transition: all .35s var(--ease); }
+#banner.on { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<section id="lobby">
+  <div>
+    <h1>Snowball<br>Fight<small>Team Holly vs Team Frost</small></h1>
+    <div class="card" style="margin-top:22px">
+      <div id="qr" class="qr"></div>
+      <div id="code" class="code"></div>
+      <p class="small">Scan, or open <a id="link"></a></p>
+      <p id="net" class="small">Getting a room ready...</p>
+    </div>
+  </div>
+  <div class="right">
+    <div class="card teams">
+      <div class="team holly"><h2>Team Holly <b id="nH">0</b></h2><div id="cH" class="chips"></div></div>
+      <div class="team frost"><h2>Team Frost <b id="nF">0</b></h2><div id="cF" class="chips"></div></div>
+    </div>
+    <div class="card go">
+      <button id="start" class="btn" disabled>Start the fight</button>
+      <p>On your phone: pull back and let go to throw. Hold the arrows to move. Each hit scores a point for your team. 90 seconds.</p>
+    </div>
+  </div>
+</section>
+<div id="hud"><div class="score h"><small>Team Holly</small><span id="sH">0</span></div><div id="clock" class="clock">90</div><div class="score f"><small>Team Frost</small><span id="sF">0</span></div></div>
+<div id="banner"></div>
+<div id="end"><div class="card"><h2 id="winner"></h2><ul id="mvp"></ul><button id="again" class="btn">Play again</button></div></div>
+<button id="mute" class="icon-btn"></button>
+<p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
+<script src="game.js"></script>
+</body>
+</html>
