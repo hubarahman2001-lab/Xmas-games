@@ -14,7 +14,7 @@
 <script src="../shared/kit.js"></script>
 <script src="../shared/brand.js"></script>
 <script src="../shared/cert.js"></script>
-<script src="moments.js"></script>
+<script src="chars.js"></script>
 <style>
 @font-face { font-family: 'Anton'; src: url(../fonts/anton-latin-400-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Jakarta'; font-weight: 700; src: url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2'); }
@@ -23,55 +23,59 @@
 * { box-sizing: border-box; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-family: 'Jakarta', system-ui, sans-serif;
   background: radial-gradient(60% 50% at 20% 10%, #fffaf0, transparent), radial-gradient(50% 60% at 90% 90%, #f3e3c8, transparent), var(--paper); }
-body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35;
-  background-image: radial-gradient(#c9b48f 0.6px, transparent 0.7px); background-size: 7px 7px; }
-.wrap { position: relative; height: 100%; display: grid; grid-template-columns: 330px 1fr; gap: 28px; padding: 70px 34px 26px; }
-#holly { position: fixed; top: 0; left: 0; width: 100%; height: 70px; }
-h1 { font-family: 'Anton', sans-serif; font-weight: 400; margin: 0; font-size: min(6.2rem, 11vh); line-height: .85; color: var(--red); letter-spacing: 2px; text-shadow: 4px 4px 0 var(--pine); }
-h1 span { display: block; font-size: 2rem; color: var(--pine); text-shadow: none; letter-spacing: 6px; }
-.ticket { margin-top: 18px; background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px #6b4a2a22; border: 2px dashed #e5cfa8; }
-.qr { width: min(100%, 24vh); aspect-ratio: 1; margin: 0 auto; } .qr svg { width: 100%; height: 100%; display: block; }
-.code { display: flex; gap: 5px; justify-content: center; margin-top: 10px; }
-.code span { font-family: 'Anton'; font-size: 2.2rem; width: 42px; text-align: center; color: #fff; background: var(--red); border-radius: 8px; line-height: 1.35; }
-.small { text-align: center; font-size: .85rem; font-weight: 700; margin: 8px 0 0; opacity: .75; } .small a { color: var(--ink); }
-.mode { margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--pine); color: #fff; }
-.mode b { font-family: 'Anton'; font-weight: 400; font-size: 1.8rem; letter-spacing: 1px; display: block; }
-.mode p { margin: 4px 0 0; font-size: .95rem; opacity: .9; }
-.stamp-btn { margin-top: 12px; width: 100%; font: inherit; font-weight: 800; font-size: 1rem; padding: 11px; border-radius: 14px; border: 2px solid var(--ink); background: var(--gold); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .12s var(--ease); }
-.stamp-btn:active { transform: translate(3px, 3px); box-shadow: none; }
-.main { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-height: 0; }
-.bar { display: flex; justify-content: space-between; align-items: baseline; }
-.bar h2 { font-family: 'Anton'; font-weight: 400; font-size: 2.2rem; margin: 0; color: var(--pine); letter-spacing: 1px; }
-.bar b { font-size: 1.1rem; }
-#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; align-content: start; overflow: auto; }
-.mini { background: #fff; border-radius: 12px; padding: 8px 8px 6px; box-shadow: 0 3px 10px #6b4a2a1c; animation: in .4s var(--ease); }
-@keyframes in { from { opacity: 0; transform: translateY(8px); } }
-.mini.won { outline: 3px solid var(--gold); }
-.mini .nm { font-weight: 800; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; }
-.dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-.dots i { aspect-ratio: 1; border-radius: 50%; background: #efe3cc; transition: background .3s var(--ease), transform .3s var(--ease); }
-.dots i.on { background: radial-gradient(circle at 34% 30%, #fff9 0 16%, transparent 22%), var(--red); transform: scale(1.05); box-shadow: inset 0 -2px 0 #0003; }
-.dots i.on:nth-child(3n+1) { background-color: var(--pine); } .dots i.on:nth-child(3n+2) { background-color: var(--gold); }
-.dots i.new { animation: stamp .5s var(--ease); } @keyframes stamp { 0% { transform: scale(2.2) rotate(-30deg); opacity: 0; } 60% { transform: scale(.85); opacity: 1; } }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35; background-image: radial-gradient(#c9b48f 0.6px, transparent 0.7px); background-size: 7px 7px; }
+#holly { position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 2; }
 #holly .sw { transform-box: fill-box; transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite alternate; } @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-#grid.many { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; } #grid.many .mini { padding: 5px 6px 4px; } #grid.many .nm { font-size: .72rem; margin-bottom: 3px; } #grid.many .dots { gap: 2px; } #grid.many .dots i { border-radius: 50%; }
-.empty { grid-column: 1 / -1; text-align: center; padding: 50px 0; font-weight: 700; opacity: .55; font-size: 1.2rem; }
-#winners { display: flex; gap: 10px; flex-wrap: wrap; min-height: 44px; }
-.win { padding: 8px 16px; border-radius: 999px; background: #fff; font-weight: 800; box-shadow: 0 3px 10px #6b4a2a22; display: flex; gap: 8px; align-items: center; }
-.win em { font-style: normal; color: #fff; background: var(--red); border-radius: 999px; padding: 0 10px; font-size: .85rem; }
-#shout { position: fixed; inset: 0; display: none; place-items: center; background: #2b1d1acc; z-index: 8; }
-#shout.on { display: grid; }
+.wrap { position: relative; height: 100%; display: grid; grid-template-columns: 290px 1fr 390px; gap: 22px; padding: 70px 28px 30px; }
+h1 { font-family: 'Anton', sans-serif; font-weight: 400; margin: 0; font-size: min(5.2rem, 9vh); line-height: .85; color: var(--red); letter-spacing: 2px; text-shadow: 4px 4px 0 var(--pine); }
+h1 span { display: block; font-size: 1.5rem; color: var(--pine); text-shadow: none; letter-spacing: 6px; }
+.ticket { margin-top: 10px; background: #fff; border-radius: 18px; padding: 10px; box-shadow: 0 10px 30px #6b4a2a22; border: 2px dashed #e5cfa8; }
+.qr { width: min(100%, 17vh); aspect-ratio: 1; margin: 0 auto; } .qr svg { width: 100%; height: 100%; display: block; }
+.code { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
+.code span { font-family: 'Anton'; font-size: 1.9rem; width: 38px; text-align: center; color: #fff; background: var(--red); border-radius: 8px; line-height: 1.3; }
+.small { text-align: center; font-size: .8rem; font-weight: 700; margin: 6px 0 0; opacity: .75; } .small a { color: var(--ink); }
+.mode { margin-top: 10px; padding: 10px 12px; border-radius: 16px; background: var(--pine); color: #fff; }
+.mode b { font-family: 'Anton'; font-weight: 400; font-size: 1.5rem; letter-spacing: 1px; display: block; } .mode p { margin: 2px 0 0; font-size: .8rem; opacity: .9; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.stamp-btn { font: inherit; font-weight: 800; font-size: .9rem; padding: 8px; border-radius: 14px; border: 2px solid var(--ink); background: var(--gold); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .12s var(--ease); }
+.stamp-btn.red { background: var(--red); color: #fff; } .stamp-btn.wide { grid-column: 1 / -1; }
+.stamp-btn:active { transform: translate(3px, 3px); box-shadow: none; } .stamp-btn:disabled { opacity: .45; cursor: default; }
+.center { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: 0; justify-items: center; }
+#machine { position: relative; height: min(100%, calc(100vh - 170px)); max-height: 560px; aspect-ratio: 300 / 430; }
+#machine svg.body, #globe { position: absolute; inset: 0; width: 100%; height: 100%; }
+#crank { transform-box: fill-box; transform-origin: 85% 50%; } #machine.crank #crank { animation: crank .9s var(--ease); } @keyframes crank { to { transform: rotate(360deg); } }
+#ball { position: absolute; left: 66%; top: 76%; width: 20%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; opacity: 0; z-index: 3;
+  background: radial-gradient(circle at 32% 28%, #fff 0 10%, #fff8 18%, transparent 34%), var(--bc, var(--red)); box-shadow: inset 0 -8px 14px #0004, 0 10px 22px #0006; }
+#ball .in { width: 74%; aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: inset 0 2px 6px #0003; } #ball svg { width: 84%; height: 84%; }
+#ball.show { animation: drop 1.3s var(--ease) forwards; }
+@keyframes drop { 0% { opacity: 1; transform: translate(-60%, -40%) scale(.35); } 35% { transform: translate(10%, 20%) scale(.45); } 100% { opacity: 1; transform: translate(70%, -150%) scale(2.4); } }
+.status { font-family: 'Anton'; font-size: 2rem; color: var(--pine); letter-spacing: 1px; text-align: center; min-height: 1.3em; }
+.status.call { color: var(--red); animation: pop .5s var(--ease); }
+.right { display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; min-height: 0; }
+.board { background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 10px 30px #6b4a2a22; }
+.board h2, .near h2 { margin: 0 0 8px; font-family: 'Anton'; font-weight: 400; font-size: 1.4rem; color: var(--pine); letter-spacing: 1px; display: flex; justify-content: space-between; align-items: baseline; }
+.board h2 small { font-family: 'Jakarta'; font-weight: 800; font-size: .9rem; color: var(--ink); opacity: .6; letter-spacing: 0; }
+#called { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+#called i { aspect-ratio: 1; border-radius: 10px; background: #f6eedd; display: grid; place-items: center; transition: all .4s var(--ease); }
+#called i svg { width: 82%; height: 82%; opacity: .14; filter: grayscale(1); transition: all .4s var(--ease); }
+#called i.on { background: #fff3d6; box-shadow: 0 0 0 2px var(--gold); } #called i.on svg { opacity: 1; filter: none; }
+#called i.last { animation: glow 1s infinite alternate; } @keyframes glow { to { box-shadow: 0 0 0 4px var(--red); } }
+.near { background: var(--pine); color: #fff; border-radius: 18px; padding: 12px 14px; min-height: 0; overflow: hidden; }
+.near h2 { color: var(--gold); } .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chip { padding: 3px 10px; border-radius: 999px; background: #ffffff22; font-weight: 800; font-size: .85rem; animation: pop .4s var(--ease); }
+@keyframes pop { from { transform: scale(.5); opacity: 0; } } .near p { margin: 0; opacity: .75; font-size: .9rem; }
+#winners { display: flex; gap: 8px; flex-wrap: wrap; }
+.win { padding: 6px 14px; border-radius: 999px; background: #fff; font-weight: 800; box-shadow: 0 3px 10px #6b4a2a22; display: flex; gap: 8px; align-items: center; }
+.win em { font-style: normal; color: #fff; background: var(--red); border-radius: 999px; padding: 0 10px; font-size: .8rem; }
+#shout { position: fixed; inset: 0; display: none; place-items: center; background: #2b1d1acc; z-index: 8; } #shout.on { display: grid; }
 .shout-card { text-align: center; background: var(--paper); border-radius: 28px; padding: 30px 46px 34px; max-width: 760px; animation: slam .55s var(--ease); box-shadow: 0 30px 90px #000a; }
 @keyframes slam { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } }
 .shout-card h2 { font-family: 'Anton'; font-weight: 400; font-size: 8rem; line-height: .9; margin: 0; color: var(--red); text-shadow: 5px 5px 0 var(--pine); }
-.shout-card h3 { margin: 6px 0 14px; font-size: 2rem; }
-.shout-card ul { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.shout-card li { background: #fff; border-radius: 10px; padding: 6px 12px; font-weight: 700; font-size: .95rem; }
+.shout-card h3 { margin: 6px 0 18px; font-size: 2rem; }
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 #sleigh { position: fixed; top: 74px; left: 0; width: 360px; z-index: 7; pointer-events: none; transform: translateX(-420px); }
 #sleigh.fly { animation: fly 4s linear; } @keyframes fly { from { transform: translate(-420px, 30px) rotate(-4deg); } 50% { transform: translate(45vw, -10px) rotate(2deg); } to { transform: translate(110vw, 20px) rotate(-3deg); } }
 .icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; display: grid; place-items: center; }
-.copy { position: fixed; left: 12px; bottom: 6px; font-size: 11px; opacity: .5; margin: 0; }
+.copy { position: fixed; left: 12px; bottom: 6px; font-size: 11px; opacity: .5; margin: 0; z-index: 4; }
 </style>
 </head>
 <body>
@@ -80,73 +84,43 @@ h1 span { display: block; font-size: 2rem; color: var(--pine); text-shadow: none
   <aside>
     <h1>BINGO<span>CHRISTMAS PARTY</span></h1>
     <div class="ticket"><div id="qr" class="qr"></div><div id="code" class="code"></div><p class="small">Scan, or open <a id="link"></a></p><p id="net" class="small">Getting a room ready...</p></div>
-    <div class="mode"><b id="modeT">Round 1: one line</b><p id="modeP">Dab party moments on your phone when they happen. First full row, column or diagonal shouts BINGO.</p></div>
-    <button id="reset" class="stamp-btn">New cards for everyone</button>
+    <div class="mode"><b id="modeT">Round 1: one line</b><p id="modeP">Watch the machine. Dab each character it drops if it's on your card. Wrong BINGO calls freeze you for 15 seconds.</p></div>
+    <div class="btns"><button id="go" class="stamp-btn red wide" disabled>Start the machine</button><button id="pause" class="stamp-btn" disabled>Pause</button><button id="next" class="stamp-btn" disabled>Next ball</button><button id="reset" class="stamp-btn wide" style="background:#fff">New game, new cards</button></div>
   </aside>
-  <main class="main">
-    <div class="bar"><h2>Players</h2><b id="count">0 / 50 joined</b></div>
-    <div id="grid"><p class="empty">Scan the code to get your bingo card.</p></div>
+  <div class="center">
+    <div id="machine">
+      <svg class="body" viewBox="0 0 300 430" aria-hidden="true">
+        <defs><linearGradient id="red" x1="0" x2="1"><stop offset="0" stop-color="#8e1426"/><stop offset=".45" stop-color="#e2384f"/><stop offset="1" stop-color="#8e1426"/></linearGradient>
+          <linearGradient id="gld" x1="0" x2="1"><stop offset="0" stop-color="#a87a22"/><stop offset=".5" stop-color="#fff2b0"/><stop offset="1" stop-color="#a87a22"/></linearGradient>
+          <radialGradient id="glass" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".1"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".3"/></radialGradient></defs>
+        <path d="M70 300h160l18 110H52z" fill="url(#red)"/><rect x="40" y="402" width="220" height="22" rx="8" fill="url(#gld)"/>
+        <rect x="88" y="262" width="124" height="44" rx="10" fill="url(#gld)"/>
+        <circle cx="150" cy="145" r="118" fill="#eaf6ff55" stroke="#d6ecff" stroke-width="5"/>
+        <path d="M100 32q50-18 100 0l-6 14H106z" fill="url(#red)"/><path d="M104 30q46-26 92 0q-10 8-20 2q-10 8-20 0q-10 8-20 0q-12 8-20 0q-6 4-12-2z" fill="#fff"/>
+        <path d="m150 2 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd34d" stroke="#b8860b" stroke-width="1.5"/>
+        <circle cx="150" cy="352" r="30" fill="none" stroke="#1f5a43" stroke-width="12"/><circle cx="150" cy="352" r="30" fill="none" stroke="#2a7457" stroke-width="5" stroke-dasharray="4 7"/>
+        <circle cx="130" cy="332" r="4" fill="#c8243b"/><circle cx="172" cy="336" r="4" fill="#c8243b"/><circle cx="152" cy="382" r="4" fill="#c8243b"/><path d="M142 384l8-10 8 10z" fill="#c8243b"/>
+        <rect x="190" y="318" width="44" height="40" rx="6" fill="#5a0e1a"/><path d="M194 352q18 14 40 0" stroke="#3a0810" stroke-width="6" fill="none"/>
+        <g id="crank"><rect x="36" y="336" width="38" height="8" rx="4" fill="url(#gld)"/><circle cx="74" cy="340" r="14" fill="url(#gld)"/><circle cx="38" cy="340" r="8" fill="#c8243b"/></g>
+      </svg>
+      <canvas id="globe"></canvas>
+      <svg class="body" viewBox="0 0 300 430" aria-hidden="true" style="pointer-events:none"><circle cx="150" cy="145" r="118" fill="url(#glass)"/><path d="M80 80q30-40 80-44" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/></svg>
+      <div id="ball"><div class="in"></div></div>
+    </div>
+    <div id="status" class="status">Waiting for players...</div>
+  </div>
+  <div class="right">
+    <div class="board"><h2>Dropped so far <small id="ncalled">0 / 36</small></h2><div id="called"></div></div>
+    <div class="board" style="padding:10px 12px"><h2 style="margin:0">Players <small id="count">0 / 50 joined</small></h2></div>
+    <div class="near"><h2>One away!</h2><div id="near" class="chips"><p>Nobody yet.</p></div></div>
     <div id="winners"></div>
-  </main>
+  </div>
 </div>
 <canvas id="snow"></canvas>
-<svg id="sleigh" viewBox="0 0 360 110"><g fill="#e0a73a" opacity=".85"><circle cx="8" cy="62" r="1.5"/><circle cx="20" cy="66" r="1.65"/><circle cx="32" cy="70" r="1.8"/><circle cx="44" cy="62" r="1.95"/><circle cx="56" cy="66" r="2.1"/><circle cx="68" cy="70" r="2.25"/><circle cx="80" cy="62" r="2.4"/><circle cx="92" cy="66" r="2.55"/><circle cx="104" cy="70" r="2.7"/><circle cx="116" cy="62" r="2.8499999999999996"/></g><path d="M120 54h70l8-18h14l-6 30c-2 10-10 16-20 16h-62c-8 0-14-6-12-14z" fill="#c8243b"/><path d="M114 90h96c10 0 14-8 12-14" stroke="#e0a73a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M130 90v-10M196 90v-10" stroke="#e0a73a" stroke-width="3"/><circle cx="150" cy="40" r="11" fill="#c8243b"/><circle cx="150" cy="34" r="7" fill="#ffdcc0"/><path d="M142 30q8-14 18-2" fill="#c8243b"/><circle cx="162" cy="27" r="3" fill="#fff"/><path d="M142 40q8 8 16 0" fill="#fff"/><rect x="164" y="40" width="16" height="14" fill="#1f5a43"/><rect x="170" y="40" width="4" height="14" fill="#e0a73a"/><path d="M212 58h40" stroke="#5a3520" stroke-width="2"/><g transform="translate(260 0)"><ellipse cx="0" cy="56" rx="22" ry="10" fill="#8a5a39"/><path d="M14 50q6-12 10-14l6 4q-4 8-10 14z" fill="#8a5a39"/><ellipse cx="28" cy="36" rx="8" ry="6" fill="#a86a43"/><circle cx="35" cy="37" r="2" fill="#2b1d1a"/><path d="M24 30l-4-12m2 6-6-2m10-2 2-12m-1 6 6-3" stroke="#5a3520" stroke-width="2"/><path d="M-12 64l-6 12M-4 64l2 12M8 64l8 10M14 62l2 14" stroke="#7d4d30" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(314 0)"><ellipse cx="0" cy="56" rx="22" ry="10" fill="#8a5a39"/><path d="M14 50q6-12 10-14l6 4q-4 8-10 14z" fill="#8a5a39"/><ellipse cx="28" cy="36" rx="8" ry="6" fill="#a86a43"/><circle cx="35" cy="37" r="3" fill="#ff3b4f"/><path d="M24 30l-4-12m2 6-6-2m10-2 2-12m-1 6 6-3" stroke="#5a3520" stroke-width="2"/><path d="M-12 64l-6 12M-4 64l2 12M8 64l8 10M14 62l2 14" stroke="#7d4d30" stroke-width="3" stroke-linecap="round"/></g></svg>
-<div id="shout"><div class="shout-card"><h2>BINGO!</h2><h3 id="shoutName"></h3><ul id="shoutList"></ul><button id="shoutOk" class="stamp-btn" style="width:auto;padding:12px 30px">Keep playing</button> <button id="certs" class="stamp-btn" style="width:auto;padding:12px 30px;background:#fff">Certificates</button></div></div>
+<svg id="sleigh" viewBox="0 0 360 110"></svg>
+<div id="shout"><div class="shout-card"><h2>BINGO!</h2><h3 id="shoutName"></h3><button id="shoutOk" class="stamp-btn" style="padding:12px 30px">Keep playing</button> <button id="certs" class="stamp-btn" style="padding:12px 30px;background:#fff">Certificates</button></div></div>
 <button id="mute" class="icon-btn"></button>
 <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
-<script>
-(() => {
-  const { SFX, MUSIC, esc } = KIT, $ = id => document.getElementById(id);
-  const players = new Map(), winners = []; let round = 1, deal = 1, net, music = false;
-  const LINES = []; for (let i = 0; i < 4; i++) { LINES.push([0, 1, 2, 3].map(j => i * 4 + j), [0, 1, 2, 3].map(j => j * 4 + i)); } LINES.push([0, 5, 10, 15], [3, 6, 9, 12]);
-  // holly garland across the top
-  $('holly').innerHTML = Array.from({ length: 20 }, (_, i) => { const x = i * 84 + 30;
-    return `<g transform="translate(${x} ${18 + (i % 2) * 8})"><g class="sw" style="animation-delay:${-i * .37}s"><path d="M0 10C-18 -6-34 4-40 14c8-2 10 6 18 2-2 8 6 8 8 14C-6 24 0 18 0 10z" fill="#1f5a43"/><path d="M0 10c18-16 34-6 40 4-8-2-10 6-18 2 2 8-6 8-8 14C6 24 0 18 0 10z" fill="#2a7457"/><circle cx="-4" cy="12" r="6" fill="#c8243b"/><circle cx="5" cy="14" r="6" fill="#e03a52"/><circle cx="0" cy="5" r="6" fill="#c8243b"/></g></g>`; }).join('');
-  const card = () => { const a = MOMENTS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 16); };
-  const lines = m => LINES.filter(l => l.every(i => m >> i & 1)).length;
-  function render() {
-    $('count').textContent = players.size + ' / 50 joined'; $('grid').classList.toggle('many', players.size > 18);
-    $('grid').innerHTML = players.size ? [...players.values()].map(p => `<div class="mini ${winners.some(w => w.id === p.id) ? 'won' : ''}"><div class="nm">${esc(p.name)}</div><div class="dots">${Array.from({ length: 16 }, (_, i) => `<i class="${p.m >> i & 1 ? 'on' : ''} ${(p.m & ~(p.shown || 0)) >> i & 1 ? 'new' : ''}"></i>`).join('')}</div></div>`).join('') : '<p class="empty">Scan the code to get your bingo card.</p>';
-    players.forEach(p => p.shown = p.m);
-    $('winners').innerHTML = winners.map(w => `<span class="win"><em>${w.r === 1 ? 'LINE' : 'FULL CARD'}</em>${esc(w.name)}</span>`).join('');
-  }
-  let rT = 0; const soon = () => { clearTimeout(rT); rT = setTimeout(render, 150); };
-  function give(p) { p.card = card(); p.m = 0; net.send(p.conn, { t: 'card', card: p.card, round, deal }); }
-  function setRound(r) { round = r; $('modeT').textContent = r === 1 ? 'Round 1: one line' : 'Round 2: full card';
-    $('modeP').textContent = r === 1 ? 'Dab party moments on your phone when they happen. First full row, column or diagonal shouts BINGO.' : 'Keep dabbing! First to fill the whole card wins the big prize.';
-    net.all({ t: 'round', round: r }); }
-  net = NET.host({
-    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 50 phones can join.'; },
-    error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
-    data: (conn, d) => {
-      let p = players.get(conn.peer);
-      if (d.t === 'name' && !p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); p = { id: conn.peer, conn, name: String(d.name || 'Guest').slice(0, 14), m: 0 }; players.set(conn.peer, p); give(p); SFX.play('join'); render();
-        if (!music) { music = true; MUSIC.play('deck'); KIT.track('bingo-game'); } return; }
-      if (!p) return;
-      if (d.t === 'in' && d.deal === deal) { p.m = d.m & 0xffff; soon(); }
-      if (d.t === 'bingo' && d.deal === deal) {
-        p.m = d.m & 0xffff; const ok = round === 1 ? lines(p.m) > 0 : p.m === 0xffff;
-        if (!ok || winners.some(w => w.id === p.id && w.r === round)) return net.send(conn, { t: 'nope' });
-        winners.push({ id: p.id, name: p.name, r: round }); SFX.play('win'); render();
-        $('shoutName').textContent = p.name + (round === 1 ? ' got a line!' : ' filled the card!');
-        $('shoutList').innerHTML = p.card.filter((_, i) => p.m >> i & 1).map(i => `<li>${esc(MOMENTS[i])}</li>`).join('');
-        $('shoutOk').textContent = round === 1 ? 'Go for the full card' : 'Play again with new cards'; $('shout').classList.add('on'); KIT.confetti(['#c8243b', '#1f5a43', '#e0a73a', '#fff']);
-        net.send(conn, { t: 'won', round }); net.all({ t: 'winner', name: p.name, round }); const sl = $('sleigh'); sl.classList.remove('fly'); void sl.getBoundingClientRect(); sl.classList.add('fly');
-      }
-    },
-    leave: conn => { players.delete(conn.peer); render(); },
-  });
-  $('certs').onclick = () => KIT.awards(winners.map(w => ({ award: w.r === 1 ? 'Line Legend' : 'Bingo Champion', name: w.name, detail: w.r === 1 ? 'First to complete a line' : 'First to fill the whole card', tier: w.r === 1 ? 1 : 0 })), 'Christmas Bingo');
-  $('shoutOk').onclick = () => { $('shout').classList.remove('on'); if (round === 1) setRound(2); else newCards(); };
-  function newCards() { KIT.track('bingo-game'); deal++; winners.length = 0; setRound(1); players.forEach(give); render(); }
-  $('reset').onclick = () => { if (confirm('Give everyone a new card and start again?')) newCards(); };
-  (() => { const c = $('snow'), g = c.getContext('2d'), F = Array.from({ length: 90 }, () => [Math.random(), Math.random(), .4 + Math.random() * 1.6, Math.random() * 6]);
-    (function f(t) { const d = devicePixelRatio || 1; if (c.width !== innerWidth * d) { c.width = innerWidth * d; c.height = innerHeight * d; } g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#9fbcd8';
-      F.forEach(p => { p[1] = (p[1] + p[2] * .0006) % 1.02; const x = (p[0] + Math.sin(t / 1400 + p[3]) * .01) * c.width, y = p[1] * c.height; g.globalAlpha = .5 + p[2] * .25; g.beginPath(); g.arc(x, y, p[2] * 2.2 * d, 0, 7); g.fill(); }); g.globalAlpha = 1; requestAnimationFrame(f); })(0); })();
-  KIT.intro('Christmas Bingo', 'DAB THE PARTY', '#c8243b');
-  KIT.muteButton($('mute')); addEventListener('pointerdown', () => SFX.unlock(), { once: true });
-  window.__bg = { players, winners, render, get round() { return round; } };
-})();
-</script>
+<script src="game.js"></script>
 </body>
 </html>

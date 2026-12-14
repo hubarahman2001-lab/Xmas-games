@@ -4,7 +4,7 @@
 <head>
 <meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#c8243b">
 <title>Christmas Bingo card</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -13,7 +13,7 @@
 <script src="../shared/net.js"></script>
 <script src="../shared/kit.js"></script>
 <script src="../shared/brand.js"></script>
-<script src="moments.js"></script>
+<script src="chars.js"></script>
 <style>
 @font-face { font-family: 'Anton'; src: url(../fonts/anton-latin-400-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Jakarta'; font-weight: 700; src: url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2'); }
@@ -21,7 +21,7 @@
 :root { --paper: #fbf3e4; --red: #c8243b; --pine: #1f5a43; --ink: #2b1d1a; --gold: #e0a73a; --ease: cubic-bezier(.32,.72,0,1); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-family: 'Jakarta', system-ui, sans-serif; background: var(--paper); user-select: none; -webkit-user-select: none; }
-.view { position: fixed; inset: 0; display: none; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+.view { position: fixed; inset: 0; display: none; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
 .view.on { display: flex; }
 h1 { font-family: 'Anton'; font-weight: 400; margin: 10px 0 14px; font-size: 4.2rem; line-height: .85; color: var(--red); text-shadow: 3px 3px 0 var(--pine); }
 h1 span { display: block; font-size: 1.3rem; color: var(--pine); text-shadow: none; letter-spacing: 4px; }
@@ -32,22 +32,24 @@ input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding
 .btn { width: 100%; margin-top: 14px; font: inherit; font-weight: 800; font-size: 1.25rem; padding: 12px; border-radius: 14px; border: 2px solid var(--ink); background: var(--red); color: #fff; box-shadow: 4px 4px 0 var(--ink); transition: transform .12s var(--ease); }
 .btn:active { transform: translate(4px, 4px); box-shadow: none; }
 .msg { min-height: 1.3em; font-weight: 700; color: var(--red); margin: 8px 0 0; }
-.head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.head b { font-family: 'Anton'; font-weight: 400; font-size: 2rem; color: var(--red); letter-spacing: 1px; }
-.head span { font-weight: 800; font-size: .9rem; background: var(--pine); color: #fff; border-radius: 999px; padding: 3px 12px; }
-#board { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
-.sq { position: relative; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #6b4a2a22; font: inherit; font-weight: 700; font-size: clamp(.66rem, 3.1vw, .85rem); line-height: 1.15; padding: 6px 5px; color: var(--ink); display: grid; place-items: center; text-align: center; overflow: hidden; }
-.sq svg { position: absolute; top: -4%; right: -4%; width: 46%; height: 46%; z-index: 2; opacity: 0; transform: scale(2.2) rotate(var(--r)); filter: drop-shadow(0 3px 3px #0004); transition: opacity .2s, transform .3s var(--ease); pointer-events: none; }
-.sq span { position: relative; z-index: 1; }
-.sq.on { background: linear-gradient(160deg, #fdecee, #e8f4ec); }
-.sq.on svg { opacity: 1; transform: scale(1) rotate(var(--r)); }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 4px; }
+.head b { font-family: 'Anton'; font-weight: 400; font-size: 1.8rem; color: var(--red); letter-spacing: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.head span { font-weight: 800; font-size: .85rem; background: var(--pine); color: #fff; border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
+.letters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0 4px; }
+.letters i { font-style: normal; font-family: 'Anton'; color: #fff; text-align: center; font-size: 1.4rem; border-radius: 8px; line-height: 1.4; }
+#board { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px; min-height: 0; }
+.sq { position: relative; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #6b4a2a22; padding: 4px 2px 2px; display: grid; grid-template-rows: 1fr auto; place-items: center; overflow: hidden; font: inherit; color: var(--ink); }
+.sq .art { width: 100%; height: 100%; display: grid; place-items: center; min-height: 0; } .sq .art svg { height: 100%; max-height: 64px; width: auto; max-width: 100%; }
+.sq small { font-size: clamp(.5rem, 2.3vw, .66rem); font-weight: 800; line-height: 1.05; text-align: center; }
+.sq .st { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(2) rotate(var(--r)); transition: opacity .2s, transform .35s var(--ease); pointer-events: none; }
+.sq .st svg { width: 86%; height: 86%; filter: drop-shadow(0 3px 3px #0004); }
+.sq.on { background: linear-gradient(160deg, #fdecee, #e8f4ec); } .sq.on .art { opacity: .35; } .sq.on .st { opacity: .92; transform: scale(1) rotate(var(--r)); }
 .sq.line { box-shadow: 0 0 0 3px var(--gold); }
-#bingo { font-family: 'Anton'; font-weight: 400; font-size: 2.2rem; letter-spacing: 3px; padding: 8px; background: #d8ccb8; color: #fff; box-shadow: none; border-color: #bfb19b; }
-#bingo.ready { background: var(--red); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); animation: glow 1s infinite alternate; }
-@keyframes glow { to { background: #e03a52; } }
-#toast { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -20px); opacity: 0; background: var(--pine); color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 16px; text-align: center; transition: all .35s var(--ease); pointer-events: none; z-index: 5; max-width: 90vw; }
-#toast.on { opacity: 1; transform: translate(-50%, 0); }
-.copy { font-size: 10px; opacity: .5; text-align: center; margin: 10px 0 0; }
+#bingo { font-family: 'Anton'; font-weight: 400; font-size: 2.2rem; letter-spacing: 3px; padding: 8px; margin-top: 10px; }
+#bingo.frozen { background: #9fbcd8; border-color: #6d8fb0; box-shadow: none; }
+#toast { position: fixed; left: 50%; top: 16%; transform: translate(-50%, -20px); opacity: 0; background: var(--pine); color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 16px; text-align: center; transition: all .35s var(--ease); pointer-events: none; z-index: 5; max-width: 90vw; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); } #toast.bad { background: var(--red); }
+.copy { font-size: 10px; opacity: .5; text-align: center; margin: 10px 0 0; justify-content: center; }
 </style>
 </head>
 <body>
@@ -63,32 +65,32 @@ input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding
 </section>
 <section id="vCard" class="view">
   <div class="head"><b id="me"></b><span id="round">Round 1: one line</span></div>
+  <div class="letters"><i style="background:#c8243b">B</i><i style="background:#1f7a56">I</i><i style="background:#d9a02a">N</i><i style="background:#2f7fd0">G</i><i style="background:#8a4fc4">O</i></div>
   <div id="board"></div>
-  <button id="bingo" class="btn" disabled>BINGO!</button>
+  <button id="bingo" class="btn">BINGO!</button>
 </section>
 <div id="toast"></div>
 <script>
 (() => {
   const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
   $('code').value = (qs.get('c') || '').toUpperCase(); $('name').value = localStorage.getItem('xmasName') || '';
-  const LINES = []; for (let i = 0; i < 4; i++) { LINES.push([0, 1, 2, 3].map(j => i * 4 + j), [0, 1, 2, 3].map(j => j * 4 + i)); } LINES.push([0, 5, 10, 15], [3, 6, 9, 12]);
+  const LINES = []; for (let i = 0; i < 5; i++) { LINES.push([0, 1, 2, 3, 4].map(j => i * 5 + j), [0, 1, 2, 3, 4].map(j => j * 5 + i)); } LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
   const STAMPS = [
-    '<path d="M50 56C34 30 12 30 6 44c10 0 10 10 20 10-4 10 8 12 10 20 6-4 10-10 14-18z" fill="#1f5a43"/><path d="M50 56c16-26 38-26 44-12-10 0-10 10-20 10 4 10-8 12-10 20-6-4-10-10-14-18z" fill="#2a7457"/><circle cx="42" cy="56" r="9" fill="#c8243b"/><circle cx="58" cy="58" r="9" fill="#e03a52"/><circle cx="50" cy="44" r="9" fill="#c8243b"/><circle cx="47" cy="41" r="3" fill="#fff9"/>',
-    '<g stroke="#3a8fd6" stroke-width="7" stroke-linecap="round">' + [0, 60, 120].map(a => `<path d="M50 10v80M50 26l-10-10M50 26l10-10M50 74l-10 10M50 74l10 10" transform="rotate(${a} 50 50)"/>`).join('') + '</g><circle cx="50" cy="50" r="7" fill="#fff" stroke="#3a8fd6" stroke-width="4"/>',
-    '<path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="#c8243b" stroke-width="16" stroke-linecap="round" stroke-dasharray="9 9"/><path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="#7e1426" stroke-width="2" opacity=".3"/>',
-    '<rect x="40" y="8" width="20" height="14" rx="3" fill="#e0a73a"/><circle cx="50" cy="58" r="36" fill="#1f5a43"/><path d="M16 52q34 14 68 0" stroke="#e0a73a" stroke-width="6" fill="none"/><path d="M18 66q32 12 64 0" stroke="#c8243b" stroke-width="5" fill="none"/><circle cx="38" cy="44" r="8" fill="#fff6"/>',
-    '<path d="m50 6 12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z" fill="#e0a73a" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/><circle cx="44" cy="38" r="5" fill="#fff8"/>',
-    '<g fill="#c8742f"><circle cx="50" cy="22" r="14"/><path d="M36 36h28l22 6-3 12-17-2 2 18 12 20-12 5-18-20-18 20-12-5 12-20 2-18-17 2-3-12z"/></g><circle cx="45" cy="20" r="2.5" fill="#3b2418"/><circle cx="55" cy="20" r="2.5" fill="#3b2418"/><path d="M44 27q6 5 12 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="50" cy="46" r="3.5" fill="#c8243b"/><circle cx="50" cy="58" r="3.5" fill="#1f5a43"/><path d="M18 46l7-2M75 44l7 2M32 84l8-4M60 80l8 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+    '<path d="M50 56C34 30 12 30 6 44c10 0 10 10 20 10-4 10 8 12 10 20 6-4 10-10 14-18z" fill="#1f5a43"/><path d="M50 56c16-26 38-26 44-12-10 0-10 10-20 10 4 10-8 12-10 20-6-4-10-10-14-18z" fill="#2a7457"/><circle cx="42" cy="56" r="9" fill="#c8243b"/><circle cx="58" cy="58" r="9" fill="#e03a52"/><circle cx="50" cy="44" r="9" fill="#c8243b"/>',
+    '<g stroke="#3a8fd6" stroke-width="7" stroke-linecap="round">' + [0, 60, 120].map(a => `<path d="M50 10v80M50 26l-10-10M50 26l10-10M50 74l-10 10M50 74l10 10" transform="rotate(${a} 50 50)"/>`).join('') + '</g>',
+    '<path d="m50 6 12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z" fill="#e0a73a" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/>',
+    '<rect x="40" y="8" width="20" height="14" rx="3" fill="#e0a73a"/><circle cx="50" cy="58" r="36" fill="#c8243b"/><path d="M16 52q34 14 68 0" stroke="#e0a73a" stroke-width="6" fill="none"/><circle cx="38" cy="44" r="8" fill="#fff6"/>',
   ].map(p => `<svg viewBox="0 0 100 100">${p}</svg>`);
-  let J = null, card = [], m = 0, round = 1, deal = 0;
-  const toast = (t, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
+  let J = null, card = [], m = 0, round = 1, deal = 0, frozenUntil = 0;
+  const toast = (t, bad, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
   function draw() {
-    const won = LINES.filter(l => l.every(i => m >> i & 1)), inLine = new Set(won.flat());
-    $('board').innerHTML = card.map((k, i) => `<button class="sq ${m >> i & 1 ? 'on' : ''} ${inLine.has(i) ? 'line' : ''}" data-i="${i}" style="--r:${(k * 37) % 40 - 20}deg">${STAMPS[k % 6]}<span>${MOMENTS[k]}</span></button>`).join('');
-    const ready = round === 1 ? won.length > 0 : m === 0xffff; $('bingo').disabled = !ready; $('bingo').classList.toggle('ready', ready);
+    const inLine = new Set(LINES.filter(l => l.every(i => (m >>> i) & 1)).flat());
+    $('board').innerHTML = card.map((id, i) => `<button class="sq ${(m >>> i) & 1 ? 'on' : ''} ${inLine.has(i) ? 'line' : ''}" data-i="${i}" style="--r:${(id * 37) % 40 - 20}deg"><span class="art">${CHARS[id].svg}</span><small>${CHARS[id].name}</small><span class="st">${STAMPS[id % 4]}</span></button>`).join('');
   }
-  $('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (!b) return; m ^= 1 << +b.dataset.i; KIT.SFX.play('dab'); KIT.buzz(12); draw(); J && J.send({ t: 'in', m, deal }); });
-  $('bingo').onclick = () => { J && J.send({ t: 'bingo', m, deal }); KIT.buzz([40, 30, 80]); };
+  $('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (!b) return; m = (m ^ (1 << +b.dataset.i)) >>> 0; KIT.SFX.play('dab'); KIT.buzz(12); draw(); J && J.send({ t: 'in', m, deal }); });
+  $('bingo').onclick = () => { if (Date.now() < frozenUntil) return toast('Frozen! Wait ' + Math.ceil((frozenUntil - Date.now()) / 1000) + 's', true); J && J.send({ t: 'bingo', m, deal }); KIT.buzz([40, 30, 80]); };
+  function freeze(s) { frozenUntil = Date.now() + s * 1000; const b = $('bingo'); b.classList.add('frozen');
+    const tick = () => { const left = Math.ceil((frozenUntil - Date.now()) / 1000); if (left > 0) { b.textContent = 'FROZEN ' + left; setTimeout(tick, 250); } else { b.textContent = 'BINGO!'; b.classList.remove('frozen'); } }; tick(); }
   $('joinBtn').onclick = () => {
     KIT.SFX.unlock(); const code = NET.cleanCode($('code').value), name = $('name').value.trim() || 'Guest';
     if (code.length !== 5) return $('msg').textContent = 'Type the 5-letter code from the big screen.';
@@ -96,14 +98,15 @@ input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding
     J = NET.join(code, {
       open: () => J.send({ t: 'name', name }),
       error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
-      close: () => toast('The big screen closed the game.', 6000),
+      close: () => toast('The big screen closed the game.', true, 6000),
       data: d => {
         if (d.t === 'full') return $('msg').textContent = 'This game is full (50 players).';
-        if (d.t === 'card') { card = d.card; deal = d.deal; m = 0; round = d.round; $('round').textContent = 'Round 1: one line'; $('vJoin').classList.remove('on'); $('vCard').classList.add('on'); draw(); if (deal > 1) toast('New cards! Fresh start.'); }
-        if (d.t === 'round') { round = d.round; $('round').textContent = round === 1 ? 'Round 1: one line' : 'Round 2: full card'; draw(); if (round === 2) toast('Now go for the FULL card!'); }
+        if (d.t === 'card') { card = d.card; deal = d.deal; m = 0; round = d.round; frozenUntil = 0; $('round').textContent = 'Round 1: one line'; $('vJoin').classList.remove('on'); $('vCard').classList.add('on'); draw(); if (deal > 1) toast('New card! Fresh start.'); }
+        if (d.t === 'round') { round = d.round; $('round').textContent = round === 1 ? 'Round 1: one line' : 'Round 2: full card'; if (round === 2) toast('Now go for the FULL card!'); }
         if (d.t === 'winner') toast(d.name + (d.round === 1 ? ' got a line!' : ' filled the card!'));
-        if (d.t === 'won') { KIT.SFX.play('win'); toast('BINGO! Look at the big screen!', 4000); }
-        if (d.t === 'nope') toast('Not quite yet. Keep dabbing!');
+        if (d.t === 'won') { KIT.SFX.play('win'); toast('BINGO! Look at the big screen!', false, 4000); }
+        if (d.t === 'nope') { toast('Not a real BINGO! Frozen for ' + d.s + 's', true, 3000); freeze(d.s); KIT.buzz([80, 40, 80, 40, 80]); }
+        if (d.t === 'frozen') freeze(d.s);
       },
     });
   };
