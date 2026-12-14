@@ -12,6 +12,18 @@ Five games for an office Christmas party of 20 to 50 people. Open a game on the 
 - **Cookie Rush** (`cookie/`): up to 50 phones in 3 teams (Gingerbread, Sugarplum, Peppermint). Each player gets one of 5 cookie shapes: Snowball, Star, Tree, Bell or Gingerbread. The oven on the big screen pops out a random shape, and only players holding that shape tap their phone. A tap under 0.8 seconds scores 3, under 1.5 seconds scores 2, and anything else in the window scores 1. Tapping the wrong shape, or a burnt cookie trap, costs the team 0.5. Points are averaged per shape-holder, so team size doesn't matter. First team to 15 wins.
 - **Christmas Bingo** (`bingo/`): up to 50 phones. Each phone gets a 4x4 card of party moments, such as "the boss gives a speech" or "someone wears a Santa hat", and players dab them as they happen. The big screen shows every card's progress live. First line wins round 1, then everyone goes for the full card.
 
+## Winner certificates
+
+Every winner screen has a **Certificates** button. It makes certificates for the top players, which you can download as a PNG or print on landscape A4. Each one has the award, the player's name and score, a gold, silver or bronze seal, and the party date (the day it's made). The awards are:
+
+- Snowball Fight: Snowball Sharpshooter
+- Reindeer Race: Fastest Fingers
+- Cookie Rush: Best Baker
+- Gift Grab: Gift Grabber
+- Bingo: Line Legend and Bingo Champion
+
+The code is in `shared/cert.js`.
+
 ## How to play
 
 1. Open the home page on the TV or laptop and pick a game.

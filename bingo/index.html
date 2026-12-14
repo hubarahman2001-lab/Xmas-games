@@ -12,6 +12,7 @@
 <script src="../shared/firebase-config.js"></script>
 <script src="../shared/net.js"></script>
 <script src="../shared/kit.js"></script>
+<script src="../shared/cert.js"></script>
 <script src="moments.js"></script>
 <style>
 @font-face { font-family: 'Anton'; src: url(../fonts/anton-latin-400-normal.woff2) format('woff2'); font-display: swap; }
@@ -83,7 +84,7 @@ h1 span { display: block; font-size: 2rem; color: var(--pine); text-shadow: none
     <div id="winners"></div>
   </main>
 </div>
-<div id="shout"><div class="shout-card"><h2>BINGO!</h2><h3 id="shoutName"></h3><ul id="shoutList"></ul><button id="shoutOk" class="stamp-btn" style="width:auto;padding:12px 30px">Keep playing</button></div></div>
+<div id="shout"><div class="shout-card"><h2>BINGO!</h2><h3 id="shoutName"></h3><ul id="shoutList"></ul><button id="shoutOk" class="stamp-btn" style="width:auto;padding:12px 30px">Keep playing</button> <button id="certs" class="stamp-btn" style="width:auto;padding:12px 30px;background:#fff">Certificates</button></div></div>
 <button id="mute" class="icon-btn"></button>
 <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
 <script>
@@ -128,6 +129,7 @@ h1 span { display: block; font-size: 2rem; color: var(--pine); text-shadow: none
     },
     leave: conn => { players.delete(conn.peer); render(); },
   });
+  $('certs').onclick = () => KIT.awards(winners.map(w => ({ award: w.r === 1 ? 'Line Legend' : 'Bingo Champion', name: w.name, detail: w.r === 1 ? 'First to complete a line' : 'First to fill the whole card', tier: w.r === 1 ? 1 : 0 })), 'Christmas Bingo');
   $('shoutOk').onclick = () => { $('shout').classList.remove('on'); if (round === 1) setRound(2); else newCards(); };
   function newCards() { KIT.track('bingo-game'); deal++; winners.length = 0; setRound(1); players.forEach(give); render(); }
   $('reset').onclick = () => { if (confirm('Give everyone a new card and start again?')) newCards(); };

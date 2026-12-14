@@ -84,9 +84,10 @@ function finish() {
   const board = load(); board.push(...res); board.sort((a, b) => b.score - a.score); save(board.slice(0, 50));
   const win = nPlayers === 2 ? (res[0].score === res[1].score ? 'A tie!' : (res[0].score > res[1].score ? res[0] : res[1]).name + ' wins!') : 'Nice catching!';
   $('result').innerHTML = `<p class="big">${esc(win)}</p>` + res.map((r, i) => `<p class="lede"><b style="color:${P[i].c}">${esc(r.name)}</b>: ${r.score} points</p>`).join('') +
-    '<button id="next" class="go">Next players</button><button id="same" class="ghost">Same players again</button>';
+    '<button id="next" class="go">Next players</button><button id="same" class="ghost">Same players again</button><button id="cert" class="ghost">Certificates</button>';
   renderBoard($('board2'), res.map(r => r.at)); $('done').classList.add('on');
   $('next').onclick = () => { $('done').classList.remove('on'); $('n1').value = ''; $('n2').value = ''; renderBoard($('board')); $('start').classList.add('on'); };
+  $('cert').onclick = () => KIT.awards([...res].sort((a, b) => b.score - a.score).map((r, i) => ({ award: i ? 'Gift Grab Star' : 'Gift Grabber', name: r.name, detail: `${r.score} points in 30 seconds`, tier: i })), 'Gift Grab');
   $('same').onclick = () => { $('done').classList.remove('on'); $('goBtn').onclick(); };
   for (let i = 0; i < 120; i++) fx.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(140, 260), life: 4, t: 0, c: ['#ffcf5a', '#5ff0c4', '#ff6b8b', '#fff'][i % 4], r: rand(3, 7), conf: true });
 }

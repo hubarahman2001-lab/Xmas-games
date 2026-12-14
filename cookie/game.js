@@ -91,6 +91,7 @@
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${t.score}</b>${t.name}</div>`).join('');
     const best = [...players.values()].filter(p => p.best).sort((a, b) => a.best - b.best).slice(0, 3);
     $('best').innerHTML = '<li><b>Fastest fingers</b></li>' + best.map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span> (${p.shape}): ${p.best.toFixed(2)}s</li>`).join('');
+    $('certs').onclick = () => KIT.awards(best.map((p, i) => ({ award: ['Best Baker', 'Silver Spatula', 'Bronze Whisk'][i], name: p.name, detail: `${p.best.toFixed(2)}s reaction with the ${p.shape} for Team ${TEAMS[p.team].name}`, tier: i })), 'Cookie Rush');
     $('end').classList.add('on'); KIT.confetti([order[0].c, '#ffe0a3', '#ff8fb1', '#fff']); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i }));
   }
   $('start').onclick = begin; $('again').onclick = begin; KIT.muteButton($('mute')); lobby();

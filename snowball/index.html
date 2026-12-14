@@ -12,6 +12,7 @@
 <script src="../shared/firebase-config.js"></script>
 <script src="../shared/net.js"></script>
 <script src="../shared/kit.js"></script>
+<script src="../shared/cert.js"></script>
 <style>
 @font-face { font-family: 'Baloo 2'; font-weight: 400 800; src: url(../fonts/baloo-2.woff2) format('woff2'); font-display: swap; }
 :root { --ink: #16324f; --ice: #eaf6ff; --holly: #e8384f; --frost: #12b3c8; --ease: cubic-bezier(.32,.72,0,1); }
@@ -87,7 +88,7 @@ h1 small { display: block; font-size: .32em; -webkit-text-stroke: 0; color: var(
 </section>
 <div id="hud"><div class="score h"><small>Team Holly</small><span id="sH">0</span></div><div id="clock" class="clock">90</div><div class="score f"><small>Team Frost</small><span id="sF">0</span></div></div>
 <div id="banner"></div>
-<div id="end"><div class="card"><h2 id="winner"></h2><ul id="mvp"></ul><button id="again" class="btn">Play again</button></div></div>
+<div id="end"><div class="card"><h2 id="winner"></h2><ul id="mvp"></ul><button id="again" class="btn">Play again</button> <button id="certs" class="btn" style="background:linear-gradient(#5fd9e8,#12b3c8)">Certificates</button></div></div>
 <button id="mute" class="icon-btn"></button>
 <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
 <script src="game.js"></script>

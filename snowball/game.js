@@ -110,6 +110,7 @@
     $('mvp').innerHTML = '<li><b>Top throwers</b><b>Hits</b></li>' + [...players.values()].sort((a, b) => b.hits - a.hits).slice(0, 5)
       .map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span><span>${p.hits}</span></li>`).join('');
     $('end').classList.add('on'); players.forEach(p => send(p, { t: 'end', win: w === p.team, draw: w < 0 }));
+    $('certs').onclick = () => KIT.awards([...players.values()].filter(p => p.hits).sort((a, b) => b.hits - a.hits).slice(0, 3).map((p, i) => ({ award: ['Snowball Sharpshooter', 'Silver Snowball', 'Bronze Snowball'][i], name: p.name, detail: `${p.hits} hits for ${TEAMS[p.team].name}`, tier: i })), 'Snowball Fight');
     for (let i = 0; i < 160; i++) fx.push({ x: rand(0, W), y: rand(-200, 0), vx: rand(-40, 40), vy: rand(120, 260), r: rand(4, 8), life: 4, t: 0, c: ['#e8384f', '#12b3c8', '#ffd34d', '#ffffff'][i % 4], conf: true });
   }
   function updateHud() { ['sH', 'sF'].forEach((id, i) => { if ($(id).textContent != score[i]) { $(id).textContent = score[i]; KIT.bump($(id).parentNode, 1.15); } }); }
