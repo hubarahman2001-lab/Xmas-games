@@ -37,20 +37,19 @@ input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding
 .head span { font-weight: 800; font-size: .85rem; background: var(--pine); color: #fff; border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
 .letters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0 4px; }
 .letters i { font-style: normal; font-family: 'Anton'; color: #fff; text-align: center; font-size: 1.4rem; border-radius: 8px; line-height: 1.4; }
-#loops { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; filter: drop-shadow(0 0 4px #f2c14e) drop-shadow(0 0 10px #f2c14e99); }
-#loops rect { fill: none; stroke: #e0a73a; stroke-width: 4.5; stroke-linecap: round; animation: loopglow 1.2s infinite alternate ease-in-out; }
+#loops { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; filter: drop-shadow(0 1px 0 #7a4e0f); }
+#loops rect { fill: none; stroke: #e0a73a; stroke-width: 4; stroke-linecap: round; animation: loopglow 1.2s infinite alternate ease-in-out; }
 #loops rect.new { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawloop .8s var(--ease) forwards, loopglow 1.2s .8s infinite alternate ease-in-out; }
 @keyframes drawloop { to { stroke-dashoffset: 0; } } @keyframes loopglow { from { stroke: #e0a73a; } to { stroke: #ffd96b; } }
 .boardwrap { flex: 1; position: relative; display: flex; min-height: 0; }
 #board { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px; min-height: 0; }
 .sq { position: relative; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #6b4a2a22; padding: 4px 2px 2px; display: grid; grid-template-rows: 1fr auto; place-items: center; overflow: hidden; font: inherit; color: var(--ink); }
 .sq .art { width: 100%; height: 100%; display: grid; place-items: center; min-height: 0; } .sq .art svg { height: 100%; max-height: 64px; width: auto; max-width: 100%; }
-.sq small { font-size: clamp(.5rem, 2.3vw, .66rem); font-weight: 800; line-height: 1.05; text-align: center; }
+.sq small { font-size: clamp(.5rem, 2.3vw, .66rem); font-weight: 800; line-height: 1.05; text-align: center; position: relative; z-index: 5; background: #fff; border-radius: 6px; padding: 1px 2px; } .sq.on small { background: #f7e4cc; }
 .sq .st { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(2) rotate(var(--r)); transition: opacity .2s, transform .35s var(--ease); pointer-events: none; }
 .sq .st svg { width: 94%; height: 94%; mix-blend-mode: multiply; }
 .sq.on { background: linear-gradient(160deg, #fdecee, #f6e2c8); } .sq.on .art { opacity: .8; } .sq.on .st { opacity: 1; transform: scale(1) rotate(var(--r)); animation: press .45s var(--ease); }
 @keyframes press { 0% { transform: scale(2.2) rotate(var(--r)); opacity: 0; } 55% { transform: scale(.88) rotate(var(--r)); opacity: 1; } 75% { transform: scale(1.05) rotate(var(--r)); } 100% { transform: scale(1) rotate(var(--r)); } }
-.sq.line { box-shadow: 0 0 0 3px var(--gold); }
 #bingo { font-family: 'Anton'; font-weight: 400; font-size: 2.2rem; letter-spacing: 3px; padding: 8px; margin-top: 10px; }
 #bingo.frozen { background: #9fbcd8; border-color: #6d8fb0; box-shadow: none; }
 /* winner effect on the card */
