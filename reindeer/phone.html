@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a1748">
+<title>Reindeer Race controller</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../shared/firebase-config.js"></script>
+<script src="../shared/net.js"></script>
+<script src="../shared/kit.js"></script>
+<style>
+@font-face { font-family: 'Lilita'; src: url(../fonts/lilita-one-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Jakarta'; font-weight: 800; src: url(../fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2'); }
+:root { --night: #2a1748; --cream: #fff6ea; --c: #ff4d6a; --ease: cubic-bezier(.32,.72,0,1); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; font-family: 'Jakarta', system-ui, sans-serif; color: var(--cream);
+  background: linear-gradient(#2a1748, #7a3b7e 60%, #ff7e8e); }
+.view { position: fixed; inset: 0; display: none; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+.view.on { display: flex; }
+h1 { font-family: 'Lilita'; font-weight: 400; font-size: 3.6rem; line-height: .9; margin: 14px 0 18px; text-shadow: 0 4px 0 #ff4d7a; transform: rotate(-3deg); transform-origin: left; }
+.sticker { background: var(--cream); color: var(--night); border-radius: 22px; padding: 16px; border: 4px solid #fff; box-shadow: 0 10px 24px #0005; }
+label { display: block; font-weight: 800; margin: 8px 0 4px; }
+input { width: 100%; font: inherit; font-size: 1.3rem; padding: 9px 14px; border-radius: 14px; border: 3px solid var(--night); outline: none; -webkit-user-select: text; user-select: text; }
+#code { letter-spacing: 8px; text-transform: uppercase; text-align: center; }
+.btn { width: 100%; margin-top: 14px; font-family: 'Lilita'; font-size: 1.7rem; color: #fff; padding: 8px; border: 0; border-radius: 16px; background: linear-gradient(#ff8aa5, #ff4d7a); box-shadow: 0 6px 0 #b3204d; transition: transform .12s var(--ease); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #b3204d; }
+.msg { min-height: 1.3em; font-weight: 800; color: #c8243b; margin: 8px 0 0; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.team { font-family: 'Lilita'; font-size: 1.9rem; color: var(--c); background: var(--cream); padding: 0 16px; border-radius: 14px; }
+.place { font-family: 'Lilita'; font-size: 2.6rem; line-height: 1; text-align: right; } .place small { display: block; font-family: 'Jakarta'; font-size: .75rem; opacity: .8; }
+#tap { flex: none; margin: auto; border: 0; border-radius: 50%; aspect-ratio: 1; width: min(82vw, 56vh); position: relative; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ffffff66, transparent 40%), var(--c); box-shadow: 0 14px 0 #0004, inset 0 -14px 0 #0003; transition: transform .06s; }
+#tap.down { transform: scale(.94) translateY(6px); box-shadow: 0 6px 0 #0004, inset 0 -8px 0 #0003; }
+#tap svg { width: 46%; height: 46%; }
+#tap span { position: absolute; left: 0; right: 0; bottom: 9%; font-family: 'Lilita'; font-size: 2rem; }
+#count { text-align: center; font-family: 'Lilita'; font-size: 1.6rem; }
+#status { text-align: center; font-weight: 800; min-height: 1.4em; }
+.copy { font-size: 10px; opacity: .55; text-align: center; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<section id="vJoin" class="view on">
+  <h1>Reindeer<br>Race</h1>
+  <div class="sticker">
+    <label for="code">Room code</label><input id="code" maxlength="5" autocomplete="off">
+    <label for="name">Your name</label><input id="name" maxlength="12" autocomplete="nickname" placeholder="e.g. Sara">
+    <button id="joinBtn" class="btn">Join a team</button><p id="msg" class="msg"></p>
+  </div>
+  <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
+</section>
+<section id="vPlay" class="view">
+  <div class="top"><span id="team" class="team">Team</span><div class="place"><span id="place">-</span><small>your team</small></div></div>
+  <p id="status">Waiting for the start...</p>
+  <button id="tap" aria-label="Tap to run"><svg viewBox="0 0 100 100"><path d="M36 30 26 8M30 18l-12-4M32 22l-14 6M64 30 74 8M70 18l12-4M68 22l14 6" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="26" cy="40" rx="10" ry="6" fill="#fff" transform="rotate(-25 26 40)"/><ellipse cx="74" cy="40" rx="10" ry="6" fill="#fff" transform="rotate(25 74 40)"/><path d="M50 28c16 0 22 12 20 30-2 16-10 30-20 30S32 74 30 58c-2-18 4-30 20-30z" fill="#fff"/><circle cx="42" cy="50" r="3.5" fill="#2a1748"/><circle cx="58" cy="50" r="3.5" fill="#2a1748"/><circle cx="50" cy="80" r="9" fill="#ff3b4f"/><circle cx="47" cy="77" r="2.5" fill="#fff" opacity=".7"/></svg><span>TAP!</span></button>
+  <div id="count">0 taps</div>
+</section>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+  $('code').value = (qs.get('c') || '').toUpperCase(); $('name').value = localStorage.getItem('xmasName') || '';
+  let J = null, live = false, pend = 0, mine = 0;
+  setInterval(() => { if (pend && J && live) { J.send({ t: 'tap', n: Math.min(pend, 6) }); pend = 0; } }, 220);
+  const tapBtn = $('tap');
+  tapBtn.addEventListener('pointerdown', e => { e.preventDefault(); tapBtn.classList.add('down'); if (!live) return; pend++; mine++; $('count').textContent = mine + ' taps'; KIT.buzz(8); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tapBtn.addEventListener(ev, () => tapBtn.classList.remove('down')));
+  $('joinBtn').onclick = () => {
+    KIT.SFX.unlock(); const code = NET.cleanCode($('code').value), name = $('name').value.trim() || 'Elf';
+    if (code.length !== 5) return $('msg').textContent = 'Type the 5-letter code from the big screen.';
+    localStorage.setItem('xmasName', name); $('msg').textContent = 'Joining...';
+    J = NET.join(code, {
+      open: () => J.send({ t: 'name', name }),
+      error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
+      close: () => { live = false; $('status').textContent = 'The big screen closed the game.'; },
+      data: d => {
+        if (d.t === 'full') return $('msg').textContent = 'This race is full (50 players).';
+        if (d.t === 'hello') { document.documentElement.style.setProperty('--c', d.color); $('team').textContent = d.team; $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); }
+        if (d.t === 'go') { mine = 0; pend = 0; $('count').textContent = '0 taps'; $('place').textContent = '-'; $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = 'GO GO GO!'; KIT.buzz(200); }, 2700); }
+        if (d.t === 'pos') $('place').textContent = ['', '1st', '2nd', '3rd', '4th'][d.r];
+        if (d.t === 'end') { live = false; $('place').textContent = ['', '1st', '2nd', '3rd', '4th'][d.place]; $('status').textContent = d.place === 1 ? 'Your team won!' : 'Great running!'; if (d.place === 1) KIT.SFX.play('win'); }
+      },
+    });
+  };
+})();
+</script>
+</body>
+</html>

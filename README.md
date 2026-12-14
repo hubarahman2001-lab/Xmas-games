@@ -2,23 +2,24 @@
 
 # Christmas Party Games
 
-Three games for an office Christmas party of 20 to 50 people. Open a game on the big screen, and everyone else plays on their phone. No app, no sign-up.
+Four games for an office Christmas party of 20 to 50 people. Open a game on the big screen, and everyone else plays on their phone. No app, no sign-up.
 
 ## The games
 
 - **Snowball Fight** (`snowball/`): Team Holly vs Team Frost, up to 50 phones. Pull back on your phone and let go to throw, and hold the arrows to move. A hit stuns the other player and scores a point for your team. Snow mounds in the middle block shots, then grow back. The round lasts 90 seconds.
 - **Gift Grab** (`gift-grab/`): webcam hand tracking. Two players per 30-second turn move sacks with their hands to catch presents (+10), stars (+15), candy canes (+5) and gold presents (+50), and dodge the coal (-20). A leaderboard for the night is saved in the browser. If there is no camera, the mouse or touch moves the sacks.
+- **Reindeer Race** (`reindeer/`): up to 50 phones in 4 teams (Dasher, Comet, Blitzen, Cupid). Everyone taps their phone as fast as they can, and each tap pushes their team's reindeer forward. Progress is shared fairly by team size, so a small team isn't at a disadvantage. A race takes about 20 seconds and ends on a podium plus the fastest fingers.
 - **Christmas Bingo** (`bingo/`): up to 50 phones. Each phone gets a 4x4 card of party moments, such as "the boss gives a speech" or "someone wears a Santa hat", and players dab them as they happen. The big screen shows every card's progress live. First line wins round 1, then everyone goes for the full card.
 
 ## How to play
 
 1. Open the home page on the TV or laptop and pick a game.
-2. For Snowball Fight and Bingo, phones scan the QR code or type the 5-letter code.
+2. For Snowball Fight, Reindeer Race and Bingo, phones scan the QR code or type the 5-letter code.
 3. For Gift Grab, use a laptop with a webcam. Meeting-room TVs often block cameras, so plug the laptop into the TV.
 
 ## Music
 
-Each game plays a public-domain carol, written as notes in the code and played by the browser's own sound synth, so no recordings are used: Jingle Bells (Snowball Fight), Carol of the Bells (Gift Grab) and Deck the Halls (Bingo). The music speeds up in the last 10 seconds. There is a sound button in the corner.
+Each game plays a public-domain carol, written as notes in the code and played by the browser's own sound synth, so no recordings are used: Jingle Bells (Snowball Fight), Carol of the Bells (Gift Grab), We Wish You a Merry Christmas (Reindeer Race) and Deck the Halls (Bingo). The music speeds up in the last 10 seconds. There is a sound button in the corner.
 
 ## How it works
 
@@ -30,7 +31,7 @@ Each game plays a public-domain carol, written as notes in the code and played b
 ## Design resources used
 
 - The motion rules from charles-ux-animation (in TOOLS.md): ease `cubic-bezier(.32,.72,0,1)`, quick press scale and short entrances.
-- Fonts already licence-checked in Huba's repos (SIL OFL): Baloo 2 for Snowball Fight, Instrument Serif and Plus Jakarta Sans for Gift Grab, and Anton and Plus Jakarta Sans for Bingo.
+- Fonts already licence-checked in Huba's repos (SIL OFL): Baloo 2 for Snowball Fight, Instrument Serif and Plus Jakarta Sans for Gift Grab, and Anton and Plus Jakarta Sans for Bingo, and Lilita One (OFL, from Fontsource) for Reindeer Race.
 - `shared/vendor/qrcode.js`: qrcode-generator 1.4.4 by Kazuhiko Arase, MIT (the licence is in the file header). It is bundled, so the code shows even if outside sites are blocked.
 - MediaPipe Tasks Vision hand landmarker (Apache-2.0), loaded from jsdelivr.
 - Firebase JS SDK (Apache-2.0), on the free Spark plan.

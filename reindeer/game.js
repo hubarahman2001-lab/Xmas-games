@@ -1,0 +1,153 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
+// Reindeer Race: big-screen side. Up to 50 phones in 4 teams; every tap moves your team's reindeer.
+(() => {
+  const { SFX, MUSIC, esc, clamp, rand } = KIT, $ = id => document.getElementById(id);
+  const W = 1600, H = 900, TAPS = 110, START = 150, FINISH = 1440;   // TAPS = taps per team member to finish
+  const TEAMS = [['Dasher', '#ff4d6a'], ['Comet', '#3fa9ff'], ['Blitzen', '#2fc27a'], ['Cupid', '#ffae2b']].map(([name, c], i) => ({ name, c, i, p: 0, v: 0, place: 0, phase: rand(0, 6) }));
+  const players = new Map(), dust = [], flakes = [];
+  const cv = $('cv'), g = cv.getContext('2d');
+  let state = 'lobby', net, sc = 1, ox = 0, oy = 0, T = 0, last = performance.now(), scroll = 0, raceT = 0, finished = 0, posT = 0;
+
+  function resize() { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; sc = Math.min(cv.width / W, cv.height / H); ox = (cv.width - W * sc) / 2; oy = (cv.height - H * sc) / 2; }
+  addEventListener('resize', resize); resize();
+  for (let i = 0; i < 120; i++) flakes.push({ x: rand(0, W), y: rand(0, H), r: rand(1, 3), s: rand(20, 50), w: rand(0, 6) });
+  const laneY = i => 470 + i * 112;
+
+  // ---------- painted layers (drawn once): sky, 3 mountain ranges, pines, track ----------
+  const layer = (w, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = H; fn(c.getContext('2d')); return c; };
+  const sky = layer(W, b => {
+    const gr = b.createLinearGradient(0, 0, 0, 520); gr.addColorStop(0, '#2a1748'); gr.addColorStop(.45, '#7a3b7e'); gr.addColorStop(.75, '#ff7e8e'); gr.addColorStop(1, '#ffd2a6');
+    b.fillStyle = gr; b.fillRect(0, 0, W, H);
+    for (let i = 0; i < 160; i++) { b.globalAlpha = rand(.3, 1) * (1 - i / 200); b.fillStyle = '#fff'; b.fillRect(rand(0, W), rand(0, 220), 2, 2); } b.globalAlpha = 1;
+    const s = b.createRadialGradient(1180, 380, 10, 1180, 380, 260); s.addColorStop(0, '#fff3d6'); s.addColorStop(.25, '#ffd9a8aa'); s.addColorStop(1, '#ffd9a800'); b.fillStyle = s; b.fillRect(900, 120, 560, 520);
+  });
+  const range = (col, cap, base, amp, seed) => layer(W * 2, b => {
+    b.fillStyle = col; b.beginPath(); b.moveTo(0, H); const pts = [];
+    for (let x = 0; x <= W * 2; x += 80) { const y = base - Math.abs(Math.sin(x / 3200 * Math.PI * 8 + seed)) * amp - Math.sin(x / 3200 * Math.PI * 22 + seed) * amp * .2; pts.push([x, y]); b.lineTo(x, y); }
+    b.lineTo(W * 2, H); b.fill();
+    if (cap) { b.fillStyle = cap; pts.forEach(([x, y], i) => { if (i && y < base - amp * .55) { b.beginPath(); b.moveTo(x - 34, y + 26); b.lineTo(x, y); b.lineTo(x + 34, y + 26); b.lineTo(x + 12, y + 20); b.lineTo(x, y + 30); b.lineTo(x - 12, y + 20); b.fill(); } }); }
+  });
+  const far = range('#6a3f85', '#f3d9ef', 400, 170, 1), mid = range('#4e2d6e', '#e9d3f2', 430, 120, 4);
+  const pines = layer(W * 2, b => { for (let x = 0; x < W * 2; x += rand(26, 60)) { const h = rand(40, 90), y = 452;
+    b.fillStyle = '#2f1d4d'; b.beginPath(); b.moveTo(x, y - h); b.lineTo(x + h * .32, y); b.lineTo(x - h * .32, y); b.fill(); } });
+  const track = layer(W, b => {
+    let gr = b.createLinearGradient(0, 440, 0, H); gr.addColorStop(0, '#fbe9f2'); gr.addColorStop(1, '#d9d4f2'); b.fillStyle = gr; b.fillRect(0, 440, W, H - 440);
+    for (let i = 0; i < 4; i++) { const y = laneY(i); b.fillStyle = i % 2 ? '#ffffff55' : '#e7def533'; b.fillRect(0, y - 46, W, 98); b.fillStyle = '#c9bfe6'; b.fillRect(0, y + 52, W, 3); }
+    for (let r = 0; r < 18; r++) for (let c = 0; c < 2; c++) { b.fillStyle = (r + c) % 2 ? '#2a1748' : '#fff'; b.fillRect(FINISH + 26 + c * 14, 424 + r * 26, 14, 26); }
+    b.fillStyle = '#ff4d7a'; b.fillRect(START - 4, 424, 6, 470);
+    for (let i = 0; i < 700; i++) { b.fillStyle = Math.random() < .5 ? '#fff' : '#cdbfe8'; b.globalAlpha = rand(.3, .8); b.fillRect(rand(0, W), rand(450, H), 2, 2); } b.globalAlpha = 1;
+  });
+
+  // ---------- teams + lobby ----------
+  const size = t => { let n = 0; players.forEach(p => n += p.team === t); return n; };
+  function lobby() {
+    $('teams').innerHTML = TEAMS.map(t => `<div class="team" style="--c:${t.c}"><h3>${t.name}<b>${size(t.i)}</b></h3><div class="chips">${[...players.values()].filter(p => p.team === t.i).map(p => `<span class="chip">${esc(p.name)}</span>`).join('')}</div></div>`).join('');
+    $('start').disabled = players.size < 2;
+  }
+  const send = (p, m) => p.conn && net && net.send(p.conn, m);
+  function add(id, conn, name, bot) {
+    const team = [0, 1, 2, 3].sort((a, b) => size(a) - size(b))[0];
+    const p = { id, conn, name: String(name || 'Elf').slice(0, 12), team, taps: 0, bot, rate: rand(4, 8) }; players.set(id, p);
+    send(p, { t: 'hello', team: TEAMS[team].name, color: TEAMS[team].c }); SFX.play('join'); lobby();
+  }
+  net = NET.host({
+    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 50 phones can join.'; },
+    error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
+    data: (conn, d) => {
+      const p = players.get(conn.peer);
+      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } return; }
+      if (p && d.t === 'tap' && state === 'race') tap(p, clamp(Math.floor(+d.n) || 0, 0, 6));
+    },
+    leave: conn => { players.delete(conn.peer); lobby(); },
+  });
+  const bots = +new URLSearchParams(location.search).get('bots') || 0;
+  for (let i = 0; i < bots; i++) add('bot' + i, null, ['Jingle', 'Pip', 'Tinsel', 'Sprout', 'Clove', 'Fizz', 'Nutmeg', 'Holly'][i % 8] + (i > 7 ? i : ''), true);
+
+  // ---------- race ----------
+  function tap(p, n) {
+    const t = TEAMS[p.team]; if (t.place || !n) return;
+    p.taps += n; t.p = Math.min(1, t.p + n / (TAPS * Math.max(1, size(p.team)))); t.v += n;
+    if (t.p >= 1) { t.place = ++finished; SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) setTimeout(end, 2600); }
+  }
+  function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
+  function begin() {
+    KIT.track('reindeer-race'); SFX.unlock(); state = 'count'; finished = 0; raceT = 0;
+    TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; }); players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
+    $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
+    [3, 2, 1].forEach((n, i) => setTimeout(() => { banner(n, 700); SFX.play('tick'); }, i * 900));
+    setTimeout(() => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('wish'); }, 2700);
+  }
+  function end() {
+    state = 'end'; MUSIC.stop(); SFX.play('win');
+    const order = [...TEAMS].sort((a, b) => (a.place || 9) - (b.place || 9) || b.p - a.p);
+    $('winner').innerHTML = `<span style="color:${order[0].c}">${order[0].name}</span> wins!`;
+    $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${[2, 1, 3][k]}</b>${t.name}</div>`).join('');
+    $('fingers').innerHTML = '<li class="lilita" style="font-size:1.4rem">Fastest fingers</li>' + top(3).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span>: ${p.taps} taps</li>`).join('');
+    $('end').classList.add('on'); players.forEach(p => send(p, { t: 'end', place: order.indexOf(TEAMS[p.team]) + 1, taps: p.taps }));
+    for (let i = 0; i < 150; i++) dust.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(150, 280), r: rand(4, 8), t: 0, life: 4, c: TEAMS[i % 4].c, conf: true });
+  }
+  const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
+  $('start').onclick = begin; $('again').onclick = begin; KIT.muteButton($('mute'));
+
+  function step(dt) {
+    T += dt;
+    if (state === 'race') {
+      raceT += dt;
+      players.forEach(p => { if (p.bot && Math.random() < p.rate * dt) tap(p, 1); });
+      if ((posT -= dt) < 0) { posT = .25; $('top').innerHTML = top(5).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span><span>${p.taps}</span></li>`).join('');
+        const rank = [...TEAMS].sort((a, b) => b.p - a.p); players.forEach(p => { const r = rank.indexOf(TEAMS[p.team]) + 1; if (p.rank !== r) { p.rank = r; send(p, { t: 'pos', r }); } }); }
+    }
+    let avg = 0; TEAMS.forEach(t => { t.speed = (t.speed || 0) * Math.exp(-dt * 3) + t.v * (1 - Math.exp(-dt * 3)) / Math.max(dt, .001) * .5 / Math.max(1, size(t.i)); t.v = 0; avg += t.speed / 4;
+      if (t.speed > .5 && Math.random() < t.speed * dt * 3) dust.push({ x: START + t.p * (FINISH - START) - 40, y: laneY(t.i) + 40, vx: rand(-160, -60), vy: rand(-80, -20), r: rand(3, 7), t: 0, life: .6, c: '#ffffff' }); });
+    scroll += Math.min(avg, 8) * 40 * dt;
+    for (let i = dust.length - 1; i >= 0; i--) { const d = dust[i]; d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.t > d.life) dust.splice(i, 1); }
+    flakes.forEach(f => { f.y += f.s * dt; f.x += Math.sin(T + f.w) * 12 * dt; if (f.y > H) { f.y = -4; f.x = rand(0, W); } });
+  }
+
+  // ---------- drawing ----------
+  function reindeer(t) {
+    const x = START + t.p * (FINISH - START), y = laneY(t.i), run = Math.min(1, t.speed / 3), ph = T * (4 + run * 14) + t.phase, bob = Math.sin(ph * 2) * 4 * run;
+    g.fillStyle = '#2a174822'; g.beginPath(); g.ellipse(x, y + 44, 58, 9, 0, 0, 7); g.fill();
+    g.save(); g.translate(x, y - bob); g.lineCap = 'round';
+    const leg = (lx, off, back) => { const a = Math.sin(ph + off) * .7 * (run + .15); g.strokeStyle = back ? '#6b4128' : '#7d4d30'; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(lx, 8); const kx = lx + Math.sin(a) * 18, ky = 26; g.lineTo(kx, ky); g.lineTo(kx + Math.sin(a * 1.4) * 10, 42); g.stroke(); g.fillStyle = '#2a1748'; g.beginPath(); g.arc(kx + Math.sin(a * 1.4) * 10, 43, 5, 0, 7); g.fill(); };
+    leg(-30, 3.1, 1); leg(22, 0, 1);
+    let gr = g.createLinearGradient(0, -30, 0, 20); gr.addColorStop(0, '#a86a43'); gr.addColorStop(1, '#7d4d30');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(0, -2, 46, 24, 0, 0, 7); g.fill();                              // body
+    g.fillStyle = '#e8c9a8'; g.beginPath(); g.ellipse(4, 12, 30, 9, 0, 0, 7); g.fill();                          // belly
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-46, -12, 9, 7, -.5, 0, 7); g.fill();                        // tail
+    g.fillStyle = t.c; g.beginPath(); g.roundRect(-20, -26, 36, 30, 8); g.fill(); g.fillStyle = '#ffffff66'; g.fillRect(-20, -20, 36, 4);   // team blanket
+    leg(-20, 0, 0); leg(32, 3.1, 0);
+    g.fillStyle = '#8f5a39'; g.beginPath(); g.moveTo(30, -14); g.quadraticCurveTo(50, -40, 52, -52); g.lineTo(66, -46); g.quadraticCurveTo(56, -20, 42, 0); g.fill();   // neck
+    g.fillStyle = t.c; g.beginPath(); g.roundRect(34, -26, 24, 10, 5); g.fill(); g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(46, -14, 5, 0, 7); g.fill();          // scarf + bell
+    g.fillStyle = '#a86a43'; g.beginPath(); g.ellipse(64, -54, 20, 13, .25, 0, 7); g.fill();                    // head
+    g.fillStyle = '#e8c9a8'; g.beginPath(); g.ellipse(78, -48, 10, 8, .3, 0, 7); g.fill();
+    g.fillStyle = t.i === 0 ? '#ff3b4f' : '#2a1748'; g.beginPath(); g.arc(87, -47, t.i === 0 ? 6 : 4, 0, 7); g.fill();
+    if (t.i === 0) { const n = g.createRadialGradient(87, -47, 0, 87, -47, 18); n.addColorStop(0, '#ff3b4f88'); n.addColorStop(1, '#ff3b4f00'); g.fillStyle = n; g.fillRect(69, -65, 36, 36); }
+    g.fillStyle = '#2a1748'; g.beginPath(); g.arc(66, -58, 2.6, 0, 7); g.fill();
+    g.fillStyle = '#7d4d30'; g.beginPath(); g.ellipse(52, -64, 8, 4, -.8, 0, 7); g.fill();                       // ear
+    g.strokeStyle = '#5a3520'; g.lineWidth = 4; g.beginPath();                                                    // antlers
+    [[58, -64, 46, -96], [52, -82, 36, -88], [50, -90, 56, -104], [66, -66, 70, -98], [68, -84, 82, -92], [69, -92, 64, -106]].forEach(([a, b, c, d]) => { g.moveTo(a, b); g.lineTo(c, d); });
+    g.stroke(); g.restore();
+    g.font = '400 22px Lilita, sans-serif'; g.textAlign = 'left'; g.fillStyle = t.c; g.fillText(t.name, 14, y - 20);
+    g.font = '800 14px Jakarta, sans-serif'; g.fillStyle = '#2a1748aa'; g.fillText(size(t.i) + ' players', 14, y);
+    if (t.place) { g.font = '400 30px Lilita'; g.fillStyle = t.c; g.textAlign = 'center'; g.fillText(['', '1st', '2nd', '3rd', '4th'][t.place], FINISH + 120, y + 10); }
+  }
+  function tile(c, f, y = 0) { const o = -((scroll * f) % (W * 2)); g.drawImage(c, o, y); g.drawImage(c, o + W * 2, y); }
+  function arch() {
+    g.fillStyle = '#2a1748'; g.fillRect(FINISH + 18, 330, 8, 120); g.fillRect(FINISH + 62, 330, 8, 120);
+    g.fillStyle = '#ff4d7a'; g.beginPath(); g.roundRect(FINISH - 20, 300, 128, 44, 12); g.fill();
+    g.font = '400 30px Lilita'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('FINISH', FINISH + 44, 333);
+    for (let i = 0; i < 7; i++) { const on = (Math.floor(T * 3) + i) % 2; g.fillStyle = on ? '#ffe27a' : '#ffffff66'; g.beginPath(); g.arc(FINISH - 10 + i * 18, 296, 4, 0, 7); g.fill(); }
+  }
+  function draw() {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1748'; g.fillRect(0, 0, cv.width, cv.height);
+    g.setTransform(sc, 0, 0, sc, ox, oy); g.drawImage(sky, 0, 0); tile(far, .15); tile(mid, .35); tile(pines, .7); g.drawImage(track, 0, 0); arch();
+    TEAMS.forEach(reindeer);
+    dust.forEach(d => { g.globalAlpha = d.conf ? 1 : 1 - d.t / d.life; g.fillStyle = d.c; if (d.conf) { g.save(); g.translate(d.x, d.y); g.rotate(d.t * 5 + d.r); g.fillRect(-d.r, -d.r / 2, d.r * 2, d.r); g.restore(); } else { g.beginPath(); g.arc(d.x, d.y, d.r * (1 + d.t * 2), 0, 7); g.fill(); } });
+    g.globalAlpha = 1; g.fillStyle = '#fff'; flakes.forEach(f => { g.globalAlpha = .4 + f.r / 6; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;
+  }
+  lobby();
+  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); })(last);
+  window.__rr = { TEAMS, players, begin, get state() { return state; } };
+})();

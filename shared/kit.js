@@ -57,6 +57,9 @@
     deck: { bpm: 112, voice: 'sine', bass: 'C3 C3 G2 C3 C3 C3 G2 C3', mel:
       'G5:1.5 F5:.5 E5 D5 C5 D5 E5 C5 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5 B4 C5:2 ' +
       'G5:1.5 F5:.5 E5 D5 C5 D5 E5 C5 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5 B4 C5:2' },
+    wish: { bpm: 176, bar: 3, voice: 'triangle', bass: 'G2 C3 A2 D3 E3 C3 D3 G2', mel:
+      'G5 G5:.5 A5:.5 G5:.5 F#5:.5 E5 E5 E5 A5 A5:.5 B5:.5 A5:.5 G5:.5 F#5 D5 D5 ' +
+      'B5 B5:.5 C6:.5 B5:.5 A5:.5 G5 E5 D5:.5 D5:.5 E5 A5 F#5 G5:2 D5' },
   };
   const MUSIC = { on: false, timer: 0, speed: 1,
     play(name) {
