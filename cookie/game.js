@@ -11,9 +11,16 @@
     <g transform="translate(14 14) scale(.72)">${icon(shape, '#ffe0a3')}</g>`;
   const burnt = `<circle cx="50" cy="50" r="48" fill="#2a1a12" stroke="#120a06" stroke-width="3"/><path d="M26 34l14 10-6 12 14 8M72 30l-8 16 12 10M60 74l-12-6-10 10" stroke="#5a3a28" stroke-width="3" fill="none"/>
     <path d="M38 10c-6-10 6-14 0-24M54 12c-6-10 6-14 0-24M70 12c-6-10 6-14 0-24" stroke="#9a9a9a" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7" transform="translate(0 6)"/>`;
-  const runner = c => `<svg viewBox="0 0 80 90"><g fill="#c8742f" stroke="#8a4a1c" stroke-width="2"><circle cx="40" cy="18" r="14"/><path d="M28 32h24l20 6-2 10-16-2 2 18 10 18-10 4-16-18-16 18-10-4 10-18 2-18-16 2-2-10z"/></g>
-    <circle cx="35" cy="16" r="2.2" fill="#3b2418"/><circle cx="45" cy="16" r="2.2" fill="#3b2418"/><path d="M34 23q6 5 12 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M30 34q10 6 20 0" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="40" cy="46" r="3" fill="${c}"/><circle cx="40" cy="56" r="3" fill="${c}"/><path d="M10 44l6-2M64 42l6 2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  const runner = c => { const id = 'gb' + c.slice(1), limb = (d, w) => `<path d="${d}" stroke="#7a3f17" stroke-width="${w + 4}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="url(#${id})" stroke-width="${w}" stroke-linecap="round" fill="none"/>`, zig = (x, y, r) => `<path d="M${x - 6} ${y}l3 -3l3 3l3 -3l3 3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${r} ${x} ${y})"/>`;
+    return `<svg viewBox="0 0 80 96"><defs><radialGradient id="${id}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#e9a25c"/><stop offset=".6" stop-color="#c8742f"/><stop offset="1" stop-color="#9c5422"/></radialGradient></defs>
+    <ellipse cx="40" cy="92" rx="22" ry="4" fill="#0004"/>${limb('M33 60L24 84', 13)}${limb('M47 60L56 84', 13)}${limb('M28 40L10 50', 12)}${limb('M52 40L70 50', 12)}
+    <rect x="24" y="31" width="32" height="34" rx="14" fill="url(#${id})" stroke="#7a3f17" stroke-width="2"/><circle cx="40" cy="19" r="15" fill="url(#${id})" stroke="#7a3f17" stroke-width="2"/>
+    <circle cx="40" cy="19" r="11.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3" opacity=".9"/>${zig(12, 50, 60)}${zig(68, 50, -60)}${zig(24, 80, -20)}${zig(56, 80, 20)}
+    <circle cx="35" cy="17" r="2.6" fill="#fff"/><circle cx="45" cy="17" r="2.6" fill="#fff"/><circle cx="35.6" cy="17.4" r="1.4" fill="#2b1608"/><circle cx="45.6" cy="17.4" r="1.4" fill="#2b1608"/>
+    <circle cx="31" cy="22" r="2.6" fill="#ff7a8a" opacity=".55"/><circle cx="49" cy="22" r="2.6" fill="#ff7a8a" opacity=".55"/><path d="M35 23q5 5 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M40 32l-8-5v10zM40 32l8-5v10z" fill="${c}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="40" cy="32" r="2.8" fill="${c}" stroke="#fff" stroke-width="1.6"/>
+    <circle cx="40" cy="44" r="3.8" fill="${c}" stroke="#fff" stroke-width="1.4"/><circle cx="39" cy="43" r="1.1" fill="#fff8"/><circle cx="40" cy="55" r="3.6" fill="#fff"/><circle cx="39" cy="54" r="1.1" fill="#fff"/>
+    <path d="M28 36q-2 10 0 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2.5 3" opacity=".8"/><path d="M52 36q2 10 0 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2.5 3" opacity=".8"/></svg>`; };
 
   function lobby() {
     $('trays').innerHTML = TEAMS.map(t => `<div class="tray"><h2><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><em>${size(t.i)} bakers</em></h2><div class="chips">${[...players.values()].filter(p => p.team === t.i)
