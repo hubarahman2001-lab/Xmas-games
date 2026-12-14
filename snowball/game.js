@@ -58,7 +58,7 @@
   }
   function addPlayer(id, conn, name, bot) {
     const team = teamCount(0) <= teamCount(1) ? 0 : 1;
-    const p = { id, conn, name: (name || 'Elf').slice(0, 12), team, mv: 0, ammo: 3, regen: 0, stun: 0, throwT: 0, hits: 0, bot, cool: rand(1, 3), bob: rand(0, 6) };
+    const p = { id, conn, name: (name || 'Elf').slice(0, 12), team, mv: 0, fw: 0, ammo: 3, regen: 0, stun: 0, throwT: 0, hits: 0, bot, cool: rand(1, 3), bob: rand(0, 6) };
     players.set(id, p); place(p); lobbyList(); SFX.play('join');
     send(p, { t: 'hello', team, name: TEAMS[team].name, color: TEAMS[team].c, ammo: p.ammo, state });
   }
@@ -77,7 +77,7 @@
       let p = players.get(conn.peer);
       if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); addPlayer(conn.peer, conn, d.name); } return; }
       if (!p) return;
-      if (d.t === 'in') p.mv = clamp(+d.mv || 0, -1, 1);
+      if (d.t === 'in') { p.mv = clamp(+d.mv || 0, -1, 1); p.fw = clamp(+d.fw || 0, -1, 1); }
       if (d.t === 'throw') throwBall(p, +d.x || 0, +d.y || 0, clamp(+d.p || 0, 0, 1));
       if (d.t === 'start' && state === 'lobby' && !$('start').disabled) begin();
     },
@@ -130,9 +130,11 @@
     }
     players.forEach(p => {
       p.stun = Math.max(0, p.stun - dt); p.throwT = Math.max(0, p.throwT - dt);
-      if (p.bot && state === 'play') { if ((p.cool -= dt) < 0) { p.cool = rand(1.2, 3); p.mv = [-1, 0, 1][Math.floor(rand(0, 3))]; throwBall(p, rand(-.4, .4), -1, rand(.4, 1)); } }
-      p.y = clamp(p.y + p.mv * (p.stun ? 120 : 320) * dt, 165, 860);
-      if (p.mv && (p.pt = (p.pt || 0) + dt) > .14) { p.pt = 0; p.foot = !p.foot; prints.push({ x: p.x + (p.foot ? -6 : 6), y: p.y + 2, t: 0 }); if (prints.length > 500) prints.shift(); }
+      if (p.bot && state === 'play') { if ((p.cool -= dt) < 0) { p.cool = rand(1.2, 3); p.mv = [-1, 0, 1][Math.floor(rand(0, 3))]; p.fw = [-1, 0, 1][Math.floor(rand(0, 3))]; throwBall(p, rand(-.4, .4), -1, rand(.4, 1)); } }
+      // phone up = towards the other team, phone right = the player's right (flipped for Team Frost, who face left)
+      const s = p.team ? -1 : 1, dx = p.fw * s, dy = p.mv * s, len = Math.hypot(dx, dy), sp = (p.stun ? 120 : 300) * dt;
+      if (len) { p.x = clamp(p.x + dx / len * sp, p.team ? 960 : 70, p.team ? 1530 : 640); p.y = clamp(p.y + dy / len * sp, 165, 860); p.ang = Math.atan2(dy, dx); }
+      if (len && (p.pt = (p.pt || 0) + dt) > .14) { p.pt = 0; p.foot = !p.foot; const o = p.foot ? 6 : -6; prints.push({ x: p.x - Math.sin(p.ang) * o, y: p.y + 2 + Math.cos(p.ang) * o, a: p.ang, t: 0 }); if (prints.length > 600) prints.shift(); }
       if (p.ammo < 3 && (p.regen += dt) > 1) { p.regen = 0; p.ammo++; send(p, { t: 'ammo', n: p.ammo }); }
     });
     for (let i = balls.length - 1; i >= 0; i--) {
@@ -154,7 +156,7 @@
   // ---------- drawing ----------
   function star(x, y, r, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
   function elf(p) {
-    const T0 = TEAMS[p.team], dir = p.team ? -1 : 1, bob = Math.sin(T * 6 + p.bob) * (p.mv ? 2.5 : 1), sq = p.stun ? .82 : 1, x = p.x, y = p.y + bob;
+    const T0 = TEAMS[p.team], dir = p.team ? -1 : 1, bob = Math.sin(T * 6 + p.bob) * (p.mv || p.fw ? 2.5 : 1), sq = p.stun ? .82 : 1, x = p.x, y = p.y + bob;
     g.fillStyle = '#16324f2e'; g.beginPath(); g.ellipse(x, p.y + 4, 30, 10, 0, 0, 7); g.fill();
     g.save(); g.translate(x, y); g.scale(1.3, 1.3 * sq);
     let gr = g.createRadialGradient(-6, -24, 4, 0, -16, 26); gr.addColorStop(0, T0.c); gr.addColorStop(1, T0.d);
@@ -202,7 +204,7 @@
   function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#cfe8fb'; g.fillRect(0, 0, cv.width, cv.height);
     shakeT = Math.max(0, shakeT - 1 / 60); const sk = shakeT * 40 * sc; g.setTransform(sc, 0, 0, sc, ox + rand(-sk, sk), oy + rand(-sk, sk)); g.drawImage(bg, 0, 0);
-    prints.forEach(p => { g.fillStyle = `rgba(150,190,225,${.55 * (1 - p.t / 8)})`; g.beginPath(); g.ellipse(p.x, p.y, 4, 6, 0, 0, 7); g.fill(); });
+    prints.forEach(p => { g.fillStyle = `rgba(140,180,220,${.6 * (1 - p.t / 8)})`; g.beginPath(); g.ellipse(p.x, p.y, 6, 3.6, p.a || 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(p.x + Math.cos(p.a || 0) * 7, p.y + Math.sin(p.a || 0) * 7, 3, 2.6, 0, 0, 7); g.fill(); });
     mounds.forEach(mound); snowmen.forEach(snowman);
     [...players.values()].sort((a, b) => a.y - b.y).forEach(elf);
     balls.forEach(b => { const u = b.t / b.life, z = 4 * b.h * u * (1 - u);
