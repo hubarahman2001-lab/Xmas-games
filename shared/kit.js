@@ -116,8 +116,33 @@
     const t0 = performance.now(); (function f(t) { g.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore(); });
       t - t0 < 3500 ? requestAnimationFrame(f) : c.remove(); })(t0);
   }
+  // Snow-globe intro: the globe drops in, shakes, snow swirls round the game title, then it clears. Resolves when done.
+  function intro(title, sub = '', accent = '#e8384f') {
+    return new Promise(done => {
+      if (!document.getElementById('globeCss')) { const s = document.createElement('style'); s.id = 'globeCss'; s.textContent = `
+        .globe-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(circle,#0b1a2ecc,#050b14f2);animation:gFade 2.9s ${EASE} forwards}
+        @keyframes gFade{0%{opacity:0}10%,82%{opacity:1}100%{opacity:0;visibility:hidden}}
+        .globe{position:relative;width:min(56vh,480px);aspect-ratio:1/1.12;animation:gDrop 1s ${EASE},gShake .5s .9s ease-in-out}
+        @keyframes gDrop{from{transform:translateY(-70vh) scale(.6)}} @keyframes gShake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+        .glass{position:absolute;inset:0 0 12% 0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#ffffff55,transparent 35%),radial-gradient(circle at 50% 75%,#1f5a43,#0e2e22 70%);box-shadow:inset 0 0 40px #fff5,0 0 60px #9fd4ff44}
+        .glass .ttl{position:absolute;inset:24% 8% auto;text-align:center;color:#fff;font-size:clamp(2rem,6vh,3.6rem);line-height:1;text-shadow:0 4px 0 var(--a),0 0 24px #fff8;animation:gT .7s .8s ${EASE} backwards}
+        .glass .sub{display:block;font-size:.4em;margin-top:10px;letter-spacing:3px;text-shadow:none;opacity:.85}
+        @keyframes gT{from{opacity:0;transform:scale(.6)}}
+        .glass .tree{position:absolute;left:50%;bottom:9%;width:26%;transform:translateX(-50%)}
+        .glass .snowbank{position:absolute;left:0;right:0;bottom:0;height:16%;background:#f4f8ff;border-radius:50% 50% 0 0/40% 40% 0 0}
+        .glass i{position:absolute;top:-6%;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9;animation:gSnow 2.4s linear infinite}
+        @keyframes gSnow{0%{transform:translate(0,0)}50%{transform:translate(18px,48vh)}100%{transform:translate(-10px,70vh)}}
+        .gbase{position:absolute;left:14%;right:14%;bottom:0;height:16%;border-radius:12px 12px 26px 26px;background:linear-gradient(#e2b24a,#9a6a18);box-shadow:inset 0 4px 0 #fff6,0 14px 30px #000a}
+        .gbase::after{content:"";position:absolute;left:10%;right:10%;top:38%;height:8px;border-radius:4px;background:var(--a)}`; document.head.appendChild(s); }
+      const ov = document.createElement('div'); ov.className = 'globe-ov'; ov.style.setProperty('--a', accent);
+      ov.innerHTML = `<div class="globe"><div class="glass">${Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${-Math.random() * 2.4}s;width:${4 + Math.random() * 7}px;height:${4 + Math.random() * 7}px"></i>`).join('')}
+        <div class="snowbank"></div><svg class="tree" viewBox="0 0 60 80"><path d="M30 4 50 34H40l14 22H40l12 18H8l12-18H6l14-22H10z" fill="#2a7457"/><rect x="26" y="74" width="8" height="6" fill="#6b4a35"/><circle cx="30" cy="5" r="4" fill="#ffd34d"/><circle cx="24" cy="40" r="2.5" fill="#e8384f"/><circle cx="36" cy="54" r="2.5" fill="#ffd34d"/><circle cx="28" cy="66" r="2.5" fill="#4fb3ff"/></svg>
+        <div class="ttl">${title}<span class="sub">${sub}</span></div></div><div class="gbase"></div></div>`;
+      document.body.appendChild(ov); SFX.play('start'); setTimeout(() => { ov.remove(); done(); }, 2900);
+    });
+  }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
-  window.KIT = { SFX, MUSIC, muteButton, showJoin, track, bump, shake, confetti, esc, clamp, rand, buzz: ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} } };
+  window.KIT = { SFX, MUSIC, muteButton, showJoin, track, bump, shake, confetti, intro, esc, clamp, rand, buzz: ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} } };
 })();

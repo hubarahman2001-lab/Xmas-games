@@ -95,6 +95,7 @@
     $('end').classList.add('on'); KIT.confetti([order[0].c, '#ffe0a3', '#ff8fb1', '#fff']); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i }));
   }
   $('lights').innerHTML = '<path d="' + Array.from({ length: 25 }, (_, i) => `${i ? 'L' : 'M'}${i * 66.7} ${8 + (i % 2) * 22}`).join('') + '" stroke="#1c0d07" stroke-width="3" fill="none"/>' + Array.from({ length: 24 }, (_, i) => `<circle cx="${i * 66.7 + 33}" cy="${30}" r="8" fill="${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]}" style="filter:drop-shadow(0 0 6px ${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]})"/>`).join('');
-  $('start').onclick = begin; $('again').onclick = begin; KIT.muteButton($('mute')); lobby();
+  const go = () => { $('end').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
+  $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute')); lobby();
   window.__ck = { players, TEAMS, begin, get state() { return state; } };
 })();

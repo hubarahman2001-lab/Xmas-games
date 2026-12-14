@@ -2,7 +2,7 @@
 // Reindeer Race: big-screen side. Up to 50 phones in 4 teams; every tap moves your team's reindeer.
 (() => {
   const { SFX, MUSIC, esc, clamp, rand } = KIT, $ = id => document.getElementById(id);
-  const W = 1600, H = 900, TAPS = 110, START = 150, FINISH = 1440;   // TAPS = taps per team member to finish
+  const W = 1600, H = 900, TAPS = 110, START = 240, FINISH = 1440;   // TAPS = taps per team member to finish
   const TEAMS = [['Dasher', '#ff4d6a'], ['Comet', '#3fa9ff'], ['Blitzen', '#2fc27a'], ['Cupid', '#ffae2b']].map(([name, c], i) => ({ name, c, i, p: 0, v: 0, place: 0, phase: rand(0, 6) }));
   const players = new Map(), dust = [], flakes = [];
   const cv = $('cv'), g = cv.getContext('2d');
@@ -68,8 +68,10 @@
   function tap(p, n) {
     const t = TEAMS[p.team]; if (t.place || !n) return;
     p.taps += n; t.p = Math.min(1, t.p + n / (TAPS * Math.max(1, size(p.team)))); t.v += n;
-    if (t.p >= 1) { t.place = ++finished; for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) setTimeout(end, 2600); }
+    if (t.p >= 1) { t.place = ++finished; if (finished === 1) fireworks(); for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) setTimeout(end, 2600); }
   }
+  function fireworks() { for (let k = 0; k < 12; k++) setTimeout(() => { const x = rand(180, 1420), y = rand(70, 260), c = ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a', '#ff8fd8', '#fff'][k % 6]; SFX.play('dab');
+    for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, v = rand(150, 260); dust.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(2, 3.5), t: 0, life: rand(.8, 1.3), c }); } }, k * 260); }
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
     KIT.track('reindeer-race'); SFX.unlock(); state = 'count'; finished = 0; raceT = 0;
@@ -89,7 +91,8 @@
     for (let i = 0; i < 150; i++) dust.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(150, 280), r: rand(4, 8), t: 0, life: 4, c: TEAMS[i % 4].c, conf: true });
   }
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
-  $('start').onclick = begin; $('again').onclick = begin; KIT.muteButton($('mute'));
+  const go = () => { $('end').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
+  $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute'));
 
   function step(dt) {
     T += dt;
@@ -114,6 +117,11 @@
     const x = START + t.p * (FINISH - START), y = laneY(t.i), run = Math.min(1, t.speed / 3), ph = T * (4 + run * 14) + t.phase, bob = Math.sin(ph * 2) * 4 * run;
     g.fillStyle = '#2a174822'; g.beginPath(); g.ellipse(x, y + 44, 58, 9, 0, 0, 7); g.fill();
     g.save(); g.translate(x, y - bob); g.lineCap = 'round';
+    g.strokeStyle = '#5a3520'; g.lineWidth = 3; g.beginPath(); g.moveTo(-88, -2); g.lineTo(-30, 0); g.stroke();
+    g.strokeStyle = '#c9a13b'; g.lineWidth = 4; g.beginPath(); g.moveTo(-160, 36); g.lineTo(-84, 36); g.quadraticCurveTo(-70, 36, -72, 22); g.stroke();
+    g.fillStyle = t.c; g.beginPath(); g.moveTo(-156, -24); g.lineTo(-120, -14); g.lineTo(-90, -16); g.quadraticCurveTo(-80, 10, -96, 26); g.lineTo(-150, 26); g.quadraticCurveTo(-162, 0, -156, -24); g.fill();
+    g.strokeStyle = '#ffe27a'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#ffffff44'; g.fillRect(-148, -10, 50, 5);
+    g.fillStyle = '#ffe27a'; g.fillRect(-140, -40, 22, 18); g.fillStyle = '#fff'; g.fillRect(-131, -40, 4, 18); g.fillStyle = '#7d8bff'; g.fillRect(-116, -34, 16, 12);
     const leg = (lx, off, back) => { const a = Math.sin(ph + off) * .7 * (run + .15); g.strokeStyle = back ? '#6b4128' : '#7d4d30'; g.lineWidth = 9;
       g.beginPath(); g.moveTo(lx, 8); const kx = lx + Math.sin(a) * 18, ky = 26; g.lineTo(kx, ky); g.lineTo(kx + Math.sin(a * 1.4) * 10, 42); g.stroke(); g.fillStyle = '#2a1748'; g.beginPath(); g.arc(kx + Math.sin(a * 1.4) * 10, 43, 5, 0, 7); g.fill(); };
     leg(-30, 3.1, 1); leg(22, 0, 1);

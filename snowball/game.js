@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   const cv = $('cv'), g = cv.getContext('2d');
   const players = new Map(), balls = [], fx = [], flakes = [];
+  const prints = [], snowmen = [{ x: 800, y: 178, down: 0, re: 0 }, { x: 800, y: 792, down: 0, re: 0 }];
   const mounds = [[800, 250], [800, 650], [700, 450], [900, 450]].map(([x, y]) => ({ x, y, hp: 6, re: 0 }));
   let state = 'lobby', timeLeft = ROUND, score = [0, 0], net = null, sc = 1, ox = 0, oy = 0, last = performance.now(), T = 0, shakeT = 0;
 
@@ -114,7 +115,8 @@
     for (let i = 0; i < 160; i++) fx.push({ x: rand(0, W), y: rand(-200, 0), vx: rand(-40, 40), vy: rand(120, 260), r: rand(4, 8), life: 4, t: 0, c: ['#e8384f', '#12b3c8', '#ffd34d', '#ffffff'][i % 4], conf: true });
   }
   function updateHud() { ['sH', 'sF'].forEach((id, i) => { if ($(id).textContent != score[i]) { $(id).textContent = score[i]; KIT.bump($(id).parentNode, 1.15); } }); }
-  $('start').onclick = begin; $('again').onclick = () => { $('end').classList.remove('on'); begin(); };
+  const go = () => { $('end').classList.remove('on'); KIT.intro('Snowball Fight', 'HOLLY VS FROST', '#e8384f').then(begin); };
+  $('start').onclick = go; $('again').onclick = go;
   KIT.muteButton($('mute'));
 
   function step(dt) {
@@ -128,17 +130,21 @@
       p.stun = Math.max(0, p.stun - dt); p.throwT = Math.max(0, p.throwT - dt);
       if (p.bot && state === 'play') { if ((p.cool -= dt) < 0) { p.cool = rand(1.2, 3); p.mv = [-1, 0, 1][Math.floor(rand(0, 3))]; throwBall(p, rand(-.4, .4), -1, rand(.4, 1)); } }
       p.y = clamp(p.y + p.mv * (p.stun ? 120 : 320) * dt, 165, 860);
+      if (p.mv && (p.pt = (p.pt || 0) + dt) > .14) { p.pt = 0; p.foot = !p.foot; prints.push({ x: p.x + (p.foot ? -6 : 6), y: p.y + 2, t: 0 }); if (prints.length > 500) prints.shift(); }
       if (p.ammo < 3 && (p.regen += dt) > 1) { p.regen = 0; p.ammo++; send(p, { t: 'ammo', n: p.ammo }); }
     });
     for (let i = balls.length - 1; i >= 0; i--) {
       const b = balls[i]; b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; let gone = b.t >= b.life || b.x < 0 || b.x > W || b.y < 120 || b.y > H;
-      for (const m of mounds) if (m.hp > 0 && Math.hypot(b.x - m.x, b.y - m.y) < 22 + m.hp * 6) { m.hp--; if (!m.hp) m.re = 8; gone = true; SFX.play('splat'); break; }
+      for (const sm of snowmen) if (!sm.down && Math.hypot(b.x - sm.x, b.y - sm.y + 30) < 30) { sm.down = .01; sm.re = 6; sm.dir = Math.sign(b.vx) || 1; gone = true; splat(sm.x, sm.y - 40, 22); SFX.play('hit'); fx.push({ x: sm.x, y: sm.y - 90, vx: 0, vy: -40, t: 0, life: .8, txt: 'TIMBER!', c: '#ffffff' }); break; }
+      if (!gone) for (const m of mounds) if (m.hp > 0 && Math.hypot(b.x - m.x, b.y - m.y) < 22 + m.hp * 6) { m.hp--; if (!m.hp) m.re = 8; gone = true; SFX.play('splat'); break; }
       if (!gone) for (const p of players.values()) if (p.team !== b.team && p.stun <= 0 && Math.hypot(b.x - p.x, b.y - p.y + 18) < 28) {
         p.stun = 1.6; score[b.team]++; b.owner.hits++; updateHud(); gone = true; splat(p.x, p.y - 26, 18); SFX.play('hit'); shakeT = .25; fx.push({ x: p.x, y: p.y - 70, vx: 0, vy: -40, t: 0, life: .7, txt: ['POW!', 'BOOF!', 'SPLAT!'][Math.floor(rand(0, 3))], c: TEAMS[b.team].c });
         send(p, { t: 'hit' }); send(b.owner, { t: 'got', hits: b.owner.hits }); break; }
       if (gone) { if (b.t >= b.life) splat(b.x, b.y, 6); balls.splice(i, 1); }
     }
     mounds.forEach(m => { if (!m.hp && (m.re -= dt) <= 0) m.hp = 6; });
+    snowmen.forEach(sm => { if (sm.down) { sm.down = Math.min(1, sm.down + dt * 3); if ((sm.re -= dt) <= 0) sm.down = 0; } });
+    for (let i = prints.length - 1; i >= 0; i--) if ((prints[i].t += dt) > 8) prints.splice(i, 1);
     for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; if (!f.conf) { f.vx *= .9; f.vy *= .9; } if (f.t > f.life) fx.splice(i, 1); }
     flakes.forEach(f => { f.y += f.s * dt; f.x += Math.sin(T + f.w) * 12 * dt; if (f.y > H) { f.y = -5; f.x = rand(0, W); } });
   }
@@ -166,6 +172,17 @@
     g.font = '700 15px "Baloo 2", sans-serif'; g.textAlign = 'center'; const w = g.measureText(p.name).width + 14;
     g.fillStyle = '#ffffffdd'; g.beginPath(); g.roundRect(x - w / 2, p.y + 8, w, 20, 10); g.fill(); g.fillStyle = '#16324f'; g.fillText(p.name, x, p.y + 23);
   }
+  function snowman(sm) {
+    g.fillStyle = '#16324f22'; g.beginPath(); g.ellipse(sm.x, sm.y + 4, 30, 9, 0, 0, 7); g.fill();
+    g.save(); g.translate(sm.x, sm.y); g.rotate((sm.dir || 1) * sm.down * 1.45);
+    [[0, -16, 22], [0, -46, 16], [0, -70, 12]].forEach(([x, y, r]) => { const q = g.createRadialGradient(x - r / 3, y - r / 3, 2, x, y, r); q.addColorStop(0, '#fff'); q.addColorStop(1, '#c9dff0'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+    g.strokeStyle = '#6b4a35'; g.lineWidth = 3; g.beginPath(); g.moveTo(-14, -48); g.lineTo(-34, -62); g.moveTo(14, -48); g.lineTo(34, -64); g.stroke();
+    g.fillStyle = '#e8384f'; g.fillRect(-14, -60, 28, 6); g.fillRect(6, -60, 6, 16);
+    g.fillStyle = '#16324f'; g.beginPath(); g.arc(-4, -73, 1.8, 0, 7); g.arc(5, -73, 1.8, 0, 7); g.fill(); [-50, -42, -34].forEach(y => { g.beginPath(); g.arc(0, y, 2, 0, 7); g.fill(); });
+    g.fillStyle = '#ff8a2a'; g.beginPath(); g.moveTo(0, -69); g.lineTo(14, -67); g.lineTo(0, -65); g.fill();
+    g.fillStyle = '#1c1c28'; g.fillRect(-12, -84, 24, 4); g.fillRect(-8, -100, 16, 16); g.fillStyle = '#e8384f'; g.fillRect(-8, -88, 16, 3);
+    g.restore();
+  }
   function mound(m) {
     const s = m.hp ? .55 + m.hp * .075 : .35; g.fillStyle = '#16324f1c'; g.beginPath(); g.ellipse(m.x, m.y + 22 * s, 62 * s, 16 * s, 0, 0, 7); g.fill();
     const gr = g.createRadialGradient(m.x - 18 * s, m.y - 20 * s, 4, m.x, m.y, 64 * s); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bcd8ef');
@@ -183,7 +200,8 @@
   function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#cfe8fb'; g.fillRect(0, 0, cv.width, cv.height);
     shakeT = Math.max(0, shakeT - 1 / 60); const sk = shakeT * 40 * sc; g.setTransform(sc, 0, 0, sc, ox + rand(-sk, sk), oy + rand(-sk, sk)); g.drawImage(bg, 0, 0);
-    mounds.forEach(mound);
+    prints.forEach(p => { g.fillStyle = `rgba(150,190,225,${.55 * (1 - p.t / 8)})`; g.beginPath(); g.ellipse(p.x, p.y, 4, 6, 0, 0, 7); g.fill(); });
+    mounds.forEach(mound); snowmen.forEach(snowman);
     [...players.values()].sort((a, b) => a.y - b.y).forEach(elf);
     balls.forEach(b => { const u = b.t / b.life, z = 4 * b.h * u * (1 - u);
       for (let k = 3; k > 0; k--) { g.fillStyle = `rgba(255,255,255,${.5 - k * .14})`; g.beginPath(); g.arc(b.x - b.vx * k * .018, b.y - z - b.vy * k * .018, 9 - k * 1.8, 0, 7); g.fill(); }
