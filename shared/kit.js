@@ -96,8 +96,11 @@
     if (linkEl) { linkEl.textContent = url.host + url.pathname.replace(/\/[^/]*$/, '/') + phonePage.split('/').pop(); linkEl.href = url.href; }
   }
 
+  // Visit counter (free GoatCounter, same account as the portfolio). Counts on the live site only.
+  if (/github\.io$/.test(location.hostname)) { const s = document.createElement('script'); s.async = true; s.src = '//gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://hubarahman.goatcounter.com/count'; document.head.appendChild(s); }
+  const track = name => { try { window.goatcounter && goatcounter.count({ path: 'xmas-' + name, title: name, event: true }); } catch (_) {} };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
-  window.KIT = { SFX, MUSIC, muteButton, showJoin, esc, clamp, rand, buzz: ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} } };
+  window.KIT = { SFX, MUSIC, muteButton, showJoin, track, esc, clamp, rand, buzz: ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} } };
 })();

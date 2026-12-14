@@ -110,7 +110,7 @@ h1 span { display: block; font-size: 2rem; color: var(--pine); text-shadow: none
     data: (conn, d) => {
       let p = players.get(conn.peer);
       if (d.t === 'name' && !p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); p = { id: conn.peer, conn, name: String(d.name || 'Guest').slice(0, 14), m: 0 }; players.set(conn.peer, p); give(p); SFX.play('join'); render();
-        if (!music) { music = true; MUSIC.play('deck'); } return; }
+        if (!music) { music = true; MUSIC.play('deck'); KIT.track('bingo-game'); } return; }
       if (!p) return;
       if (d.t === 'in' && d.deal === deal) { p.m = d.m & 0xffff; soon(); }
       if (d.t === 'bingo' && d.deal === deal) {
@@ -126,7 +126,7 @@ h1 span { display: block; font-size: 2rem; color: var(--pine); text-shadow: none
     leave: conn => { players.delete(conn.peer); render(); },
   });
   $('shoutOk').onclick = () => { $('shout').classList.remove('on'); if (round === 1) setRound(2); else newCards(); };
-  function newCards() { deal++; winners.length = 0; setRound(1); players.forEach(give); render(); }
+  function newCards() { KIT.track('bingo-game'); deal++; winners.length = 0; setRound(1); players.forEach(give); render(); }
   $('reset').onclick = () => { if (confirm('Give everyone a new card and start again?')) newCards(); };
   KIT.muteButton($('mute')); addEventListener('pointerdown', () => SFX.unlock(), { once: true });
   window.__bg = { players, winners, render, get round() { return round; } };

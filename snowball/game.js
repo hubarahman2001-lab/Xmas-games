@@ -96,7 +96,7 @@
   }
   function splat(x, y, n = 10, c = '#ffffff') { for (let i = 0; i < n; i++) { const a = rand(0, 7), s = rand(60, 260); fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rand(3, 8), life: rand(.35, .7), t: 0, c }); } }
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
-  function begin() {
+  function begin() { KIT.track('snowball-round');
     SFX.unlock(); state = 'count'; score = [0, 0]; timeLeft = ROUND; balls.length = 0; $('lobby').classList.add('off'); $('end').classList.remove('on'); $('hud').classList.add('on'); $('clock').classList.remove('hurry');
     players.forEach(p => { p.hits = 0; p.ammo = 3; p.stun = 0; place(p); send(p, { t: 'go' }); send(p, { t: 'ammo', n: 3 }); });
     mounds.forEach(m => { m.hp = 6; m.re = 0; }); updateHud();

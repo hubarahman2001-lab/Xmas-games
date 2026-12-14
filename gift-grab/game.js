@@ -71,7 +71,7 @@ function pop(x, y, txt, c) { fx.push({ x, y, vx: 0, vy: -70, life: 1, t: 0, c, t
 const names = () => [$('n1').value.trim() || 'Player 1', $('n2').value.trim() || 'Player 2'];
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { nPlayers = +b.dataset.n; document.querySelectorAll('.seg button').forEach(q => q.classList.toggle('on', q === b)); $('n2').style.display = nPlayers === 2 ? '' : 'none'; });
 $('goBtn').onclick = async () => {
-  SFX.unlock(); $('start').classList.remove('on');
+  SFX.unlock(); $('start').classList.remove('on'); KIT.track('giftgrab-round');
   if (!camOn) { note('Turning on the camera...'); await startCamera(); }
   const [a, b] = names(); $('l1').textContent = a; $('l2').textContent = b; $('hud').querySelector('.p2').style.visibility = nPlayers === 2 ? '' : 'hidden';
   P.forEach((p, i) => { p.s = 0; p.stun = 0; p.x = p.tx = nPlayers === 1 ? 800 : [560, 1040][i]; p.y = p.ty = 720; }); items.length = 0; fx.length = 0;
