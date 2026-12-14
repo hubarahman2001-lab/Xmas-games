@@ -5,7 +5,8 @@
 <meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas Party Games</title>
+<title>Jingle Jam · Christmas Party Games</title>
+<script src="shared/brand.js"></script>
 <style>
 @font-face { font-family: 'Jakarta'; font-weight: 700; src: url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Jakarta'; font-weight: 800; src: url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2'); }
@@ -44,14 +45,17 @@ h1 em { font-style: normal; color: var(--gold); }
 .tips { margin-top: 34px; padding: 22px 26px; border-radius: 22px; background: #00000026; line-height: 1.55; }
 .tips h3 { margin: 0 0 6px; color: var(--gold); }
 .tips ul { margin: 0; padding-left: 20px; }
-footer { text-align: center; font-size: 12px; opacity: .55; margin-top: 30px; }
+footer { text-align: center; font-size: 12px; opacity: .55; margin-top: 30px; } footer.copy { justify-content: center; }
+.brandh { margin: 0 0 4px; font-size: clamp(3rem, 9vw, 6.4rem); font-weight: 400; display: flex; justify-content: center; animation: rise .7s var(--ease) backwards; }
+.brandh .jj-mark b { text-shadow: 0 5px 0 #c8243b, 0 10px 24px #0008; }
+.tag { margin: 0 0 10px !important; font-weight: 800; font-size: clamp(1.2rem, 3vw, 1.8rem) !important; letter-spacing: 6px; text-transform: uppercase; opacity: 1 !important; } .tag em { font-style: normal; color: var(--gold); }
 </style>
 </head>
 <body>
 <script>if(/github\.io$/.test(location.hostname)){const s=document.createElement('script');s.async=true;s.src='//gc.zgo.at/count.js';s.dataset.goatcounter='https://hubarahman.goatcounter.com/count';document.head.appendChild(s);}</script>
 <main>
   <header class="title">
-    <h1>Christmas <em>Party</em> Games</h1>
+    <h1 class="brandh" id="logo"></h1><p class="tag">Christmas <em>Party</em> Games</p>
     <p>Open a game on the big screen. Everyone else plays on their phone.</p>
     <svg class="tree" viewBox="0 0 600 660" role="img" aria-label="Christmas tree with a bauble for each game">
       <defs><radialGradient id="shine" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
@@ -95,7 +99,8 @@ footer { text-align: center; font-size: 12px; opacity: .55; margin-top: 30px; }
       <li>Every game has carols and a sound button in the corner. Turn the TV volume up.</li>
     </ul>
   </div>
-  <footer>© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</footer>
+  <footer class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</footer>
+  <script>document.getElementById('logo').innerHTML = BRAND.mark();</script>
 </main>
 </body>
 </html>

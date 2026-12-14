@@ -1,8 +1,20 @@
 **Live → [hubarahman2001-lab.github.io/Xmas-games](https://hubarahman2001-lab.github.io/Xmas-games/)**
 
-# Christmas Party Games
+# Jingle Jam: Christmas Party Games
 
 Five games for an office Christmas party of 20 to 50 people. Open a game on the big screen, and everyone else plays on their phone. No app, no sign-up.
+
+## Brand
+
+**Jingle Jam** is the name and logo across every game: a gold jingle bell with a red bow and holly, next to a chunky Lilita One wordmark. Each game keeps its own colours and style; the brand ties them together through:
+
+- the home page logo
+- the "A Jingle Jam game" line in every snow-globe intro
+- the footer badge on every big screen and phone
+- the bell icon on every browser tab, and tab titles like "Snowball Fight · Jingle Jam"
+- the brand line and bell on every certificate
+
+The code is in `shared/brand.js`.
 
 ## The games
 

@@ -3,7 +3,8 @@
 (() => {
   const W = 1600, H = 1131, TIER = [['#f7d774', '#c99a2e'], ['#eef1f5', '#9aa3ad'], ['#f0b98a', '#a8642f']];
   const fonts = [['CertSerif', 'instrument-serif-latin-400-italic.woff2', { style: 'italic' }], ['CertSans', 'plus-jakarta-sans-latin-800-normal.woff2', { weight: '800' }], ['CertSans', 'plus-jakarta-sans-latin-700-normal.woff2', { weight: '700' }]];
-  const ready = Promise.all(fonts.map(([f, file, d]) => new FontFace(f, `url(../fonts/${file})`, d).load().then(ff => document.fonts.add(ff)).catch(() => {})));
+  const bell = new Image(); const bellReady = new Promise(r => { bell.onload = bell.onerror = r; }); addEventListener('DOMContentLoaded', () => { if (window.BRAND) bell.src = 'data:image/svg+xml,' + encodeURIComponent(BRAND.BELL.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" ')); });
+  const ready = Promise.all([bellReady, ...fonts.map(([f, file, d]) => new FontFace(f, `url(../fonts/${file})`, d).load().then(ff => document.fonts.add(ff)).catch(() => {}))]);
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
   function holly(g, x, y, rot) {
@@ -43,7 +44,8 @@
       g.strokeStyle = '#ffffff55'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 30, 8, 0, 0, Math.PI); g.stroke(); });
     holly(g, 150, 150, .8); holly(g, W - 150, 150, 2.35);
     const txt = (t, y, font, col, sp = 0) => { g.font = font; g.fillStyle = col; g.textAlign = 'center'; g.letterSpacing = sp + 'px'; g.fillText(t, W / 2, y); g.letterSpacing = '0px'; };
-    txt('CHRISTMAS PARTY ' + new Date().getFullYear(), 170, '800 28px CertSans', '#1f5a43', 12);
+    if (bell.naturalWidth) g.drawImage(bell, W / 2 - 30, 92, 60, 60);
+    txt('JINGLE JAM  \u00b7  CHRISTMAS PARTY ' + new Date().getFullYear(), 178, '800 26px CertSans', '#1f5a43', 6);
     txt('Certificate of achievement', 232, 'italic 400 44px CertSerif', '#7a6440');
     // red ribbon banner with the award
     g.font = '800 78px CertSans'; g.letterSpacing = '4px'; const bw = Math.min(1100, g.measureText(a.award.toUpperCase()).width + 140), bx = W / 2 - bw / 2, by = 268; g.letterSpacing = '0px';
