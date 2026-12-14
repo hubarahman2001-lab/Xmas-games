@@ -19,10 +19,12 @@
   for (let i = 0; i < 170; i++) flakes.push({ x: rand(0, W), y: rand(0, H), r: rand(1.2, 4), s: rand(20, 70), w: rand(0, 6) });
 
   // ---------- painted background (drawn once) ----------
+  const vig = document.createElement('canvas'); vig.width = W; vig.height = H; { const v = vig.getContext('2d'), q = v.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .62); q.addColorStop(0, '#16324f00'); q.addColorStop(1, '#16324f66'); v.fillStyle = q; v.fillRect(0, 0, W, H); }
   const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
   (function paint(b) {
-    let gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f7fcff'); gr.addColorStop(1, '#d6e9f7'); b.fillStyle = gr; b.fillRect(0, 0, W, H);
-    for (let i = 0; i < 60; i++) { const x = rand(0, W), y = rand(120, H), r = rand(60, 200); gr = b.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, '#b9d6ee55'); gr.addColorStop(1, '#b9d6ee00'); b.fillStyle = gr; b.fillRect(x - r, y - r, r * 2, r * 2); }
+    let gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f2f9ff'); gr.addColorStop(1, '#c2dbef'); b.fillStyle = gr; b.fillRect(0, 0, W, H);
+    [[200, 520, '#ff5c74'], [1400, 520, '#2fd2e6'], [260, 40, '#ffcf8a']].forEach(([x, y, c]) => { const q = b.createRadialGradient(x, y, 0, x, y, 620); q.addColorStop(0, c + '38'); q.addColorStop(1, c + '00'); b.fillStyle = q; b.fillRect(0, 0, W, H); });
+    for (let i = 0; i < 60; i++) { const x = rand(0, W), y = rand(120, H), r = rand(60, 200); gr = b.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, '#9dc0e07a'); gr.addColorStop(1, '#9dc0e000'); b.fillStyle = gr; b.fillRect(x - r, y - r, r * 2, r * 2); }
     // frozen pond across the middle
     b.save(); b.beginPath(); b.ellipse(800, 470, 200, 330, 0, 0, Math.PI * 2); gr = b.createLinearGradient(600, 150, 1000, 800);
     gr.addColorStop(0, '#bfe6f8'); gr.addColorStop(.5, '#e3f6ff'); gr.addColorStop(1, '#a9d8f0'); b.fillStyle = gr; b.fill();
@@ -63,7 +65,7 @@
   const send = (p, m) => p.conn && net && net.send(p.conn, m);
   function lobbyList() {
     [0, 1].forEach(t => { const list = [...players.values()].filter(p => p.team === t);
-      $(t ? 'cF' : 'cH').innerHTML = list.map(p => `<span class="chip">${esc(p.name)}</span>`).join(''); $(t ? 'nF' : 'nH').textContent = list.length; });
+      $(t ? 'cF' : 'cH').innerHTML = list.map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for players...</p>'; $(t ? 'nF' : 'nH').textContent = list.length; });
     $('start').disabled = !(teamCount(0) && teamCount(1));
   }
 
@@ -116,7 +118,7 @@
   }
   function updateHud() { ['sH', 'sF'].forEach((id, i) => { if ($(id).textContent != score[i]) { $(id).textContent = score[i]; KIT.bump($(id).parentNode, 1.15); } }); }
   const go = () => { $('end').classList.remove('on'); KIT.intro('Snowball Fight', 'HOLLY VS FROST', '#e8384f').then(begin); };
-  $('start').onclick = go; $('again').onclick = go;
+  $('start').onclick = go; $('again').onclick = go; lobbyList();
   KIT.muteButton($('mute'));
 
   function step(dt) {
@@ -137,7 +139,7 @@
       const b = balls[i]; b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; let gone = b.t >= b.life || b.x < 0 || b.x > W || b.y < 120 || b.y > H;
       for (const sm of snowmen) if (!sm.down && Math.hypot(b.x - sm.x, b.y - sm.y + 30) < 30) { sm.down = .01; sm.re = 6; sm.dir = Math.sign(b.vx) || 1; gone = true; splat(sm.x, sm.y - 40, 22); SFX.play('hit'); fx.push({ x: sm.x, y: sm.y - 90, vx: 0, vy: -40, t: 0, life: .8, txt: 'TIMBER!', c: '#ffffff' }); break; }
       if (!gone) for (const m of mounds) if (m.hp > 0 && Math.hypot(b.x - m.x, b.y - m.y) < 22 + m.hp * 6) { m.hp--; if (!m.hp) m.re = 8; gone = true; SFX.play('splat'); break; }
-      if (!gone) for (const p of players.values()) if (p.team !== b.team && p.stun <= 0 && Math.hypot(b.x - p.x, b.y - p.y + 18) < 28) {
+      if (!gone) for (const p of players.values()) if (p.team !== b.team && p.stun <= 0 && Math.hypot(b.x - p.x, b.y - p.y + 24) < 34) {
         p.stun = 1.6; score[b.team]++; b.owner.hits++; updateHud(); gone = true; splat(p.x, p.y - 26, 18); SFX.play('hit'); shakeT = .25; fx.push({ x: p.x, y: p.y - 70, vx: 0, vy: -40, t: 0, life: .7, txt: ['POW!', 'BOOF!', 'SPLAT!'][Math.floor(rand(0, 3))], c: TEAMS[b.team].c });
         send(p, { t: 'hit' }); send(b.owner, { t: 'got', hits: b.owner.hits }); break; }
       if (gone) { if (b.t >= b.life) splat(b.x, b.y, 6); balls.splice(i, 1); }
@@ -153,8 +155,8 @@
   function star(x, y, r, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
   function elf(p) {
     const T0 = TEAMS[p.team], dir = p.team ? -1 : 1, bob = Math.sin(T * 6 + p.bob) * (p.mv ? 2.5 : 1), sq = p.stun ? .82 : 1, x = p.x, y = p.y + bob;
-    g.fillStyle = '#16324f22'; g.beginPath(); g.ellipse(x, p.y + 4, 24, 8, 0, 0, 7); g.fill();
-    g.save(); g.translate(x, y); g.scale(1, sq);
+    g.fillStyle = '#16324f2e'; g.beginPath(); g.ellipse(x, p.y + 4, 30, 10, 0, 0, 7); g.fill();
+    g.save(); g.translate(x, y); g.scale(1.3, 1.3 * sq);
     let gr = g.createRadialGradient(-6, -24, 4, 0, -16, 26); gr.addColorStop(0, T0.c); gr.addColorStop(1, T0.d);
     g.fillStyle = gr; g.beginPath(); g.ellipse(0, -16, 19, 20, 0, 0, 7); g.fill();                         // body
     g.fillStyle = '#2b1d14'; g.fillRect(-19, -14, 38, 5); g.fillStyle = '#ffd34d'; g.fillRect(-4, -15, 8, 7); // belt
@@ -168,7 +170,7 @@
     g.fillStyle = T0.c; g.beginPath(); g.moveTo(-14, -50); g.quadraticCurveTo(-dir * 6, -80, -dir * 22, -70); g.lineTo(14, -50); g.fill(); // hat
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-15, -55, 30, 8, 4); g.fill(); g.beginPath(); g.arc(-dir * 23, -70, 5, 0, 7); g.fill();
     g.restore();
-    if (p.stun) for (let i = 0; i < 3; i++) { const a = T * 5 + i * 2.1; star(x + Math.cos(a) * 20, y - 66 + Math.sin(a) * 6, 6, '#ffd34d'); }
+    if (p.stun) for (let i = 0; i < 3; i++) { const a = T * 5 + i * 2.1; star(x + Math.cos(a) * 24, y - 86 + Math.sin(a) * 6, 7, '#ffd34d'); }
     g.font = '700 15px "Baloo 2", sans-serif'; g.textAlign = 'center'; const w = g.measureText(p.name).width + 14;
     g.fillStyle = '#ffffffdd'; g.beginPath(); g.roundRect(x - w / 2, p.y + 8, w, 20, 10); g.fill(); g.fillStyle = '#16324f'; g.fillText(p.name, x, p.y + 23);
   }
@@ -210,7 +212,7 @@
     fx.forEach(f => { g.globalAlpha = f.conf ? 1 : 1 - f.t / f.life; g.fillStyle = f.c;
       if (f.txt) { const k = Math.min(1, f.t * 8); g.save(); g.translate(f.x, f.y); g.scale(.5 + k * .7, .5 + k * .7); g.rotate(-.12); g.font = '800 40px "Baloo 2"'; g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = '#16324f'; g.strokeText(f.txt, 0, 0); g.fillText(f.txt, 0, 0); g.restore(); return; }
       if (f.conf) { g.save(); g.translate(f.x, f.y); g.rotate(f.t * 6 + f.r); g.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); g.restore(); } else { g.beginPath(); g.arc(f.x, f.y, f.r * (1 + f.t * 2), 0, 7); g.fill(); } });
-    g.globalAlpha = 1; lights();
+    g.globalAlpha = 1; g.drawImage(vig, 0, 0); lights();
     g.fillStyle = '#ffffff'; flakes.forEach(f => { g.globalAlpha = .55 + f.r / 9; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;
   }
   (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); })(last);

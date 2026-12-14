@@ -27,13 +27,14 @@
     b.lineTo(W * 2, H); b.fill();
     if (cap) { b.fillStyle = cap; pts.forEach(([x, y], i) => { if (i && y < base - amp * .55) { b.beginPath(); b.moveTo(x - 34, y + 26); b.lineTo(x, y); b.lineTo(x + 34, y + 26); b.lineTo(x + 12, y + 20); b.lineTo(x, y + 30); b.lineTo(x - 12, y + 20); b.fill(); } }); }
   });
+  const vig = layer(W, v => { const q = v.createRadialGradient(W / 2, H * .55, H * .4, W / 2, H / 2, W * .62); q.addColorStop(0, '#2a174800'); q.addColorStop(1, '#2a174870'); v.fillStyle = q; v.fillRect(0, 0, W, H); });
   const far = range('#6a3f85', '#f3d9ef', 400, 170, 1), mid = range('#4e2d6e', '#e9d3f2', 430, 120, 4);
   const pines = layer(W * 2, b => { for (let x = 0; x < W * 2; x += rand(26, 60)) { const h = rand(40, 90), y = 452;
     b.fillStyle = '#2f1d4d'; b.beginPath(); b.moveTo(x, y - h); b.lineTo(x + h * .32, y); b.lineTo(x - h * .32, y); b.fill();
     if (Math.random() < .3) { ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a'].forEach((c, k) => { b.fillStyle = c; b.beginPath(); b.arc(x + rand(-h * .2, h * .2), y - h * (.25 + k * .15), 2.6, 0, 7); b.fill(); }); b.fillStyle = '#ffe27a'; b.beginPath(); b.arc(x, y - h - 2, 4, 0, 7); b.fill(); } } });
   const track = layer(W, b => {
     let gr = b.createLinearGradient(0, 440, 0, H); gr.addColorStop(0, '#fbe9f2'); gr.addColorStop(1, '#d9d4f2'); b.fillStyle = gr; b.fillRect(0, 440, W, H - 440);
-    for (let i = 0; i < 4; i++) { const y = laneY(i); b.fillStyle = i % 2 ? '#ffffff55' : '#e7def533'; b.fillRect(0, y - 46, W, 98); b.fillStyle = '#c9bfe6'; b.fillRect(0, y + 52, W, 3); }
+    for (let i = 0; i < 4; i++) { const y = laneY(i); const lg = b.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, TEAMS[i].c + '40'); lg.addColorStop(.5, TEAMS[i].c + '14'); lg.addColorStop(1, TEAMS[i].c + '30'); b.fillStyle = lg; b.fillRect(0, y - 46, W, 98); b.fillStyle = '#c9bfe6'; b.fillRect(0, y + 52, W, 3); }
     for (let r = 0; r < 18; r++) for (let c = 0; c < 2; c++) { b.fillStyle = (r + c) % 2 ? '#2a1748' : '#fff'; b.fillRect(FINISH + 26 + c * 14, 424 + r * 26, 14, 26); }
     b.fillStyle = '#ff4d7a'; b.fillRect(START - 4, 424, 6, 470);
     for (let i = 0; i < 700; i++) { b.fillStyle = Math.random() < .5 ? '#fff' : '#cdbfe8'; b.globalAlpha = rand(.3, .8); b.fillRect(rand(0, W), rand(450, H), 2, 2); } b.globalAlpha = 1;
@@ -42,7 +43,7 @@
   // ---------- teams + lobby ----------
   const size = t => { let n = 0; players.forEach(p => n += p.team === t); return n; };
   function lobby() {
-    $('teams').innerHTML = TEAMS.map(t => `<div class="team" style="--c:${t.c}"><h3>${t.name}<b>${size(t.i)}</b></h3><div class="chips">${[...players.values()].filter(p => p.team === t.i).map(p => `<span class="chip">${esc(p.name)}</span>`).join('')}</div></div>`).join('');
+    $('teams').innerHTML = TEAMS.map(t => `<div class="team" style="--c:${t.c}"><h3>${t.name}<b>${size(t.i)}</b></h3><div class="chips">${[...players.values()].filter(p => p.team === t.i).map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for players...</p>'}</div></div>`).join('');
     $('start').disabled = players.size < 2;
   }
   const send = (p, m) => p.conn && net && net.send(p.conn, m);
@@ -163,6 +164,7 @@
       g.fillStyle = on ? c : '#4a3a5a'; g.beginPath(); g.ellipse(x, y + 9, 5, 9, 0, 0, 7); g.fill(); }
     TEAMS.forEach(reindeer);
     dust.forEach(d => { g.globalAlpha = d.conf ? 1 : 1 - d.t / d.life; g.fillStyle = d.c; if (d.conf) { g.save(); g.translate(d.x, d.y); g.rotate(d.t * 5 + d.r); g.fillRect(-d.r, -d.r / 2, d.r * 2, d.r); g.restore(); } else { g.beginPath(); g.arc(d.x, d.y, d.r * (1 + d.t * 2), 0, 7); g.fill(); } });
+    g.globalAlpha = 1; g.drawImage(vig, 0, 0);
     g.globalAlpha = 1; g.fillStyle = '#fff'; flakes.forEach(f => { g.globalAlpha = .4 + f.r / 6; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;
   }
   lobby();

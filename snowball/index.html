@@ -39,7 +39,10 @@ h1 small { display: block; font-size: .32em; -webkit-text-stroke: 0; color: var(
 .team h2 { margin: 0 0 8px; font-size: 2rem; display: flex; justify-content: space-between; align-items: baseline; }
 .team h2 b { font-size: 1.2rem; opacity: .7; }
 .team.holly h2 { color: var(--holly); } .team.frost h2 { color: var(--frost); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 60px; }
+.chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; min-height: 60px; align-content: flex-start; align-items: flex-start; }
+.teams { min-height: 44vh; align-content: stretch; } .team { position: relative; } .team::after { content: ""; position: absolute; left: 15%; right: 15%; bottom: 0; height: 60%; background: var(--tc); opacity: .14; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2266%22%20r%3D%2224%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%2215%22/%3E%3Cpath%20d%3D%22M34%2026q4-26%2034-20l14%2016-8%204-6-4z%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2224%22%20r%3D%226%22/%3E%3C/svg%3E") center bottom / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2266%22%20r%3D%2224%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%2215%22/%3E%3Cpath%20d%3D%22M34%2026q4-26%2034-20l14%2016-8%204-6-4z%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2224%22%20r%3D%226%22/%3E%3C/svg%3E") center bottom / contain no-repeat; pointer-events: none; }
+.team.holly { --tc: var(--holly); } .team.frost { --tc: var(--frost); }
+.wait { margin: 4px 0 0; font-weight: 700; opacity: .45; animation: breathe 1.6s infinite alternate; } @keyframes breathe { to { opacity: .15; } }
 .chip { padding: 2px 12px; border-radius: 999px; font-weight: 700; color: #fff; border: 2px solid var(--ink); animation: pop .35s var(--ease); }
 .holly .chip { background: var(--holly); } .frost .chip { background: var(--frost); }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }

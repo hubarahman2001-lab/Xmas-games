@@ -17,11 +17,11 @@
 
   function lobby() {
     $('trays').innerHTML = TEAMS.map(t => `<div class="tray"><h2><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><em>${size(t.i)} bakers</em></h2><div class="chips">${[...players.values()].filter(p => p.team === t.i)
-      .map(p => `<span class="chip"><svg viewBox="0 0 100 100">${icon(p.shape)}</svg>${esc(p.name)}</span>`).join('')}</div></div>`).join('');
+      .map(p => `<span class="chip"><svg viewBox="0 0 100 100">${icon(p.shape)}</svg>${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for bakers...</p>'}</div></div>`).join('');
     $('start').disabled = players.size < 2;
   }
   function track() {
-    $('track').innerHTML = TEAMS.map(t => `<div class="lane"><h3><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><b id="s${t.i}">0</b></h3><div class="finish"></div><div class="feed" id="f${t.i}"></div><div class="runner" id="r${t.i}" style="left:12px">${runner(t.c)}</div></div>`).join('');
+    $('track').innerHTML = TEAMS.map(t => `<div class="lane" style="--c:${t.c}"><div class="fill" id="fl${t.i}"></div><div class="road"></div>${[.25, .5, .75].map(k => `<i class="candy" style="left:calc(16px + (100% - 150px) * ${k} + 40px)"></i>`).join('')}<h3><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><b id="s${t.i}">0</b></h3><div class="finish"></div><div class="feed" id="f${t.i}"></div><div class="runner" id="r${t.i}" style="left:12px">${runner(t.c)}</div></div>`).join('');
   }
   const send = (p, m) => p.conn && net.send(p.conn, m);
   function add(id, conn, name, bot) {
@@ -72,7 +72,7 @@
       const gain = holders.length ? holders.reduce((a, p) => a + Math.max(0, p.pts), 0) / holders.length : 0, loss = Math.min(2, m.filter(p => p.pts < 0).length * .5);
       const d = Math.round((gain - loss) * 10) / 10; t.score = Math.max(0, Math.round((t.score + d) * 10) / 10);
       if (d > 0) { const r = $('r' + t.i); r.classList.remove('jump'); void r.offsetWidth; r.classList.add('jump'); KIT.bump($('s' + t.i)); }
-      $('s' + t.i).textContent = t.score; $('r' + t.i).style.left = `calc(12px + (100% - 130px) * ${Math.min(1, t.score / GOAL)})`;
+      $('s' + t.i).textContent = t.score; $('r' + t.i).style.left = `calc(12px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`; $('fl' + t.i).style.width = `calc(60px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`;
       const f = $('f' + t.i); f.textContent = d > 0 ? '+' + d : d < 0 ? String(d) : ''; f.style.color = d >= 0 ? '#9ff0c4' : '#ff8fa3'; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 900);
       if (t.score >= GOAL && (!won || t.score > won.score)) won = t;
     });
