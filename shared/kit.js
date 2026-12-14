@@ -60,6 +60,9 @@
     wish: { bpm: 176, bar: 3, voice: 'triangle', bass: 'G2 C3 A2 D3 E3 C3 D3 G2', mel:
       'G5 G5:.5 A5:.5 G5:.5 F#5:.5 E5 E5 E5 A5 A5:.5 B5:.5 A5:.5 G5:.5 F#5 D5 D5 ' +
       'B5 B5:.5 C6:.5 B5:.5 A5:.5 G5 E5 D5:.5 D5:.5 E5 A5 F#5 G5:2 D5' },
+    silent: { bpm: 132, bar: 3, voice: 'sine', bass: 'C3 C3 C3 C3 G2 G2 C3 C3 F2 F2 C3 C3 F2 F2 C3 C3 G2 G2 C3 C3 C3 G2 C3 C3', mel:
+      'G5:1.5 A5:.5 G5 E5:3 G5:1.5 A5:.5 G5 E5:3 D6:2 D6 B5:3 C6:2 C6 G5:3 A5:2 A5 C6:1.5 B5:.5 A5 G5:1.5 A5:.5 G5 E5:3 ' +
+      'A5:2 A5 C6:1.5 B5:.5 A5 G5:1.5 A5:.5 G5 E5:3 D6:2 D6 F6:1.5 D6:.5 B5 C6:3 E6:3 C6:1.5 G5:.5 E5 G5:1.5 F5:.5 D5 C5:6' },
   };
   const MUSIC = { on: false, timer: 0, speed: 1,
     play(name) {

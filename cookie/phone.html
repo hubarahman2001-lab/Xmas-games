@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#3b2418">
+<title>Cookie Rush</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../shared/firebase-config.js"></script>
+<script src="../shared/net.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="shapes.js"></script>
+<style>
+@font-face { font-family: 'Fredoka'; font-weight: 500; src: url(../fonts/fredoka-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 600; src: url(../fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
+:root { --choc: #3b2418; --cream: #fff1dc; --dough: #e9b56c; --pink: #ff8fb1; --c: #c8742f; --ease: cubic-bezier(.32,.72,0,1); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; font-family: 'Fredoka', system-ui, sans-serif; font-weight: 500; color: var(--cream);
+  background: radial-gradient(90% 60% at 50% 0%, #6b4430, var(--choc)); }
+.view { position: fixed; inset: 0; display: none; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+.view.on { display: flex; }
+h1 { margin: 16px 0 18px; font-weight: 600; font-size: 3.4rem; line-height: .9; color: var(--dough); text-shadow: 0 4px 0 #5a3826; }
+.card { background: var(--cream); color: var(--choc); border-radius: 24px; padding: 16px; box-shadow: 0 14px 30px #0006; }
+label { display: block; font-weight: 600; margin: 8px 0 4px; }
+input { width: 100%; font: inherit; font-size: 1.3rem; padding: 9px 14px; border-radius: 14px; border: 3px solid var(--choc); background: #fff; outline: none; -webkit-user-select: text; user-select: text; }
+#code { letter-spacing: 8px; text-transform: uppercase; text-align: center; }
+.btn { width: 100%; margin-top: 14px; font: inherit; font-weight: 600; font-size: 1.4rem; color: var(--choc); padding: 11px; border: 0; border-radius: 999px; background: linear-gradient(#ffc2d4, var(--pink)); box-shadow: 0 6px 0 #c45d80; transition: transform .12s var(--ease); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #c45d80; }
+.msg { min-height: 1.3em; font-weight: 600; color: #c8243b; margin: 8px 0 0; }
+.team { align-self: center; font-weight: 600; font-size: 1.2rem; padding: 4px 16px; border-radius: 999px; background: var(--c); color: #fff; }
+.mine { text-align: center; margin: 14px 0 0; font-size: 1.1rem; opacity: .85; } .mine b { display: block; font-size: 2.2rem; color: var(--dough); opacity: 1; }
+#cookie { margin: auto; width: min(84vw, 54vh); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; background: none; position: relative; transition: transform .08s; }
+#cookie.down { transform: scale(.93); }
+#cookie svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 14px 12px #0008); }
+#pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.4); font-weight: 600; font-size: 4.4rem; opacity: 0; pointer-events: none; text-shadow: 0 4px 0 #0007; transition: all .3s var(--ease); }
+#pop.on { opacity: 1; transform: translate(-50%, -90%) scale(1); }
+#status { text-align: center; font-weight: 600; font-size: 1.2rem; min-height: 1.5em; margin: 0 0 6px; }
+.copy { font-size: 10px; opacity: .5; text-align: center; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<section id="vJoin" class="view on">
+  <h1>Cookie<br>Rush</h1>
+  <div class="card">
+    <label for="code">Room code</label><input id="code" maxlength="5" autocomplete="off">
+    <label for="name">Your name</label><input id="name" maxlength="12" autocomplete="nickname" placeholder="e.g. Sara">
+    <button id="joinBtn" class="btn">Get my cookie</button><p id="msg" class="msg"></p>
+  </div>
+  <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
+</section>
+<section id="vPlay" class="view">
+  <span id="team" class="team">Team</span>
+  <p class="mine">Your shape<b id="shape"></b></p>
+  <button id="cookie" aria-label="Tap when your shape comes out of the oven"><svg id="art" viewBox="0 0 100 100"></svg><span id="pop"></span></button>
+  <p id="status">Waiting for the oven...</p>
+</section>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+  $('code').value = (qs.get('c') || '').toUpperCase(); $('name').value = localStorage.getItem('xmasName') || '';
+  let J = null, live = false;
+  const art = shape => `<defs><radialGradient id="cg" cx="40%" cy="35%"><stop offset="0" stop-color="#f8d596"/><stop offset="1" stop-color="#c98a3e"/></radialGradient></defs>
+    <circle cx="50" cy="50" r="48" fill="url(#cg)" stroke="#a8692c" stroke-width="2.5"/>${[[24, 30], [70, 26], [76, 66], [30, 74], [52, 86], [14, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#a8692c99"/>`).join('')}
+    <g transform="translate(14 14) scale(.72)"><path d="${shapePath(shape)}" fill="#ffe0a3" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>`;
+  const pop = (t, c) => { const e = $('pop'); e.textContent = t; e.style.color = c; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 700); };
+  const btn = $('cookie');
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.classList.add('down'); if (live && J) { J.send({ t: 'tap' }); KIT.buzz(12); } });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, () => btn.classList.remove('down')));
+  $('joinBtn').onclick = () => {
+    KIT.SFX.unlock(); const code = NET.cleanCode($('code').value), name = $('name').value.trim() || 'Baker';
+    if (code.length !== 5) return $('msg').textContent = 'Type the 5-letter code from the big screen.';
+    localStorage.setItem('xmasName', name); $('msg').textContent = 'Joining...';
+    J = NET.join(code, {
+      open: () => J.send({ t: 'name', name }),
+      error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
+      close: () => { live = false; $('status').textContent = 'The big screen closed the game.'; },
+      data: d => {
+        if (d.t === 'full') return $('msg').textContent = 'This bake is full (50 players).';
+        if (d.t === 'hello') { document.documentElement.style.setProperty('--c', d.color); $('team').textContent = 'Team ' + d.team; $('shape').textContent = d.shape; $('art').innerHTML = art(d.shape); $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); }
+        if (d.t === 'go') { $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = 'Watch the oven. Tap when YOUR shape pops out!'; KIT.buzz(150); }, 2700); }
+        if (d.t === 'res') { if (d.ok) { pop('+' + d.pts, '#9ff0c4'); KIT.SFX.play('catch'); } else { pop('Oops!', '#ff8fa3'); KIT.buzz([60, 40, 60]); KIT.SFX.play('coal'); } }
+        if (d.t === 'end') { live = false; $('status').textContent = d.win ? 'Your team won!' : 'Great baking!'; if (d.win) KIT.SFX.play('win'); }
+      },
+    });
+  };
+})();
+</script>
+</body>
+</html>
