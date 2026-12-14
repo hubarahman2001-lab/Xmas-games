@@ -37,6 +37,11 @@ input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding
 .head span { font-weight: 800; font-size: .85rem; background: var(--pine); color: #fff; border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
 .letters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0 4px; }
 .letters i { font-style: normal; font-family: 'Anton'; color: #fff; text-align: center; font-size: 1.4rem; border-radius: 8px; line-height: 1.4; }
+#loops { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; filter: drop-shadow(0 0 4px #f2c14e) drop-shadow(0 0 10px #f2c14e99); }
+#loops rect { fill: none; stroke: #e0a73a; stroke-width: 4.5; stroke-linecap: round; animation: loopglow 1.2s infinite alternate ease-in-out; }
+#loops rect.new { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawloop .8s var(--ease) forwards, loopglow 1.2s .8s infinite alternate ease-in-out; }
+@keyframes drawloop { to { stroke-dashoffset: 0; } } @keyframes loopglow { from { stroke: #e0a73a; } to { stroke: #ffd96b; } }
+.boardwrap { flex: 1; position: relative; display: flex; min-height: 0; }
 #board { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px; min-height: 0; }
 .sq { position: relative; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #6b4a2a22; padding: 4px 2px 2px; display: grid; grid-template-rows: 1fr auto; place-items: center; overflow: hidden; font: inherit; color: var(--ink); }
 .sq .art { width: 100%; height: 100%; display: grid; place-items: center; min-height: 0; } .sq .art svg { height: 100%; max-height: 64px; width: auto; max-width: 100%; }
@@ -78,7 +83,7 @@ body.winner .sq.line .st svg { filter: sepia(1) saturate(4) hue-rotate(-12deg) b
 <section id="vCard" class="view">
   <div class="head"><b id="me"></b><span id="round">Round 1: one line</span></div>
   <div class="letters"><i style="background:#c8243b">B</i><i style="background:#1f7a56">I</i><i style="background:#d9a02a">N</i><i style="background:#2f7fd0">G</i><i style="background:#8a4fc4">O</i></div>
-  <div id="board"></div>
+  <div class="boardwrap"><div id="board"></div><svg id="loops"></svg></div>
   <button id="bingo" class="btn">BINGO!</button>
 </section>
 <div id="toast"></div>
@@ -109,9 +114,24 @@ body.winner .sq.line .st svg { filter: sepia(1) saturate(4) hue-rotate(-12deg) b
   })();
   let J = null, card = [], m = 0, round = 1, deal = 0, frozenUntil = 0;
   const toast = (t, bad, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
+  // word-search style gold loops round every completed line (new ones draw themselves in)
+  let looped = new Set();
+  function loops() {
+    const svg = $('loops'), wrap = svg.getBoundingClientRect(), sq = [...document.querySelectorAll('.sq')]; if (!sq.length) return;
+    const c = i => { const r = sq[i].getBoundingClientRect(); return [r.left - wrap.left + r.width / 2, r.top - wrap.top + r.height / 2, r.width, r.height]; };
+    const done = LINES.filter(l => l.every(i => (m >>> i) & 1)), now = new Set(done.map(l => l.join()));
+    svg.setAttribute('viewBox', `0 0 ${wrap.width} ${wrap.height}`);
+    svg.innerHTML = done.map(l => { const [x1, y1, w, h] = c(l[0]), [x2, y2] = c(l[4]), diag = x1 !== x2 && y1 !== y2, th = Math.min(w, h) * (diag ? .78 : .9);
+      const len = Math.hypot(x2 - x1, y2 - y1) + th, a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      return `<rect class="${looped.has(l.join()) ? '' : 'new'}" pathLength="1" x="${-len / 2}" y="${-th / 2}" width="${len}" height="${th}" rx="${th / 2}" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${a})"/>`; }).join('');
+    if ([...now].some(k => !looped.has(k))) { KIT.SFX.play('gold'); KIT.buzz([30, 40, 30]); }
+    looped = now;
+  }
+  addEventListener('resize', () => { looped = new Set(LINES.filter(l => l.every(i => (m >>> i) & 1)).map(l => l.join())); loops(); });
   function draw() {
     const inLine = new Set(LINES.filter(l => l.every(i => (m >>> i) & 1)).flat());
     $('board').innerHTML = card.map((id, i) => `<button class="sq ${(m >>> i) & 1 ? 'on' : ''} ${inLine.has(i) ? 'line' : ''}" data-i="${i}" style="--r:${(id * 37) % 40 - 20}deg"><span class="art">${CHARS[id].svg}</span><small>${CHARS[id].name}</small><span class="st">${SEAL}</span></button>`).join('');
+    requestAnimationFrame(loops);
   }
   $('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (!b) return; m = (m ^ (1 << +b.dataset.i)) >>> 0; KIT.SFX.play('dab'); KIT.buzz(12); draw(); J && J.send({ t: 'in', m, deal }); });
   $('bingo').onclick = () => { if (Date.now() < frozenUntil) return toast('Frozen! Wait ' + Math.ceil((frozenUntil - Date.now()) / 1000) + 's', true); J && J.send({ t: 'bingo', m, deal }); KIT.buzz([40, 30, 80]); };
