@@ -30,6 +30,10 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
     b.fillStyle = '#f4f1ff'; b.beginPath(); b.moveTo(x - 12, y - h + 2); b.lineTo(x + w / 2, y - h - 46); b.lineTo(x + w + 12, y - h + 2); b.lineTo(x + w + 4, y - h + 8); b.lineTo(x + w / 2, y - h - 34); b.lineTo(x - 4, y - h + 8); b.fill();
     for (let k = 0; k < 2; k++) { const wx = x + 12 + k * (w - 40), wy = y - h + 18; gr = b.createRadialGradient(wx + 8, wy + 9, 0, wx + 8, wy + 9, 30); gr.addColorStop(0, '#ffc86b88'); gr.addColorStop(1, '#ffc86b00'); b.fillStyle = gr; b.fillRect(wx - 22, wy - 21, 60, 60); b.fillStyle = '#ffd98a'; b.fillRect(wx, wy, 16, 18); }
   }
+  { const tx = 1480, ty = 712; b.fillStyle = '#4a2c1a'; b.fillRect(tx - 9, ty - 24, 18, 24); [0, 1, 2, 3].forEach(k => { b.fillStyle = ['#0f3d2c', '#14523a', '#1a6447', '#20775a'][k]; b.beginPath(); b.moveTo(tx, ty - 250 + k * 46); b.lineTo(tx + 40 + k * 14, ty - 20 - (3 - k) * 50); b.lineTo(tx - 40 - k * 14, ty - 20 - (3 - k) * 50); b.fill(); });
+    for (let i = 0; i < 26; i++) { const yy = ty - 30 - rand(0, 200), half = (yy - (ty - 250)) * .3, x = tx + rand(-half, half), col = ['#ff6b8b', '#ffcf5a', '#5ff0c4', '#7db8ff'][i % 4]; const gl = b.createRadialGradient(x, yy, 0, x, yy, 12); gl.addColorStop(0, col); gl.addColorStop(1, col + '00'); b.fillStyle = gl; b.fillRect(x - 12, yy - 12, 24, 24); }
+    const sg = b.createRadialGradient(tx, ty - 256, 0, tx, ty - 256, 60); sg.addColorStop(0, '#fff6c0'); sg.addColorStop(1, '#ffcf5a00'); b.fillStyle = sg; b.fillRect(tx - 60, ty - 316, 120, 120);
+    b.fillStyle = '#ffe27a'; b.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 8 : 20, t = -Math.PI / 2 + i * Math.PI / 5; b.lineTo(tx + Math.cos(t) * r, ty - 256 + Math.sin(t) * r); } b.fill(); }
   gr = b.createLinearGradient(0, 700, 0, H); gr.addColorStop(0, '#e9e4ff'); gr.addColorStop(1, '#b9b0e6'); b.fillStyle = gr; b.beginPath(); b.moveTo(0, H);
   for (let x = 0; x <= W; x += 20) b.lineTo(x, 705 + Math.sin(x / 200) * 12); b.lineTo(W, H); b.fill();
 })(bg.getContext('2d'));

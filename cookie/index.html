@@ -22,7 +22,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Fredoka', system-ui, sans-serif; font-weight: 500; color: var(--cream);
   background: radial-gradient(70% 60% at 50% 0%, #6b4430, var(--choc) 70%), var(--choc); }
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .18; background-image: radial-gradient(#ffd9a6 1.2px, transparent 1.6px), radial-gradient(#ff8fb1 1px, transparent 1.4px); background-size: 46px 46px, 31px 31px; background-position: 0 0, 14px 20px; }
-.screen { position: fixed; inset: 0; display: none; padding: 24px 32px; } .screen.on { display: grid; }
+.screen { position: fixed; inset: 0; display: none; padding: 58px 32px 24px; } .screen.on { display: grid; }
 h1 { margin: 0; font-weight: 600; font-size: clamp(3rem, 6vw, 5rem); line-height: .9; color: var(--dough); text-shadow: 0 4px 0 var(--cocoa), 0 0 30px #e9b56c55; }
 h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: none; letter-spacing: 3px; margin-top: 8px; }
 #lobby { grid-template-columns: 320px 1fr; gap: 28px; }
@@ -83,6 +83,11 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 #best { list-style: none; padding: 0; margin: 12px 0 20px; font-size: 1.1rem; } #best li { padding: 2px 0; }
 #banner { position: fixed; left: 50%; top: 45%; z-index: 7; transform: translate(-50%, -50%) scale(.3); opacity: 0; font-weight: 600; font-size: 9rem; color: var(--dough); text-shadow: 0 8px 0 var(--cocoa); pointer-events: none; transition: all .35s var(--ease); }
 #banner.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#lights { position: fixed; top: 0; left: 0; width: 100%; height: 56px; z-index: 4; pointer-events: none; }
+#lights circle { animation: tw 1.4s infinite alternate ease-in-out; } #lights circle:nth-child(3n) { animation-delay: .45s; } #lights circle:nth-child(3n+1) { animation-delay: .9s; }
+@keyframes tw { from { opacity: .35; } to { opacity: 1; } }
+.lane::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: repeating-linear-gradient(-45deg, #e2384f 0 10px, #fff 10px 20px); }
+.holly { position: absolute; top: -26px; right: -18px; width: 110px; z-index: 4; transform: rotate(18deg); filter: drop-shadow(0 4px 4px #0006); }
 .icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--cream); color: var(--choc); box-shadow: 0 5px 0 #c9a77f; cursor: pointer; display: grid; place-items: center; }
 .copy { position: fixed; left: 12px; bottom: 6px; font-size: 11px; opacity: .5; margin: 0; z-index: 9; }
 </style>
@@ -97,10 +102,11 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 </section>
 <section id="play" class="screen">
   <h1>Cookie Rush <span id="roundTxt"></span></h1>
-  <div class="oven"><div class="knobs"><i></i><i></i><i></i><i></i></div><div id="window" class="window off"><div class="door"></div><span class="steam"></span><span class="steam"></span><span class="steam"></span><div id="timer"><i id="timeBar"></i></div><svg id="big" viewBox="0 0 100 100"></svg><div id="shapeName"></div></div></div>
+  <div class="oven"><svg class="holly" viewBox="0 0 120 70"><path d="M60 40C40 10 14 8 2 22c12 2 12 14 24 12-4 12 10 14 14 22 6-6 14-10 20-16z" fill="#1f5a43"/><path d="M60 40c20-30 46-32 58-18-12 2-12 14-24 12 4 12-10 14-14 22-6-6-14-10-20-16z" fill="#2a7457"/><circle cx="52" cy="40" r="9" fill="#e2384f"/><circle cx="68" cy="42" r="9" fill="#c8243b"/><circle cx="60" cy="28" r="9" fill="#ff4d6a"/><circle cx="57" cy="25" r="3" fill="#fff9"/></svg><div class="knobs"><i></i><i></i><i></i><i></i></div><div id="window" class="window off"><div class="door"></div><span class="steam"></span><span class="steam"></span><span class="steam"></span><div id="timer"><i id="timeBar"></i></div><svg id="big" viewBox="0 0 100 100"></svg><div id="shapeName"></div></div></div>
   <div id="track" class="track"></div>
 </section>
 <section id="end" class="screen"><div class="card"><h2 id="winner"></h2><div id="podium" class="podium"></div><ol id="best"></ol><button id="again" class="btn">Bake again</button> <button id="certs" class="btn" style="background:linear-gradient(#fff1dc,#e9b56c);box-shadow:0 6px 0 #a8692c">Certificates</button></div></section>
+<svg id="lights" viewBox="0 0 1600 56" preserveAspectRatio="none"></svg>
 <div id="banner"></div>
 <button id="mute" class="icon-btn"></button>
 <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>

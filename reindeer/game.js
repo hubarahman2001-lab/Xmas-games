@@ -29,7 +29,8 @@
   });
   const far = range('#6a3f85', '#f3d9ef', 400, 170, 1), mid = range('#4e2d6e', '#e9d3f2', 430, 120, 4);
   const pines = layer(W * 2, b => { for (let x = 0; x < W * 2; x += rand(26, 60)) { const h = rand(40, 90), y = 452;
-    b.fillStyle = '#2f1d4d'; b.beginPath(); b.moveTo(x, y - h); b.lineTo(x + h * .32, y); b.lineTo(x - h * .32, y); b.fill(); } });
+    b.fillStyle = '#2f1d4d'; b.beginPath(); b.moveTo(x, y - h); b.lineTo(x + h * .32, y); b.lineTo(x - h * .32, y); b.fill();
+    if (Math.random() < .3) { ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a'].forEach((c, k) => { b.fillStyle = c; b.beginPath(); b.arc(x + rand(-h * .2, h * .2), y - h * (.25 + k * .15), 2.6, 0, 7); b.fill(); }); b.fillStyle = '#ffe27a'; b.beginPath(); b.arc(x, y - h - 2, 4, 0, 7); b.fill(); } } });
   const track = layer(W, b => {
     let gr = b.createLinearGradient(0, 440, 0, H); gr.addColorStop(0, '#fbe9f2'); gr.addColorStop(1, '#d9d4f2'); b.fillStyle = gr; b.fillRect(0, 440, W, H - 440);
     for (let i = 0; i < 4; i++) { const y = laneY(i); b.fillStyle = i % 2 ? '#ffffff55' : '#e7def533'; b.fillRect(0, y - 46, W, 98); b.fillStyle = '#c9bfe6'; b.fillRect(0, y + 52, W, 3); }
@@ -148,6 +149,10 @@
   function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1748'; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(sc, 0, 0, sc, ox, oy); g.drawImage(sky, 0, 0); tile(far, .15); tile(mid, .35); tile(pines, .7); g.drawImage(track, 0, 0); arch();
+    for (let i = 0; i < 28; i++) { const u = (i + .5) / 28, x = u * W, y = 18 + Math.sin(u * Math.PI * 5) ** 2 * 40, on = (Math.floor(T * 2.5) + i) % 3, c = ['#ff4d6a', '#ffd34d', '#2fc27a', '#3fa9ff'][i % 4];
+      if (i) { const pu = (i - .5) / 28; g.strokeStyle = '#1b0f30'; g.lineWidth = 2; g.beginPath(); g.moveTo(pu * W, 18 + Math.sin(pu * Math.PI * 5) ** 2 * 40); g.lineTo(x, y); g.stroke(); }
+      if (on) { const gl = g.createRadialGradient(x, y + 9, 0, x, y + 9, 24); gl.addColorStop(0, c + 'aa'); gl.addColorStop(1, c + '00'); g.fillStyle = gl; g.fillRect(x - 24, y - 15, 48, 48); }
+      g.fillStyle = on ? c : '#4a3a5a'; g.beginPath(); g.ellipse(x, y + 9, 5, 9, 0, 0, 7); g.fill(); }
     TEAMS.forEach(reindeer);
     dust.forEach(d => { g.globalAlpha = d.conf ? 1 : 1 - d.t / d.life; g.fillStyle = d.c; if (d.conf) { g.save(); g.translate(d.x, d.y); g.rotate(d.t * 5 + d.r); g.fillRect(-d.r, -d.r / 2, d.r * 2, d.r); g.restore(); } else { g.beginPath(); g.arc(d.x, d.y, d.r * (1 + d.t * 2), 0, 7); g.fill(); } });
     g.globalAlpha = 1; g.fillStyle = '#fff'; flakes.forEach(f => { g.globalAlpha = .4 + f.r / 6; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;

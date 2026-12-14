@@ -14,26 +14,62 @@
   }
   function draw(a, game) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    let gr = g.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 900); gr.addColorStop(0, '#fffaf0'); gr.addColorStop(1, '#f3e6c8'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#c9a13b'; g.lineWidth = 12; g.strokeRect(40, 40, W - 80, H - 80); g.strokeStyle = '#1f5a43'; g.lineWidth = 3; g.strokeRect(66, 66, W - 132, H - 132);
-    [[110, 110, .8], [W - 110, 110, 2.35], [110, H - 110, -.8], [W - 110, H - 110, -2.35]].forEach(([x, y, r]) => holly(g, x, y, r));
+    const gold = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, y0, x1, y1); [['#8a6418', 0], ['#f7e08a', .25], ['#c99a2e', .5], ['#fff2b0', .72], ['#a87a22', 1]].forEach(([cl, o]) => q.addColorStop(o, cl)); return q; };
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    const flake = (x, y, r, col) => { g.strokeStyle = col; g.lineWidth = r / 6; g.lineCap = 'round'; for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3, ex = x + Math.cos(t) * r, ey = y + Math.sin(t) * r; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey);
+      const mx = x + Math.cos(t) * r * .6, my = y + Math.sin(t) * r * .6; g.moveTo(mx, my); g.lineTo(mx + Math.cos(t + .7) * r * .3, my + Math.sin(t + .7) * r * .3); g.moveTo(mx, my); g.lineTo(mx + Math.cos(t - .7) * r * .3, my + Math.sin(t - .7) * r * .3); g.stroke(); } };
+    const twinkle = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); };
+    // emerald backdrop with gold stars and snowflakes
+    let gr = g.createRadialGradient(W / 2, H * .4, 100, W / 2, H / 2, 1000); gr.addColorStop(0, '#2a7457'); gr.addColorStop(1, '#0b2a1f'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 70; i++) { const x = rnd() * W, y = rnd() * H; if (x > 70 && x < W - 70 && y > 70 && y < H - 70) continue; rnd() < .5 ? flake(x, y, 8 + rnd() * 10, '#ffffff55') : twinkle(x, y, 5 + rnd() * 8, '#f7e08acc'); }
+    // parchment card with gold foil frame
+    rr(60, 60, W - 120, H - 120, 34); g.fillStyle = gold(60, 60, W, H); g.fill();
+    rr(76, 76, W - 152, H - 152, 26); gr = g.createRadialGradient(W / 2, H * .42, 80, W / 2, H / 2, 900); gr.addColorStop(0, '#fffdf6'); gr.addColorStop(1, '#f1e2bf'); g.fillStyle = gr; g.fill();
+    rr(96, 96, W - 192, H - 192, 18); g.strokeStyle = '#c99a2e'; g.lineWidth = 2; g.setLineDash([2, 8]); g.stroke(); g.setLineDash([]);
+    // snowy village along the bottom of the card
+    g.save(); rr(76, 76, W - 152, H - 152, 26); g.clip();
+    g.fillStyle = '#dfe9f2'; g.beginPath(); g.moveTo(76, H); for (let x = 76; x <= W; x += 20) g.lineTo(x, H - 150 + Math.sin(x / 140) * 18); g.lineTo(W, H); g.fill();
+    for (let x = 120; x < W - 100; x += 0) { const s = .6 + rnd() * .5, y = H - 140 + Math.sin(x / 140) * 18; if (Math.abs(x - W / 2) < 230) { x += 60; continue; }
+      if (rnd() < .5) { g.fillStyle = '#1f5a43'; [0, 1, 2].forEach(k => { g.beginPath(); g.moveTo(x, y - (70 - k * 18) * s); g.lineTo(x + (26 - k * 4) * s, y - (34 - k * 16) * s); g.lineTo(x - (26 - k * 4) * s, y - (34 - k * 16) * s); g.fill(); }); }
+      else { g.fillStyle = '#7a3b2e'; g.fillRect(x - 24 * s, y - 40 * s, 48 * s, 40 * s); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x - 32 * s, y - 38 * s); g.lineTo(x, y - 66 * s); g.lineTo(x + 32 * s, y - 38 * s); g.fill(); g.fillStyle = '#ffd36b'; g.fillRect(x - 8 * s, y - 28 * s, 16 * s, 14 * s); }
+      x += 50 + rnd() * 60; }
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(76, H); for (let x = 76; x <= W; x += 20) g.lineTo(x, H - 110 + Math.sin(x / 110 + 1) * 12); g.lineTo(W, H); g.fill();
+    g.restore();
+    // hanging baubles
+    [[260, 150, '#c8243b'], [380, 110, '#c99a2e'], [W - 380, 120, '#1f7a56'], [W - 260, 160, '#c8243b']].forEach(([x, y, col]) => {
+      g.strokeStyle = '#a87a22'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 60); g.lineTo(x, y - 34); g.stroke(); g.fillStyle = gold(x - 8, 0, x + 8, 0); g.fillRect(x - 9, y - 40, 18, 12);
+      const bg = g.createRadialGradient(x - 10, y - 10, 3, x, y, 34); bg.addColorStop(0, '#ffffffcc'); bg.addColorStop(.25, col); bg.addColorStop(1, '#00000088'); g.fillStyle = bg; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill();
+      g.strokeStyle = '#ffffff55'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 30, 8, 0, 0, Math.PI); g.stroke(); });
+    holly(g, 150, 150, .8); holly(g, W - 150, 150, 2.35);
     const txt = (t, y, font, col, sp = 0) => { g.font = font; g.fillStyle = col; g.textAlign = 'center'; g.letterSpacing = sp + 'px'; g.fillText(t, W / 2, y); g.letterSpacing = '0px'; };
-    txt('CHRISTMAS PARTY ' + new Date().getFullYear(), 190, '800 30px CertSans', '#1f5a43', 10);
-    txt('Certificate of achievement', 260, 'italic 400 46px CertSerif', '#6b5a3a');
-    txt(a.award.toUpperCase(), 380, '800 104px CertSans', '#b3203a', 4);
-    txt('proudly presented to', 470, 'italic 400 40px CertSerif', '#6b5a3a');
-    g.font = 'italic 400 170px CertSerif'; const nw = Math.min(1100, g.measureText(a.name).width);
-    txt(a.name, 640, `italic 400 ${Math.min(170, 170 * 1100 / Math.max(nw, 1))}px CertSerif`, '#2b1d1a');
-    g.strokeStyle = '#c9a13b'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - 420, 680); g.lineTo(W / 2 + 420, 680); g.stroke();
-    txt(a.detail, 750, '700 40px CertSans', '#3a2c24');
-    const [lt, dk] = TIER[a.tier || 0], sx = W / 2, sy = 860;
-    g.fillStyle = dk; [[-1], [1]].forEach(([s]) => { g.beginPath(); g.moveTo(sx + s * 20, sy + 40); g.lineTo(sx + s * 60, sy + 150); g.lineTo(sx + s * 36, sy + 132); g.lineTo(sx + s * 26, sy + 160); g.lineTo(sx + s * -4, sy + 50); g.fill(); });
-    gr = g.createRadialGradient(sx - 20, sy - 20, 10, sx, sy, 90); gr.addColorStop(0, lt); gr.addColorStop(1, dk); g.fillStyle = gr;
-    g.beginPath(); for (let i = 0; i < 48; i++) { const r = i % 2 ? 82 : 92, t = i * Math.PI / 24; g.lineTo(sx + Math.cos(t) * r, sy + Math.sin(t) * r); } g.fill();
-    g.fillStyle = '#ffffffcc'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 42, t = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(sx + Math.cos(t) * r, sy + Math.sin(t) * r); } g.fill();
-    g.font = '700 30px CertSans'; g.fillStyle = '#3a2c24'; g.textAlign = 'left'; g.fillText(date, 170, 905); g.textAlign = 'right'; g.fillText(game, W - 170, 905);
-    g.fillStyle = '#c9a13b'; g.fillRect(170, 865, 300, 2); g.fillRect(W - 470, 865, 300, 2);
-    g.font = '700 16px CertSans'; g.fillStyle = '#9a8a6a'; g.textAlign = 'center'; g.fillText('© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.', W / 2, H - 78);
+    txt('CHRISTMAS PARTY ' + new Date().getFullYear(), 170, '800 28px CertSans', '#1f5a43', 12);
+    txt('Certificate of achievement', 232, 'italic 400 44px CertSerif', '#7a6440');
+    // red ribbon banner with the award
+    g.font = '800 78px CertSans'; g.letterSpacing = '4px'; const bw = Math.min(1100, g.measureText(a.award.toUpperCase()).width + 140), bx = W / 2 - bw / 2, by = 268; g.letterSpacing = '0px';
+    [[-1, bx], [1, bx + bw]].forEach(([s, ex]) => { g.fillStyle = '#7e1426'; g.beginPath(); g.moveTo(ex - s * 10, by + 26); g.lineTo(ex + s * 70, by + 26); g.lineTo(ex + s * 44, by + 74); g.lineTo(ex + s * 70, by + 122); g.lineTo(ex - s * 10, by + 122); g.fill(); });
+    gr = g.createLinearGradient(0, by, 0, by + 110); gr.addColorStop(0, '#e2384f'); gr.addColorStop(1, '#a51d33'); g.fillStyle = gr; rr(bx, by, bw, 110, 8); g.fill();
+    g.fillStyle = '#ffffff30'; g.fillRect(bx, by + 8, bw, 6); g.strokeStyle = '#f7e08a'; g.lineWidth = 3; g.setLineDash([10, 8]); rr(bx + 10, by + 10, bw - 20, 90, 4); g.stroke(); g.setLineDash([]);
+    txt(a.award.toUpperCase(), by + 84, '800 72px CertSans', '#fff6e4', 4);
+    txt('proudly presented to', 462, 'italic 400 40px CertSerif', '#7a6440');
+    // gold foil name with sparkles
+    g.font = 'italic 400 170px CertSerif'; const nw = g.measureText(a.name).width, fs = Math.min(170, 170 * 1050 / Math.max(nw, 1)); g.font = `italic 400 ${fs}px CertSerif`;
+    const w2 = g.measureText(a.name).width / 2; g.textAlign = 'center'; g.fillStyle = '#5a3a0e44'; g.fillText(a.name, W / 2 + 4, 628); g.fillStyle = gold(W / 2 - w2, 500, W / 2 + w2, 640); g.fillText(a.name, W / 2, 622);
+    g.strokeStyle = '#8a6418'; g.lineWidth = 1.5; g.strokeText(a.name, W / 2, 622);
+    [[-w2 - 40, 530, 22], [w2 + 36, 560, 16], [-w2 + 20, 640, 12], [w2 - 10, 500, 14]].forEach(([dx, y, r]) => twinkle(W / 2 + dx, y, r, '#e8b93a'));
+    g.fillStyle = gold(W / 2 - 400, 0, W / 2 + 400, 0); g.fillRect(W / 2 - 400, 662, 800, 4); twinkle(W / 2, 664, 14, '#c99a2e');
+    txt(a.detail, 728, '700 38px CertSans', '#3a2c24');
+    // rosette seal
+    const [lt, dk] = TIER[a.tier || 0], sx = W / 2, sy = 850;
+    [[-1, '#a51d33'], [1, '#1f5a43']].forEach(([s, col]) => { g.fillStyle = col; g.beginPath(); g.moveTo(sx + s * 10, sy + 30); g.lineTo(sx + s * 64, sy + 150); g.lineTo(sx + s * 40, sy + 136); g.lineTo(sx + s * 28, sy + 162); g.lineTo(sx - s * 14, sy + 44); g.fill(); });
+    g.fillStyle = dk; g.beginPath(); for (let i = 0; i < 64; i++) { const r = i % 2 ? 88 : 100, t = i * Math.PI / 32; g.lineTo(sx + Math.cos(t) * r, sy + Math.sin(t) * r); } g.fill();
+    gr = g.createRadialGradient(sx - 24, sy - 24, 8, sx, sy, 84); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, lt); gr.addColorStop(1, dk); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, 80, 0, 7); g.fill();
+    g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.setLineDash([4, 6]); g.beginPath(); g.arc(sx, sy, 66, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#ffffffee'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 42, t = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(sx + Math.cos(t) * r, sy + Math.sin(t) * r); } g.fill();
+    g.font = '800 17px CertSans'; g.fillStyle = '#3a2408'; g.letterSpacing = '3px'; g.fillText(['1ST PLACE', '2ND PLACE', '3RD PLACE'][a.tier || 0], sx, sy + 52); g.letterSpacing = '0px';
+    // date and game, on small gold plaques
+    [[330, date], [W - 330, game]].forEach(([x, t]) => { g.font = '800 28px CertSans'; const w = g.measureText(t).width + 50; g.fillStyle = gold(x - w / 2, 0, x + w / 2, 0); rr(x - w / 2, 840, w, 56, 28); g.fill(); g.fillStyle = '#3a2408'; g.textAlign = 'center'; g.fillText(t, x, 878); });
+    g.font = '700 16px CertSans'; g.fillStyle = '#6b7a88'; g.textAlign = 'center'; g.fillText('© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.', W / 2, H - 92);
     return c;
   }
   const css = `.cert-ov{position:fixed;inset:0;z-index:50;background:#1b120ddd;display:grid;place-items:center;font-family:CertSans,system-ui,sans-serif;animation:certIn .35s cubic-bezier(.32,.72,0,1)}
