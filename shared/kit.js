@@ -105,8 +105,19 @@
   // Visit counter (free GoatCounter, same account as the portfolio). Counts on the live site only.
   if (/github\.io$/.test(location.hostname)) { const s = document.createElement('script'); s.async = true; s.src = '//gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://hubarahman.goatcounter.com/count'; document.head.appendChild(s); }
   const track = name => { try { window.goatcounter && goatcounter.count({ path: 'xmas-' + name, title: name, event: true }); } catch (_) {} };
+  // Motion helpers (springy ease from the charles-ux-animation rules).
+  const EASE = 'cubic-bezier(.32,.72,0,1)';
+  const bump = (el, s = 1.35) => el && el.animate([{ transform: 'scale(1)' }, { transform: `scale(${s})` }, { transform: 'scale(1)' }], { duration: 420, easing: EASE });
+  const shake = (el, px = 10) => el && el.animate([0, -1, 1, -1, 1, 0].map(k => ({ transform: `translate(${k * px}px, ${-k * px / 2}px)` })), { duration: 380, easing: 'ease-out' });
+  function confetti(colors, n = 140) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), d = devicePixelRatio || 1;
+    c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8'; c.width = innerWidth * d; c.height = innerHeight * d; document.body.appendChild(c);
+    const P = Array.from({ length: n }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height * .6, vx: (Math.random() - .5) * 3 * d, vy: (2 + Math.random() * 4) * d, r: (4 + Math.random() * 5) * d, a: Math.random() * 6, c: colors[i % colors.length] }));
+    const t0 = performance.now(); (function f(t) { g.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore(); });
+      t - t0 < 3500 ? requestAnimationFrame(f) : c.remove(); })(t0);
+  }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
-  window.KIT = { SFX, MUSIC, muteButton, showJoin, track, esc, clamp, rand, buzz: ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} } };
+  window.KIT = { SFX, MUSIC, muteButton, showJoin, track, bump, shake, confetti, esc, clamp, rand, buzz: ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} } };
 })();

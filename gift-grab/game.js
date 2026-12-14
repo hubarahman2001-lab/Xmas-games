@@ -116,7 +116,7 @@ function step(dt) {
     if (state === 'play') for (let j = 0; j < nPlayers; j++) { const p = P[j];
       if (Math.abs(it.x - p.x) < 64 && it.y > p.y - 70 && it.y < p.y - 20) {
         if (it.pts < 0) { p.stun = .7; SFX.play('coal'); burst(it.x, it.y, '#444', 18); } else { SFX.play(it.kind === 'gold' ? 'gold' : 'catch'); burst(it.x, it.y, it.kind === 'gold' ? '#ffcf5a' : p.c, it.kind === 'gold' ? 30 : 12); }
-        p.s = Math.max(0, p.s + it.pts); p.wob = 1; $('s' + (j + 1)).textContent = p.s; pop(it.x, it.y - 30, (it.pts > 0 ? '+' : '') + it.pts, it.pts > 0 ? p.c : '#ff6b8b'); gone = true; break; } }
+        p.s = Math.max(0, p.s + it.pts); p.wob = 1; $('s' + (j + 1)).textContent = p.s; KIT.bump($('s' + (j + 1)).parentNode, it.kind === 'gold' ? 1.3 : 1.12); pop(it.x, it.y - 30, (it.pts > 0 ? '+' : '') + it.pts, it.pts > 0 ? p.c : '#ff6b8b'); gone = true; break; } }
     if (gone) items.splice(i, 1);
   }
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; if (!f.conf && !f.txt) f.vy += 400 * dt; if (f.t > f.life) fx.splice(i, 1); }

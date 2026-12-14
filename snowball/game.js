@@ -7,7 +7,7 @@
   const cv = $('cv'), g = cv.getContext('2d');
   const players = new Map(), balls = [], fx = [], flakes = [];
   const mounds = [[800, 250], [800, 650], [700, 450], [900, 450]].map(([x, y]) => ({ x, y, hp: 6, re: 0 }));
-  let state = 'lobby', timeLeft = ROUND, score = [0, 0], net = null, sc = 1, ox = 0, oy = 0, last = performance.now(), T = 0;
+  let state = 'lobby', timeLeft = ROUND, score = [0, 0], net = null, sc = 1, ox = 0, oy = 0, last = performance.now(), T = 0, shakeT = 0;
 
   // ---------- layout ----------
   function resize() {
@@ -112,7 +112,7 @@
     $('end').classList.add('on'); players.forEach(p => send(p, { t: 'end', win: w === p.team, draw: w < 0 }));
     for (let i = 0; i < 160; i++) fx.push({ x: rand(0, W), y: rand(-200, 0), vx: rand(-40, 40), vy: rand(120, 260), r: rand(4, 8), life: 4, t: 0, c: ['#e8384f', '#12b3c8', '#ffd34d', '#ffffff'][i % 4], conf: true });
   }
-  function updateHud() { $('sH').textContent = score[0]; $('sF').textContent = score[1]; }
+  function updateHud() { ['sH', 'sF'].forEach((id, i) => { if ($(id).textContent != score[i]) { $(id).textContent = score[i]; KIT.bump($(id).parentNode, 1.15); } }); }
   $('start').onclick = begin; $('again').onclick = () => { $('end').classList.remove('on'); begin(); };
   KIT.muteButton($('mute'));
 
@@ -133,7 +133,7 @@
       const b = balls[i]; b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; let gone = b.t >= b.life || b.x < 0 || b.x > W || b.y < 120 || b.y > H;
       for (const m of mounds) if (m.hp > 0 && Math.hypot(b.x - m.x, b.y - m.y) < 22 + m.hp * 6) { m.hp--; if (!m.hp) m.re = 8; gone = true; SFX.play('splat'); break; }
       if (!gone) for (const p of players.values()) if (p.team !== b.team && p.stun <= 0 && Math.hypot(b.x - p.x, b.y - p.y + 18) < 28) {
-        p.stun = 1.6; score[b.team]++; b.owner.hits++; updateHud(); gone = true; splat(p.x, p.y - 26, 18); SFX.play('hit');
+        p.stun = 1.6; score[b.team]++; b.owner.hits++; updateHud(); gone = true; splat(p.x, p.y - 26, 18); SFX.play('hit'); shakeT = .25; fx.push({ x: p.x, y: p.y - 70, vx: 0, vy: -40, t: 0, life: .7, txt: ['POW!', 'BOOF!', 'SPLAT!'][Math.floor(rand(0, 3))], c: TEAMS[b.team].c });
         send(p, { t: 'hit' }); send(b.owner, { t: 'got', hits: b.owner.hits }); break; }
       if (gone) { if (b.t >= b.life) splat(b.x, b.y, 6); balls.splice(i, 1); }
     }
@@ -181,13 +181,15 @@
   }
   function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#cfe8fb'; g.fillRect(0, 0, cv.width, cv.height);
-    g.setTransform(sc, 0, 0, sc, ox, oy); g.drawImage(bg, 0, 0);
+    shakeT = Math.max(0, shakeT - 1 / 60); const sk = shakeT * 40 * sc; g.setTransform(sc, 0, 0, sc, ox + rand(-sk, sk), oy + rand(-sk, sk)); g.drawImage(bg, 0, 0);
     mounds.forEach(mound);
     [...players.values()].sort((a, b) => a.y - b.y).forEach(elf);
     balls.forEach(b => { const u = b.t / b.life, z = 4 * b.h * u * (1 - u);
+      for (let k = 3; k > 0; k--) { g.fillStyle = `rgba(255,255,255,${.5 - k * .14})`; g.beginPath(); g.arc(b.x - b.vx * k * .018, b.y - z - b.vy * k * .018, 9 - k * 1.8, 0, 7); g.fill(); }
       g.fillStyle = '#16324f26'; g.beginPath(); g.ellipse(b.x, b.y + 16, 9, 4, 0, 0, 7); g.fill();
       const gr = g.createRadialGradient(b.x - 3, b.y - z - 3, 1, b.x, b.y - z, 10); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#bcd8ef'); g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y - z, 9, 0, 7); g.fill(); });
     fx.forEach(f => { g.globalAlpha = f.conf ? 1 : 1 - f.t / f.life; g.fillStyle = f.c;
+      if (f.txt) { const k = Math.min(1, f.t * 8); g.save(); g.translate(f.x, f.y); g.scale(.5 + k * .7, .5 + k * .7); g.rotate(-.12); g.font = '800 40px "Baloo 2"'; g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = '#16324f'; g.strokeText(f.txt, 0, 0); g.fillText(f.txt, 0, 0); g.restore(); return; }
       if (f.conf) { g.save(); g.translate(f.x, f.y); g.rotate(f.t * 6 + f.r); g.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); g.restore(); } else { g.beginPath(); g.arc(f.x, f.y, f.r * (1 + f.t * 2), 0, 7); g.fill(); } });
     g.globalAlpha = 1; lights();
     g.fillStyle = '#ffffff'; flakes.forEach(f => { g.globalAlpha = .55 + f.r / 9; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;

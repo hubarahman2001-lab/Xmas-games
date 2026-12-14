@@ -67,7 +67,7 @@
   function tap(p, n) {
     const t = TEAMS[p.team]; if (t.place || !n) return;
     p.taps += n; t.p = Math.min(1, t.p + n / (TAPS * Math.max(1, size(p.team)))); t.v += n;
-    if (t.p >= 1) { t.place = ++finished; SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) setTimeout(end, 2600); }
+    if (t.p >= 1) { t.place = ++finished; for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) setTimeout(end, 2600); }
   }
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
@@ -100,11 +100,14 @@
     let avg = 0; TEAMS.forEach(t => { t.speed = (t.speed || 0) * Math.exp(-dt * 3) + t.v * (1 - Math.exp(-dt * 3)) / Math.max(dt, .001) * .5 / Math.max(1, size(t.i)); t.v = 0; avg += t.speed / 4;
       if (t.speed > .5 && Math.random() < t.speed * dt * 3) dust.push({ x: START + t.p * (FINISH - START) - 40, y: laneY(t.i) + 40, vx: rand(-160, -60), vy: rand(-80, -20), r: rand(3, 7), t: 0, life: .6, c: '#ffffff' }); });
     scroll += Math.min(avg, 8) * 40 * dt;
+    const lead = leader(); if (lead && Math.random() < 30 * dt) dust.push({ x: START + lead.p * (FINISH - START) + rand(-50, 30), y: laneY(lead.i) + rand(-60, 20), vx: rand(-90, -40), vy: rand(-20, 20), r: rand(2, 4), t: 0, life: .7, c: '#ffe27a' });
     for (let i = dust.length - 1; i >= 0; i--) { const d = dust[i]; d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.t > d.life) dust.splice(i, 1); }
     flakes.forEach(f => { f.y += f.s * dt; f.x += Math.sin(T + f.w) * 12 * dt; if (f.y > H) { f.y = -4; f.x = rand(0, W); } });
   }
 
   // ---------- drawing ----------
+  const leader = () => state === 'race' ? TEAMS.reduce((a, t) => !t.place && t.p > .02 && (!a || t.p > a.p) ? t : a, null) : null;
+  function crown(x, y) { g.fillStyle = '#ffd34d'; g.strokeStyle = '#b8860b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 16, y + 10); g.lineTo(x - 18, y - 8); g.lineTo(x - 8, y); g.lineTo(x, y - 12); g.lineTo(x + 8, y); g.lineTo(x + 18, y - 8); g.lineTo(x + 16, y + 10); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ff4d6a'; g.beginPath(); g.arc(x, y + 3, 3, 0, 7); g.fill(); }
   function reindeer(t) {
     const x = START + t.p * (FINISH - START), y = laneY(t.i), run = Math.min(1, t.speed / 3), ph = T * (4 + run * 14) + t.phase, bob = Math.sin(ph * 2) * 4 * run;
     g.fillStyle = '#2a174822'; g.beginPath(); g.ellipse(x, y + 44, 58, 9, 0, 0, 7); g.fill();
@@ -131,6 +134,7 @@
     g.stroke(); g.restore();
     g.font = '400 22px Lilita, sans-serif'; g.textAlign = 'left'; g.fillStyle = t.c; g.fillText(t.name, 14, y - 20);
     g.font = '800 14px Jakarta, sans-serif'; g.fillStyle = '#2a1748aa'; g.fillText(size(t.i) + ' players', 14, y);
+    if (t === leader()) crown(x + 62, y - 122 + Math.sin(T * 6) * 5 - bob);
     if (t.place) { g.font = '400 30px Lilita'; g.fillStyle = t.c; g.textAlign = 'center'; g.fillText(['', '1st', '2nd', '3rd', '4th'][t.place], FINISH + 120, y + 10); }
   }
   function tile(c, f, y = 0) { const o = -((scroll * f) % (W * 2)); g.drawImage(c, o, y); g.drawImage(c, o + W * 2, y); }

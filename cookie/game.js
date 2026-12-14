@@ -60,7 +60,7 @@
   function show() {
     round++; cur = pick(); phase = 'show'; showAt = performance.now(); $('roundTxt').textContent = 'Cookie ' + round;
     $('big').innerHTML = cur === 'burnt' ? burnt : cookie(cur); $('shapeName').textContent = cur === 'burnt' ? 'Burnt! Do not tap!' : cur;
-    $('window').classList.remove('off'); $('big').classList.add('on'); SFX.play(cur === 'burnt' ? 'coal' : 'dab');
+    $('window').classList.remove('off'); $('big').classList.add('on'); SFX.play(cur === 'burnt' ? 'coal' : 'dab'); if (cur === 'burnt') setTimeout(() => KIT.shake(document.querySelector('.oven'), 12), 300);
     const bar = $('timeBar'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; requestAnimationFrame(() => { bar.style.transition = `transform ${OPEN}s linear`; bar.style.transform = 'scaleX(0)'; });
     players.forEach(p => { if (!p.bot) return; if (p.shape === cur && Math.random() < .9) setTimeout(() => tap(p), rand(350, 2200)); else if (Math.random() < .04) setTimeout(() => tap(p), rand(200, 2000)); });
     timer = setTimeout(result, OPEN * 1000);
@@ -71,6 +71,7 @@
       const m = [...players.values()].filter(p => p.team === t.i), holders = m.filter(p => p.shape === cur);
       const gain = holders.length ? holders.reduce((a, p) => a + Math.max(0, p.pts), 0) / holders.length : 0, loss = Math.min(2, m.filter(p => p.pts < 0).length * .5);
       const d = Math.round((gain - loss) * 10) / 10; t.score = Math.max(0, Math.round((t.score + d) * 10) / 10);
+      if (d > 0) { const r = $('r' + t.i); r.classList.remove('jump'); void r.offsetWidth; r.classList.add('jump'); KIT.bump($('s' + t.i)); }
       $('s' + t.i).textContent = t.score; $('r' + t.i).style.left = `calc(12px + (100% - 130px) * ${Math.min(1, t.score / GOAL)})`;
       const f = $('f' + t.i); f.textContent = d > 0 ? '+' + d : d < 0 ? String(d) : ''; f.style.color = d >= 0 ? '#9ff0c4' : '#ff8fa3'; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 900);
       if (t.score >= GOAL && (!won || t.score > won.score)) won = t;
@@ -90,7 +91,7 @@
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${t.score}</b>${t.name}</div>`).join('');
     const best = [...players.values()].filter(p => p.best).sort((a, b) => a.best - b.best).slice(0, 3);
     $('best').innerHTML = '<li><b>Fastest fingers</b></li>' + best.map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span> (${p.shape}): ${p.best.toFixed(2)}s</li>`).join('');
-    $('end').classList.add('on'); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i }));
+    $('end').classList.add('on'); KIT.confetti([order[0].c, '#ffe0a3', '#ff8fb1', '#fff']); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i }));
   }
   $('start').onclick = begin; $('again').onclick = begin; KIT.muteButton($('mute')); lobby();
   window.__ck = { players, TEAMS, begin, get state() { return state; } };
