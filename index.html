@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Party Games</title>
+<style>
+@font-face { font-family: 'Jakarta'; font-weight: 700; src: url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Jakarta'; font-weight: 800; src: url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2'); }
+:root { --pine: #0f3b2e; --gold: #f2c14e; --cream: #fff7e6; --ease: cubic-bezier(.32,.72,0,1); }
+* { box-sizing: border-box; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+html, body { margin: 0; min-height: 100%; font-family: 'Jakarta', system-ui, sans-serif; color: var(--cream);
+  background: radial-gradient(80% 60% at 50% 0%, #1d5a45, var(--pine) 60%, #082419); }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background-image: radial-gradient(#ffffff55 1px, transparent 1.5px), radial-gradient(#ffffff33 1px, transparent 1.5px); background-size: 90px 90px, 53px 53px; background-position: 0 0, 20px 35px; animation: snow 22s linear infinite; }
+@keyframes snow { to { background-position: 0 900px, 20px 935px; } }
+main { position: relative; max-width: 1180px; margin: 0 auto; padding: 56px 24px 40px; }
+.title { text-align: center; margin-bottom: 40px; }
+.title svg { width: 74px; height: 74px; }
+h1 { margin: 6px 0 8px; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; letter-spacing: -1px; }
+h1 em { font-style: normal; color: var(--gold); }
+.title p { margin: 0; font-size: 1.15rem; opacity: .8; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+.card { position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit; border-radius: 26px; overflow: hidden; background: #ffffff0d; border: 1.5px solid #ffffff22;
+  transition: transform .3s var(--ease), border-color .3s var(--ease); animation: rise .6s var(--ease) backwards; }
+.card:nth-child(2) { animation-delay: .06s; } .card:nth-child(3) { animation-delay: .12s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@media (hover: hover) and (pointer: fine) { .card:hover { transform: translateY(-6px); border-color: var(--gold); } }
+.card:active { transform: scale(.98); }
+.art { height: 190px; display: block; }
+.body { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.body h2 { margin: 0; font-size: 1.7rem; }
+.body p { margin: 0; opacity: .82; line-height: 1.45; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+.tags span { font-size: .8rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #ffffff18; }
+.play { margin-top: 10px; align-self: flex-start; font-weight: 800; color: var(--pine); background: var(--gold); padding: 9px 22px; border-radius: 999px; box-shadow: 0 6px 18px #f2c14e44; }
+.tips { margin-top: 34px; padding: 22px 26px; border-radius: 22px; background: #00000026; line-height: 1.55; }
+.tips h3 { margin: 0 0 6px; color: var(--gold); }
+.tips ul { margin: 0; padding-left: 20px; }
+footer { text-align: center; font-size: 12px; opacity: .55; margin-top: 30px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="title">
+    <svg viewBox="0 0 74 74" aria-hidden="true"><path d="M37 6 14 40h10L10 60h54L50 40h10z" fill="#2f8a62"/><path d="M37 6 24 25c6 3 20 3 26 0z" fill="#3fa877"/><rect x="32" y="60" width="10" height="9" rx="2" fill="#8a5a3c"/><path d="m37 1 2.6 5.4 6 .8-4.3 4.2 1 5.9L37 14.5l-5.3 2.8 1-5.9-4.3-4.2 6-.8z" fill="#f2c14e"/><circle cx="28" cy="44" r="3" fill="#e8384f"/><circle cx="46" cy="50" r="3" fill="#f2c14e"/><circle cx="40" cy="32" r="2.6" fill="#5ad7ff"/></svg>
+    <h1>Christmas <em>Party</em> Games</h1>
+    <p>Open a game on the big screen. Everyone else plays on their phone.</p>
+  </header>
+  <section class="cards">
+    <a class="card" href="snowball/">
+      <svg class="art" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice"><rect width="360" height="190" fill="#dcefff"/><ellipse cx="180" cy="210" rx="260" ry="80" fill="#f7fcff"/><circle cx="110" cy="120" r="20" fill="#e8384f"/><circle cx="110" cy="92" r="13" fill="#ffdcc0"/><path d="M97 84q10-30 30-18l-16 14z" fill="#e8384f"/><circle cx="128" cy="66" r="5" fill="#fff"/><circle cx="250" cy="120" r="20" fill="#12b3c8"/><circle cx="250" cy="92" r="13" fill="#ffdcc0"/><path d="M263 84q-10-30-30-18l16 14z" fill="#12b3c8"/><circle cx="232" cy="66" r="5" fill="#fff"/><path d="M135 90Q180 40 222 84" stroke="#9cc6e8" stroke-width="3" stroke-dasharray="4 8" fill="none"/><circle cx="196" cy="62" r="10" fill="#fff" stroke="#bcd8ef" stroke-width="3"/></svg>
+      <div class="body"><h2>Snowball Fight</h2><p>Team Holly vs Team Frost. Pull back on your phone and let go to throw. Most hits in 90 seconds wins.</p><div class="tags"><span>Up to 50 phones</span><span>2 teams</span></div><span class="play">Open on the big screen</span></div>
+    </a>
+    <a class="card" href="gift-grab/">
+      <svg class="art" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070523"/><stop offset="1" stop-color="#4a2c78"/></linearGradient></defs><rect width="360" height="190" fill="url(#n)"/><path d="M0 60Q90 20 180 55T360 45V80Q270 100 180 80T0 90z" fill="#3dffb0" opacity=".18"/><circle cx="300" cy="40" r="18" fill="#fff6dc"/><rect x="80" y="40" width="34" height="26" rx="4" fill="#ff6b8b" transform="rotate(-12 97 53)"/><rect x="200" y="70" width="34" height="26" rx="4" fill="#7d8bff" transform="rotate(10 217 83)"/><path d="m150 30 5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#ffcf5a"/><path d="M140 140c-20 30 0 46 40 46s60-16 40-46z" fill="#e2475e"/><rect x="134" y="132" width="92" height="14" rx="7" fill="#ffcf5a"/><ellipse cx="180" cy="133" rx="40" ry="8" fill="#1b1240"/></svg>
+      <div class="body"><h2>Gift Grab</h2><p>Wave at the webcam to move your sack and catch falling presents. Dodge the coal. Two players a turn, with a leaderboard for the night.</p><div class="tags"><span>Webcam</span><span>2 per turn</span><span>Mouse works too</span></div><span class="play">Open on a laptop</span></div>
+    </a>
+    <a class="card" href="bingo/">
+      <svg class="art" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice"><rect width="360" height="190" fill="#fbf3e4"/><g transform="translate(110 22)"><rect width="140" height="150" rx="12" fill="#fff"/><g fill="#efe3cc"><rect x="12" y="14" width="26" height="26" rx="5"/><rect x="44" y="14" width="26" height="26" rx="5"/><rect x="76" y="14" width="26" height="26" rx="5"/><rect x="108" y="14" width="22" height="26" rx="5"/><rect x="12" y="46" width="26" height="26" rx="5"/><rect x="76" y="46" width="26" height="26" rx="5"/><rect x="108" y="46" width="22" height="26" rx="5"/><rect x="12" y="78" width="26" height="26" rx="5"/><rect x="44" y="78" width="26" height="26" rx="5"/><rect x="108" y="78" width="22" height="26" rx="5"/><rect x="12" y="110" width="26" height="26" rx="5"/><rect x="44" y="110" width="26" height="26" rx="5"/><rect x="76" y="110" width="26" height="26" rx="5"/></g><g fill="none" stroke="#c8243b" stroke-width="5"><circle cx="57" cy="59" r="11"/><circle cx="89" cy="91" r="11"/><circle cx="121" cy="123" r="11"/><circle cx="25" cy="27" r="11"/></g></g></svg>
+      <div class="body"><h2>Christmas Bingo</h2><p>Every phone gets a card of party moments. Dab them as they happen. First line wins, then go for the full card.</p><div class="tags"><span>Up to 50 phones</span><span>Plays all night</span></div><span class="play">Open on the big screen</span></div>
+    </a>
+  </section>
+  <div class="tips">
+    <h3>Before the party</h3>
+    <ul>
+      <li>Snowball Fight and Bingo need internet on the big screen and on the phones. Phones join by scanning the code on screen.</li>
+      <li>Gift Grab needs a laptop with a webcam. Meeting-room TVs often block cameras, so plug a laptop into the TV, or play with the mouse.</li>
+      <li>Every game has carols and a sound button in the corner. Turn the TV volume up.</li>
+    </ul>
+  </div>
+  <footer>© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</footer>
+</main>
+</body>
+</html>

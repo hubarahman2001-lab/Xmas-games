@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8243b">
+<title>Christmas Bingo card</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../shared/firebase-config.js"></script>
+<script src="../shared/net.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="moments.js"></script>
+<style>
+@font-face { font-family: 'Anton'; src: url(../fonts/anton-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Jakarta'; font-weight: 700; src: url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Jakarta'; font-weight: 800; src: url(../fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2'); }
+:root { --paper: #fbf3e4; --red: #c8243b; --pine: #1f5a43; --ink: #2b1d1a; --gold: #e0a73a; --ease: cubic-bezier(.32,.72,0,1); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-family: 'Jakarta', system-ui, sans-serif; background: var(--paper); user-select: none; -webkit-user-select: none; }
+.view { position: fixed; inset: 0; display: none; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+.view.on { display: flex; }
+h1 { font-family: 'Anton'; font-weight: 400; margin: 10px 0 14px; font-size: 4.2rem; line-height: .85; color: var(--red); text-shadow: 3px 3px 0 var(--pine); }
+h1 span { display: block; font-size: 1.3rem; color: var(--pine); text-shadow: none; letter-spacing: 4px; }
+.ticket { background: #fff; border-radius: 18px; padding: 16px; border: 2px dashed #e5cfa8; box-shadow: 0 8px 24px #6b4a2a1c; }
+label { display: block; font-weight: 800; margin: 8px 0 4px; }
+input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding: 9px 14px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); outline: none; -webkit-user-select: text; user-select: text; }
+#code { letter-spacing: 8px; text-transform: uppercase; text-align: center; }
+.btn { width: 100%; margin-top: 14px; font: inherit; font-weight: 800; font-size: 1.25rem; padding: 12px; border-radius: 14px; border: 2px solid var(--ink); background: var(--red); color: #fff; box-shadow: 4px 4px 0 var(--ink); transition: transform .12s var(--ease); }
+.btn:active { transform: translate(4px, 4px); box-shadow: none; }
+.msg { min-height: 1.3em; font-weight: 700; color: var(--red); margin: 8px 0 0; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.head b { font-family: 'Anton'; font-weight: 400; font-size: 2rem; color: var(--red); letter-spacing: 1px; }
+.head span { font-weight: 800; font-size: .9rem; background: var(--pine); color: #fff; border-radius: 999px; padding: 3px 12px; }
+#board { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.sq { position: relative; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #6b4a2a22; font: inherit; font-weight: 700; font-size: clamp(.66rem, 3.1vw, .85rem); line-height: 1.15; padding: 6px 5px; color: var(--ink); display: grid; place-items: center; text-align: center; overflow: hidden; }
+.sq svg { position: absolute; inset: 8%; width: 84%; height: 84%; opacity: 0; transform: scale(1.5) rotate(var(--r)); transition: opacity .2s, transform .3s var(--ease); pointer-events: none; }
+.sq span { position: relative; z-index: 1; }
+.sq.on { background: #fdecee; }
+.sq.on svg { opacity: .32; transform: scale(1) rotate(var(--r)); }
+.sq.line { box-shadow: 0 0 0 3px var(--gold); }
+#bingo { font-family: 'Anton'; font-weight: 400; font-size: 2.2rem; letter-spacing: 3px; padding: 8px; background: #d8ccb8; color: #fff; box-shadow: none; border-color: #bfb19b; }
+#bingo.ready { background: var(--red); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); animation: glow 1s infinite alternate; }
+@keyframes glow { to { background: #e03a52; } }
+#toast { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -20px); opacity: 0; background: var(--pine); color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 16px; text-align: center; transition: all .35s var(--ease); pointer-events: none; z-index: 5; max-width: 90vw; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+.copy { font-size: 10px; opacity: .5; text-align: center; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<section id="vJoin" class="view on">
+  <h1>BINGO<span>CHRISTMAS PARTY</span></h1>
+  <div class="ticket">
+    <label for="code">Room code</label><input id="code" maxlength="5" autocomplete="off">
+    <label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname" placeholder="e.g. Sara">
+    <button id="joinBtn" class="btn">Get my card</button>
+    <p id="msg" class="msg"></p>
+  </div>
+  <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
+</section>
+<section id="vCard" class="view">
+  <div class="head"><b id="me"></b><span id="round">Round 1: one line</span></div>
+  <div id="board"></div>
+  <button id="bingo" class="btn" disabled>BINGO!</button>
+</section>
+<div id="toast"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+  $('code').value = (qs.get('c') || '').toUpperCase(); $('name').value = localStorage.getItem('xmasName') || '';
+  const LINES = []; for (let i = 0; i < 4; i++) { LINES.push([0, 1, 2, 3].map(j => i * 4 + j), [0, 1, 2, 3].map(j => j * 4 + i)); } LINES.push([0, 5, 10, 15], [3, 6, 9, 12]);
+  const STAMP = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#c8243b" stroke-width="9" stroke-dasharray="210 12 40 8"/><path d="m50 24 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#c8243b"/></svg>';
+  let J = null, card = [], m = 0, round = 1, deal = 0;
+  const toast = (t, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
+  function draw() {
+    const won = LINES.filter(l => l.every(i => m >> i & 1)), inLine = new Set(won.flat());
+    $('board').innerHTML = card.map((k, i) => `<button class="sq ${m >> i & 1 ? 'on' : ''} ${inLine.has(i) ? 'line' : ''}" data-i="${i}" style="--r:${(k * 37) % 40 - 20}deg">${STAMP}<span>${MOMENTS[k]}</span></button>`).join('');
+    const ready = round === 1 ? won.length > 0 : m === 0xffff; $('bingo').disabled = !ready; $('bingo').classList.toggle('ready', ready);
+  }
+  $('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (!b) return; m ^= 1 << +b.dataset.i; KIT.SFX.play('dab'); KIT.buzz(12); draw(); J && J.send({ t: 'in', m, deal }); });
+  $('bingo').onclick = () => { J && J.send({ t: 'bingo', m, deal }); KIT.buzz([40, 30, 80]); };
+  $('joinBtn').onclick = () => {
+    KIT.SFX.unlock(); const code = NET.cleanCode($('code').value), name = $('name').value.trim() || 'Guest';
+    if (code.length !== 5) return $('msg').textContent = 'Type the 5-letter code from the big screen.';
+    localStorage.setItem('xmasName', name); $('msg').textContent = 'Getting your card...'; $('me').textContent = name;
+    J = NET.join(code, {
+      open: () => J.send({ t: 'name', name }),
+      error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
+      close: () => toast('The big screen closed the game.', 6000),
+      data: d => {
+        if (d.t === 'full') return $('msg').textContent = 'This game is full (50 players).';
+        if (d.t === 'card') { card = d.card; deal = d.deal; m = 0; round = d.round; $('round').textContent = 'Round 1: one line'; $('vJoin').classList.remove('on'); $('vCard').classList.add('on'); draw(); if (deal > 1) toast('New cards! Fresh start.'); }
+        if (d.t === 'round') { round = d.round; $('round').textContent = round === 1 ? 'Round 1: one line' : 'Round 2: full card'; draw(); if (round === 2) toast('Now go for the FULL card!'); }
+        if (d.t === 'winner') toast(d.name + (d.round === 1 ? ' got a line!' : ' filled the card!'));
+        if (d.t === 'won') { KIT.SFX.play('win'); toast('BINGO! Look at the big screen!', 4000); }
+        if (d.t === 'nope') toast('Not quite yet. Keep dabbing!');
+      },
+    });
+  };
+})();
+</script>
+</body>
+</html>

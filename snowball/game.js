@@ -1,5 +1,5 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
-// Snowball Fight: big-screen side. Up to 40 phones, two teams, 90 seconds.
+// Snowball Fight: big-screen side. Up to 50 phones, two teams, 90 seconds.
 (() => {
   const { SFX, MUSIC, esc, clamp, rand } = KIT;
   const W = 1600, H = 900, ROUND = 90, TEAMS = [{ name: 'Team Holly', c: '#e8384f', d: '#a51d33' }, { name: 'Team Frost', c: '#12b3c8', d: '#0a7a8a' }];
@@ -50,8 +50,8 @@
   // ---------- players ----------
   function teamCount(t) { let n = 0; players.forEach(p => n += p.team === t); return n; }
   function place(p) {
-    const k = [...players.values()].filter(q => q.team === p.team).indexOf(p), lane = k % 4;
-    p.x = p.team ? W - 110 - lane * 112 : 110 + lane * 112; p.y = 180 + ((Math.floor(k / 4) * 140 + lane * 38) % 660);
+    const k = [...players.values()].filter(q => q.team === p.team).indexOf(p), lane = k % 5;
+    p.x = p.team ? W - 110 - lane * 95 : 110 + lane * 95; p.y = 180 + Math.floor(k / 5) * 130 + lane * 26;
   }
   function addPlayer(id, conn, name, bot) {
     const team = teamCount(0) <= teamCount(1) ? 0 : 1;
@@ -68,11 +68,11 @@
 
   // ---------- network ----------
   net = NET.host({
-    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 40 phones can join.'; },
+    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 50 phones can join.'; },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       let p = players.get(conn.peer);
-      if (d.t === 'name') { if (!p) { if (players.size >= 40) return net.send(conn, { t: 'full' }); addPlayer(conn.peer, conn, d.name); } return; }
+      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); addPlayer(conn.peer, conn, d.name); } return; }
       if (!p) return;
       if (d.t === 'in') p.mv = clamp(+d.mv || 0, -1, 1);
       if (d.t === 'throw') throwBall(p, +d.x || 0, +d.y || 0, clamp(+d.p || 0, 0, 1));

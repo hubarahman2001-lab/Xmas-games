@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Grab</title>
+<script src="../shared/kit.js"></script>
+<style>
+@font-face { font-family: 'Instrument Serif'; font-style: italic; src: url(../fonts/instrument-serif-latin-400-italic.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Jakarta'; font-weight: 700; src: url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Jakarta'; font-weight: 800; src: url(../fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2'); }
+:root { --gold: #ffcf5a; --plum: #1b1240; --rose: #ff6b8b; --mint: #5ff0c4; --ease: cubic-bezier(.32,.72,0,1); }
+* { box-sizing: border-box; scrollbar-width: none; } *::-webkit-scrollbar { display: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--plum); color: #fff; font-family: 'Jakarta', system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+video { display: none; }
+.panel { position: fixed; inset: 0; display: none; place-items: center; z-index: 5; background: radial-gradient(70% 60% at 50% 45%, #1b124088, #0b0820dd); }
+.panel.on { display: grid; animation: fade .45s var(--ease); } @keyframes fade { from { opacity: 0; transform: scale(.97); } }
+.glass { width: min(92vw, 980px); display: grid; grid-template-columns: 1.2fr 1fr; gap: 34px; padding: 36px 40px; border-radius: 32px;
+  background: linear-gradient(150deg, #ffffff1c, #ffffff08); border: 1.5px solid #ffffff38; backdrop-filter: blur(14px); box-shadow: 0 30px 80px #0008, inset 0 1px 0 #ffffff40; }
+h1 { margin: 0; font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; font-size: clamp(4rem, 8vw, 7rem); line-height: .85;
+  background: linear-gradient(180deg, #fff6d8, var(--gold) 60%, #e0912f); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 18px #ffcf5a55); }
+.lede { margin: 14px 0 20px; font-size: 1.1rem; line-height: 1.45; opacity: .85; }
+.how { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-bottom: 22px; font-weight: 700; }
+.how svg { width: 34px; height: 34px; }
+.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: #ffffff14; border: 1px solid #ffffff2a; margin-bottom: 12px; }
+.seg button { font: inherit; font-weight: 800; color: #fff; background: none; border: 0; padding: 8px 20px; border-radius: 999px; cursor: pointer; transition: background .2s var(--ease); }
+.seg button.on { background: var(--gold); color: var(--plum); }
+.names { display: grid; gap: 8px; margin-bottom: 18px; }
+.names input { font: inherit; font-weight: 700; font-size: 1.1rem; color: #fff; padding: 10px 16px; border-radius: 14px; border: 1.5px solid #ffffff38; background: #ffffff10; outline: none; }
+.names input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #ffcf5a33; }
+.names input::placeholder { color: #ffffff70; }
+.go { font: inherit; font-weight: 800; font-size: 1.3rem; color: var(--plum); padding: 14px 34px; border: 0; border-radius: 999px; cursor: pointer; position: relative; overflow: hidden;
+  background: linear-gradient(180deg, #ffe7a3, var(--gold) 55%, #f0a93a); box-shadow: 0 8px 26px #ffcf5a55, inset 0 2px 0 #fff8; transition: transform .16s var(--ease); }
+.go::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff99 50%, transparent 65%); transform: translateX(-100%); animation: shine 2.6s infinite; }
+@keyframes shine { 60%, 100% { transform: translateX(100%); } }
+.go:active { transform: scale(.97); }
+.ghost { font: inherit; font-weight: 700; color: #fff; background: none; border: 1.5px solid #ffffff50; border-radius: 999px; padding: 12px 22px; margin-left: 10px; cursor: pointer; }
+.board h2 { margin: 0 0 10px; font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; font-size: 2.4rem; color: var(--gold); }
+.board ol { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+.board li { counter-increment: r; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px; font-weight: 700; }
+.board li::before { content: counter(r); font-weight: 800; opacity: .6; }
+.board li:nth-child(1) { background: linear-gradient(90deg, #ffcf5a40, transparent); } .board li:nth-child(1)::before { color: var(--gold); opacity: 1; }
+.board li.new { outline: 2px solid var(--mint); }
+.board li b { font-variant-numeric: tabular-nums; }
+.board .empty { opacity: .6; font-weight: 600; }
+.clear { margin-top: 10px; font: inherit; font-size: .8rem; color: #fff; opacity: .5; background: none; border: 0; cursor: pointer; text-decoration: underline; }
+#hud { position: fixed; top: 16px; left: 0; right: 0; display: none; justify-content: space-between; align-items: flex-start; padding: 0 24px; z-index: 4; pointer-events: none; }
+#hud.on { display: flex; }
+.pill { padding: 8px 20px; border-radius: 20px; background: #0b082099; border: 1.5px solid #ffffff30; backdrop-filter: blur(8px); font-weight: 800; font-size: 1.8rem; min-width: 170px; }
+.pill small { display: block; font-size: .8rem; opacity: .75; }
+.pill.p2 { text-align: right; } .pill.p1 { border-color: var(--gold); } .pill.p2 { border-color: var(--mint); }
+#time { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 4rem; line-height: 1; text-shadow: 0 0 20px #ffcf5a88; }
+#time.hurry { color: var(--rose); }
+#result { text-align: left; } #result .big { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 3.2rem; color: var(--gold); margin: 0 0 6px; line-height: 1; }
+#camNote { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 4; padding: 8px 18px; border-radius: 999px; background: #0b0820cc; border: 1px solid #ffffff30; font-weight: 700; display: none; }
+.icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #ffffff50; background: #0b082099; color: #fff; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(6px); }
+.copy { position: fixed; left: 12px; bottom: 8px; font-size: 11px; opacity: .5; z-index: 9; margin: 0; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="cam" playsinline muted></video>
+<section id="start" class="panel on">
+  <div class="glass">
+    <div>
+      <h1>Gift Grab</h1>
+      <p class="lede">The sleigh is dropping presents over the village. Wave your hand at the camera to move your sack and catch as many as you can in 30 seconds.</p>
+      <div class="how">
+        <svg viewBox="0 0 34 34"><rect x="6" y="11" width="22" height="18" rx="3" fill="#ff6b8b"/><rect x="15" y="11" width="4" height="18" fill="#ffcf5a"/><rect x="4" y="8" width="26" height="6" rx="2" fill="#ff8fa7"/><path d="M17 8c-4-6-9-3-6 0M17 8c4-6 9-3 6 0" stroke="#ffcf5a" stroke-width="2.4" fill="none"/></svg><span>Presents +10, gold presents +50</span>
+        <svg viewBox="0 0 34 34"><path d="m17 3 4 9 10 1-7.5 6.5L26 30l-9-5-9 5 2.5-10.5L3 13l10-1z" fill="#ffcf5a"/></svg><span>Stars +15, candy canes +5</span>
+        <svg viewBox="0 0 34 34"><path d="M8 22c-2-6 3-12 9-11 7-3 12 4 9 10 1 5-5 8-10 6-4 2-9 0-8-5z" fill="#2b2b36" stroke="#55556a" stroke-width="2"/></svg><span>Coal -20, so dodge it</span>
+      </div>
+      <div class="seg" role="group" aria-label="Players"><button data-n="1">1 player</button><button data-n="2" class="on">2 players</button></div>
+      <div class="names"><input id="n1" maxlength="14" placeholder="Player 1 name (gold sack)"><input id="n2" maxlength="14" placeholder="Player 2 name (mint sack)"></div>
+      <button id="goBtn" class="go">Start the round</button>
+    </div>
+    <div class="board"><h2>Leaderboard</h2><ol id="board"></ol><button id="clear" class="clear">Clear the board</button></div>
+  </div>
+</section>
+<section id="done" class="panel">
+  <div class="glass">
+    <div id="result"></div>
+    <div class="board"><h2>Leaderboard</h2><ol id="board2"></ol></div>
+  </div>
+</section>
+<div id="hud"><div class="pill p1"><small id="l1">Player 1</small><span id="s1">0</span></div><div id="time">30</div><div class="pill p2"><small id="l2">Player 2</small><span id="s2">0</span></div></div>
+<div id="camNote"></div>
+<button id="mute" class="icon-btn"></button>
+<p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
+<script type="module" src="game.js"></script>
+</body>
+</html>

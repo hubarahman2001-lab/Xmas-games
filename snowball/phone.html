@@ -80,7 +80,7 @@ body.hit #pad { animation: shake .4s; background: #ffd9de; } @keyframes shake { 
       error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
       close: () => { $('status').textContent = 'The big screen closed the game.'; live = false; },
       data: d => {
-        if (d.t === 'full') return $('msg').textContent = 'This game is full (40 players).';
+        if (d.t === 'full') return $('msg').textContent = 'This game is full (50 players).';
         if (d.t === 'hello') { document.documentElement.style.setProperty('--tc', d.color); $('team').textContent = d.name; $('me').textContent = name; $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); drawAmmo(); }
         if (d.t === 'go') { $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = ''; }, 2700); }
         if (d.t === 'ammo') { ammo = d.n; drawAmmo(); }
