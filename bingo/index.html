@@ -49,10 +49,11 @@ h1 span { display: block; font-size: 2rem; color: var(--pine); text-shadow: none
 .mini .nm { font-weight: 800; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; }
 .dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
 .dots i { aspect-ratio: 1; border-radius: 50%; background: #efe3cc; transition: background .3s var(--ease), transform .3s var(--ease); }
-.dots i.on { background: var(--red); transform: scale(1.05); }
+.dots i.on { background: radial-gradient(circle at 34% 30%, #fff9 0 16%, transparent 22%), var(--red); transform: scale(1.05); box-shadow: inset 0 -2px 0 #0003; }
+.dots i.on:nth-child(3n+1) { background-color: var(--pine); } .dots i.on:nth-child(3n+2) { background-color: var(--gold); }
 .dots i.new { animation: stamp .5s var(--ease); } @keyframes stamp { 0% { transform: scale(2.2) rotate(-30deg); opacity: 0; } 60% { transform: scale(.85); opacity: 1; } }
 #holly .sw { transform-box: fill-box; transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite alternate; } @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-#grid.many { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; } #grid.many .mini { padding: 5px 6px 4px; } #grid.many .nm { font-size: .72rem; margin-bottom: 3px; } #grid.many .dots { gap: 2px; } #grid.many .dots i { border-radius: 3px; }
+#grid.many { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; } #grid.many .mini { padding: 5px 6px 4px; } #grid.many .nm { font-size: .72rem; margin-bottom: 3px; } #grid.many .dots { gap: 2px; } #grid.many .dots i { border-radius: 50%; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 50px 0; font-weight: 700; opacity: .55; font-size: 1.2rem; }
 #winners { display: flex; gap: 10px; flex-wrap: wrap; min-height: 44px; }
 .win { padding: 8px 16px; border-radius: 999px; background: #fff; font-weight: 800; box-shadow: 0 3px 10px #6b4a2a22; display: flex; gap: 8px; align-items: center; }

@@ -36,10 +36,10 @@ input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding
 .head span { font-weight: 800; font-size: .9rem; background: var(--pine); color: #fff; border-radius: 999px; padding: 3px 12px; }
 #board { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
 .sq { position: relative; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #6b4a2a22; font: inherit; font-weight: 700; font-size: clamp(.66rem, 3.1vw, .85rem); line-height: 1.15; padding: 6px 5px; color: var(--ink); display: grid; place-items: center; text-align: center; overflow: hidden; }
-.sq svg { position: absolute; inset: 8%; width: 84%; height: 84%; opacity: 0; transform: scale(1.5) rotate(var(--r)); transition: opacity .2s, transform .3s var(--ease); pointer-events: none; }
+.sq svg { position: absolute; top: -4%; right: -4%; width: 46%; height: 46%; z-index: 2; opacity: 0; transform: scale(2.2) rotate(var(--r)); filter: drop-shadow(0 3px 3px #0004); transition: opacity .2s, transform .3s var(--ease); pointer-events: none; }
 .sq span { position: relative; z-index: 1; }
-.sq.on { background: #fdecee; }
-.sq.on svg { opacity: .32; transform: scale(1) rotate(var(--r)); }
+.sq.on { background: linear-gradient(160deg, #fdecee, #e8f4ec); }
+.sq.on svg { opacity: 1; transform: scale(1) rotate(var(--r)); }
 .sq.line { box-shadow: 0 0 0 3px var(--gold); }
 #bingo { font-family: 'Anton'; font-weight: 400; font-size: 2.2rem; letter-spacing: 3px; padding: 8px; background: #d8ccb8; color: #fff; box-shadow: none; border-color: #bfb19b; }
 #bingo.ready { background: var(--red); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); animation: glow 1s infinite alternate; }
@@ -71,12 +71,19 @@ input { width: 100%; font: inherit; font-size: 1.3rem; font-weight: 800; padding
   const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
   $('code').value = (qs.get('c') || '').toUpperCase(); $('name').value = localStorage.getItem('xmasName') || '';
   const LINES = []; for (let i = 0; i < 4; i++) { LINES.push([0, 1, 2, 3].map(j => i * 4 + j), [0, 1, 2, 3].map(j => j * 4 + i)); } LINES.push([0, 5, 10, 15], [3, 6, 9, 12]);
-  const STAMP = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#c8243b" stroke-width="9" stroke-dasharray="210 12 40 8"/><path d="m50 24 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#c8243b"/></svg>';
+  const STAMPS = [
+    '<path d="M50 56C34 30 12 30 6 44c10 0 10 10 20 10-4 10 8 12 10 20 6-4 10-10 14-18z" fill="#1f5a43"/><path d="M50 56c16-26 38-26 44-12-10 0-10 10-20 10 4 10-8 12-10 20-6-4-10-10-14-18z" fill="#2a7457"/><circle cx="42" cy="56" r="9" fill="#c8243b"/><circle cx="58" cy="58" r="9" fill="#e03a52"/><circle cx="50" cy="44" r="9" fill="#c8243b"/><circle cx="47" cy="41" r="3" fill="#fff9"/>',
+    '<g stroke="#3a8fd6" stroke-width="7" stroke-linecap="round">' + [0, 60, 120].map(a => `<path d="M50 10v80M50 26l-10-10M50 26l10-10M50 74l-10 10M50 74l10 10" transform="rotate(${a} 50 50)"/>`).join('') + '</g><circle cx="50" cy="50" r="7" fill="#fff" stroke="#3a8fd6" stroke-width="4"/>',
+    '<path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="#c8243b" stroke-width="16" stroke-linecap="round" stroke-dasharray="9 9"/><path d="M60 92V34a16 16 0 0 0-32 0" fill="none" stroke="#7e1426" stroke-width="2" opacity=".3"/>',
+    '<rect x="40" y="8" width="20" height="14" rx="3" fill="#e0a73a"/><circle cx="50" cy="58" r="36" fill="#1f5a43"/><path d="M16 52q34 14 68 0" stroke="#e0a73a" stroke-width="6" fill="none"/><path d="M18 66q32 12 64 0" stroke="#c8243b" stroke-width="5" fill="none"/><circle cx="38" cy="44" r="8" fill="#fff6"/>',
+    '<path d="m50 6 12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z" fill="#e0a73a" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/><circle cx="44" cy="38" r="5" fill="#fff8"/>',
+    '<g fill="#c8742f"><circle cx="50" cy="22" r="14"/><path d="M36 36h28l22 6-3 12-17-2 2 18 12 20-12 5-18-20-18 20-12-5 12-20 2-18-17 2-3-12z"/></g><circle cx="45" cy="20" r="2.5" fill="#3b2418"/><circle cx="55" cy="20" r="2.5" fill="#3b2418"/><path d="M44 27q6 5 12 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="50" cy="46" r="3.5" fill="#c8243b"/><circle cx="50" cy="58" r="3.5" fill="#1f5a43"/><path d="M18 46l7-2M75 44l7 2M32 84l8-4M60 80l8 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  ].map(p => `<svg viewBox="0 0 100 100">${p}</svg>`);
   let J = null, card = [], m = 0, round = 1, deal = 0;
   const toast = (t, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
   function draw() {
     const won = LINES.filter(l => l.every(i => m >> i & 1)), inLine = new Set(won.flat());
-    $('board').innerHTML = card.map((k, i) => `<button class="sq ${m >> i & 1 ? 'on' : ''} ${inLine.has(i) ? 'line' : ''}" data-i="${i}" style="--r:${(k * 37) % 40 - 20}deg">${STAMP}<span>${MOMENTS[k]}</span></button>`).join('');
+    $('board').innerHTML = card.map((k, i) => `<button class="sq ${m >> i & 1 ? 'on' : ''} ${inLine.has(i) ? 'line' : ''}" data-i="${i}" style="--r:${(k * 37) % 40 - 20}deg">${STAMPS[k % 6]}<span>${MOMENTS[k]}</span></button>`).join('');
     const ready = round === 1 ? won.length > 0 : m === 0xffff; $('bingo').disabled = !ready; $('bingo').classList.toggle('ready', ready);
   }
   $('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (!b) return; m ^= 1 << +b.dataset.i; KIT.SFX.play('dab'); KIT.buzz(12); draw(); J && J.send({ t: 'in', m, deal }); });
