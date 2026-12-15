@@ -44,7 +44,7 @@ The code is in `shared/cert.js`.
 
 ## Music
 
-Each game plays a public-domain carol, written as notes in the code and played by the browser's own sound synth, so no recordings are used: Jingle Bells (Snowball Fight), Carol of the Bells (Gift Grab), We Wish You a Merry Christmas (Reindeer Race), Silent Night (Cookie Rush) and Deck the Halls (Bingo). The music speeds up in the last 10 seconds. The home page plays Jingle Bells from the first tap. There is a sound button in the corner.
+Each game plays a public-domain carol, written as notes in the code and played by the browser's own sound synth, so no recordings are used: Jingle Bells (Snowball Fight), Carol of the Bells (Gift Grab), We Wish You a Merry Christmas (Reindeer Race), Silent Night (Cookie Rush) and Deck the Halls (Bingo). The music speeds up in the last 10 seconds. The home page plays "Amber Lantern", a song Huba made in Gemini (`shared/music/amber-lantern.mp3`), looping from the first tap. There is a sound button in the corner.
 
 The sound effects are real recorded-style sounds in `shared/sfx/` (11 small MP3s, 96 KB in all): a whoosh, snow crunch, thump, pop, coin chime, sparkle, error buzz, clock tick, rubber stamp, fanfare and shop-door jingle bells. If one has not loaded yet, the old synth sound plays instead.
 
