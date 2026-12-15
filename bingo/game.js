@@ -70,7 +70,7 @@
   }
   const stopAuto = () => clearInterval(timer);
   const startAuto = () => { stopAuto(); timer = setInterval(() => !paused && !$('shout').classList.contains('on') && drop(), AUTO); };
-  $('go').onclick = () => { state = 'play'; SFX.unlock(); MUSIC.play('deck'); KIT.track('bingo-game'); ['pause', 'next'].forEach(id => $(id).disabled = false); render(); drop(); startAuto(); };
+  $('go').onclick = () => { state = 'play'; SFX.unlock(); MUSIC.file('full-house-by-the-tree'); KIT.track('bingo-game'); ['pause', 'next'].forEach(id => $(id).disabled = false); render(); drop(); startAuto(); };
   $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; setStatus(paused ? 'Paused' : 'Back on!'); };
   $('next').onclick = () => { drop(); startAuto(); };
 

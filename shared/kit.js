@@ -69,7 +69,10 @@
       'G5:1.5 A5:.5 G5 E5:3 G5:1.5 A5:.5 G5 E5:3 D6:2 D6 B5:3 C6:2 C6 G5:3 A5:2 A5 C6:1.5 B5:.5 A5 G5:1.5 A5:.5 G5 E5:3 ' +
       'A5:2 A5 C6:1.5 B5:.5 A5 G5:1.5 A5:.5 G5 E5:3 D6:2 D6 F6:1.5 D6:.5 B5 C6:3 E6:3 C6:1.5 G5:.5 E5 G5:1.5 F5:.5 D5 C5:6' },
   };
-  const MUSIC = { on: false, timer: 0, speed: 1,
+  const MUSIC = { on: false, timer: 0, speed: 1, el: null,
+    // A song file from shared/music/ (Huba's Gemini songs), looped in place of a synth carol.
+    file(name, vol = .7) { this.stop(); const url = SFX_BASE.replace(/sfx\/$/, 'music/') + name + '.mp3';
+      if (!this.el || this.el.src !== url) this.el = new Audio(url); Object.assign(this.el, { loop: true, volume: vol, muted }); this.on = true; this.el.play().catch(() => {}); },
     play(name) {
       this.stop(); const S = SONGS[name], mel = parse(S.mel), bass = S.bass.split(' ');
       this.on = true; let i = 0, beat = 0, next = ctx().currentTime + 0.1;
@@ -88,14 +91,14 @@
       };
       step();
     },
-    stop() { this.on = false; clearTimeout(this.timer); },
+    stop() { this.on = false; clearTimeout(this.timer); if (this.el) this.el.pause(); },
   };
 
   // Mute toggle: a drawn speaker icon, wired to sounds + music.
   function muteButton(el) {
     const draw = () => el.innerHTML = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${muted ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'}</svg>`;
     el.setAttribute('aria-label', 'Sound on or off'); draw();
-    el.onclick = () => { muted = !muted; draw(); };
+    el.onclick = () => { muted = !muted; if (MUSIC.el) MUSIC.el.muted = muted; draw(); };
   }
 
   // Join panel: QR + code + link. url = phone page for this game.
