@@ -64,6 +64,8 @@ h1 { margin: 0; font-family: 'Lilita'; font-weight: 400; font-size: clamp(3.4rem
 #fingers li { padding: 3px 0; }
 .icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--cream); color: var(--night); box-shadow: 0 5px 0 #b9a58c; cursor: pointer; display: grid; place-items: center; }
 .copy { position: fixed; left: 12px; bottom: 8px; z-index: 9; font-size: 11px; color: #fff; opacity: .55; margin: 0; }
+.icon-btn.home { right: 84px; text-decoration: none; }
+.go p { padding-right: 150px; }
 </style>
 </head>
 <body>
@@ -85,6 +87,7 @@ h1 { margin: 0; font-family: 'Lilita'; font-weight: 400; font-size: clamp(3.4rem
 <div id="board"><h4>Fastest fingers</h4><ol id="top"></ol></div>
 <div id="banner"></div>
 <div id="end"><div class="sticker"><h2 id="winner"></h2><div id="podium" class="podium"></div><ol id="fingers"></ol><button id="again" class="btn">Race again</button> <button id="certs" class="btn" style="background:linear-gradient(#7cc4ff,#3fa9ff);box-shadow:0 7px 0 #1f6fb3">Certificates</button></div></div>
+<a href="../" class="icon-btn home" aria-label="Back to all games" title="All games"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5.5 9.5V20h13V9.5" fill="currentColor" fill-opacity=".18"/><path d="M10 20v-5.5h4V20"/><path d="M15.5 5.5V3.5h2.5v4.3"/></svg></a>
 <button id="mute" class="icon-btn"></button>
 <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
 <script src="game.js"></script>

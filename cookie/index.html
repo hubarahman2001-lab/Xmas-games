@@ -98,6 +98,8 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 .holly { position: absolute; top: -26px; right: -18px; width: 110px; z-index: 4; transform: rotate(18deg); filter: drop-shadow(0 4px 4px #0006); }
 .icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--cream); color: var(--choc); box-shadow: 0 5px 0 #c9a77f; cursor: pointer; display: grid; place-items: center; }
 .copy { position: fixed; left: 12px; bottom: 6px; font-size: 11px; opacity: .5; margin: 0; z-index: 9; }
+.icon-btn.home { right: 84px; text-decoration: none; }
+.go p { padding-right: 150px; }
 </style>
 </head>
 <body>
@@ -116,6 +118,7 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 <section id="end" class="screen"><div class="card"><h2 id="winner"></h2><div id="podium" class="podium"></div><ol id="best"></ol><button id="again" class="btn">Bake again</button> <button id="certs" class="btn" style="background:linear-gradient(#fff1dc,#e9b56c);box-shadow:0 6px 0 #a8692c">Certificates</button></div></section>
 <svg id="lights" viewBox="0 0 1600 56" preserveAspectRatio="none"></svg>
 <div id="banner"></div>
+<a href="../" class="icon-btn home" aria-label="Back to all games" title="All games"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5.5 9.5V20h13V9.5" fill="currentColor" fill-opacity=".18"/><path d="M10 20v-5.5h4V20"/><path d="M15.5 5.5V3.5h2.5v4.3"/></svg></a>
 <button id="mute" class="icon-btn"></button>
 <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
 <script src="game.js"></script>

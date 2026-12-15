@@ -60,6 +60,7 @@ h1 { margin: 0; font-family: 'Instrument Serif', serif; font-style: italic; font
 #camNote { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 4; padding: 8px 18px; border-radius: 999px; background: #0b0820cc; border: 1px solid #ffffff30; font-weight: 700; display: none; }
 .icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #ffffff50; background: #0b082099; color: #fff; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(6px); }
 .copy { position: fixed; left: 12px; bottom: 8px; font-size: 11px; opacity: .5; z-index: 9; margin: 0; }
+.icon-btn.home { right: 84px; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -90,6 +91,7 @@ h1 { margin: 0; font-family: 'Instrument Serif', serif; font-style: italic; font
 </section>
 <div id="hud"><div class="pill p1"><small id="l1">Player 1</small><span id="s1">0</span></div><div id="time">30</div><div class="pill p2"><small id="l2">Player 2</small><span id="s2">0</span></div></div>
 <div id="camNote"></div>
+<a href="../" class="icon-btn home" aria-label="Back to all games" title="All games"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5.5 9.5V20h13V9.5" fill="currentColor" fill-opacity=".18"/><path d="M10 20v-5.5h4V20"/><path d="M15.5 5.5V3.5h2.5v4.3"/></svg></a>
 <button id="mute" class="icon-btn"></button>
 <p class="copy">© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.</p>
 <script type="module" src="game.js"></script>
