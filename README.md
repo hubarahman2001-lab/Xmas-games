@@ -54,6 +54,7 @@ The sound effects are real recorded-style sounds in `shared/sfx/` (11 small MP3s
 - The phones talk to the big screen through Firebase Realtime Database. This uses the same free project and room code as Phone Party (`shared/net.js`).
 - All the art is drawn in code on a canvas: elves, snow forts, the frozen pond, the night village, the aurora, the sleigh and the presents.
 - `shared/kit.js` holds the sound effects, the carol player and the QR join panel.
+- `shared/lobby.js` is the waiting-lobby show on the big screen (Snowball, Reindeer, Cookie, Bingo): a big "players in" counter in the QR panel, Santa's sleigh flying across with each new name, a hanging sign that swaps between cracker jokes (punchline after a pause) and Christmas facts, and Amber Lantern playing from the first click. It all goes away when the game starts.
 
 ## Design resources used
 

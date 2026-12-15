@@ -50,17 +50,17 @@
   function add(id, conn, name, bot) {
     const team = [0, 1, 2, 3].sort((a, b) => size(a) - size(b))[0];
     const p = { id, conn, name: String(name || 'Elf').slice(0, 12), team, taps: 0, bot, rate: rand(4, 8) }; players.set(id, p);
-    send(p, { t: 'hello', team: TEAMS[team].name, color: TEAMS[team].c }); SFX.play('join'); lobby();
+    send(p, { t: 'hello', team: TEAMS[team].name, color: TEAMS[team].c }); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
   }
   net = NET.host({
-    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 50 phones can join.'; },
+    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       const p = players.get(conn.peer);
       if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } return; }
       if (p && d.t === 'tap' && state === 'race') tap(p, clamp(Math.floor(+d.n) || 0, 0, 6));
     },
-    leave: conn => { players.delete(conn.peer); lobby(); },
+    leave: conn => { players.delete(conn.peer); lobby(); KIT.lobby.set(players.size); },
   });
   const bots = +new URLSearchParams(location.search).get('bots') || 0;
   for (let i = 0; i < bots; i++) add('bot' + i, null, ['Jingle', 'Pip', 'Tinsel', 'Sprout', 'Clove', 'Fizz', 'Nutmeg', 'Holly'][i % 8] + (i > 7 ? i : ''), true);
@@ -92,7 +92,7 @@
     for (let i = 0; i < 150; i++) dust.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(150, 280), r: rand(4, 8), t: 0, life: 4, c: TEAMS[i % 4].c, conf: true });
   }
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
-  const go = () => { $('end').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
+  const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute'));
 
   function step(dt) {

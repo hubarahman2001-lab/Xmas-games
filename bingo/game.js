@@ -46,16 +46,16 @@
   }
   let rT = 0; const soon = () => { clearTimeout(rT); rT = setTimeout(render, 200); };
   net = NET.host({
-    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 50 phones can join.'; },
+    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       let p = players.get(conn.peer);
-      if (d.t === 'name' && !p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); p = { id: conn.peer, conn, name: String(d.name || 'Guest').slice(0, 14), m: 0 }; players.set(conn.peer, p); give(p); SFX.play('join'); render(); return; }
+      if (d.t === 'name' && !p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); p = { id: conn.peer, conn, name: String(d.name || 'Guest').slice(0, 14), m: 0 }; players.set(conn.peer, p); give(p); SFX.play('join'); KIT.lobby.set(players.size, p.name); render(); return; }
       if (!p || d.deal !== deal) return;
       if (d.t === 'in') { p.m = d.m >>> 0; soon(); }
       if (d.t === 'bingo') claim(p, d.m >>> 0);
     },
-    leave: conn => { players.delete(conn.peer); render(); },
+    leave: conn => { players.delete(conn.peer); render(); KIT.lobby.set(players.size); },
   });
 
   // ---------- calling ----------
@@ -70,7 +70,7 @@
   }
   const stopAuto = () => clearInterval(timer);
   const startAuto = () => { stopAuto(); timer = setInterval(() => !paused && !$('shout').classList.contains('on') && drop(), AUTO); };
-  $('go').onclick = () => { state = 'play'; SFX.unlock(); MUSIC.file('full-house-by-the-tree'); KIT.track('bingo-game'); ['pause', 'next'].forEach(id => $(id).disabled = false); render(); drop(); startAuto(); };
+  $('go').onclick = () => { KIT.lobby.close(); state = 'play'; SFX.unlock(); MUSIC.file('full-house-by-the-tree'); KIT.track('bingo-game'); ['pause', 'next'].forEach(id => $(id).disabled = false); render(); drop(); startAuto(); };
   $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; setStatus(paused ? 'Paused' : 'Back on!'); };
   $('next').onclick = () => { drop(); startAuto(); };
 

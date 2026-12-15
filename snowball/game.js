@@ -59,7 +59,7 @@
   function addPlayer(id, conn, name, bot) {
     const team = teamCount(0) <= teamCount(1) ? 0 : 1;
     const p = { id, conn, name: (name || 'Elf').slice(0, 12), team, mv: 0, fw: 0, ammo: 3, regen: 0, stun: 0, throwT: 0, hits: 0, bot, cool: rand(1, 3), bob: rand(0, 6) };
-    players.set(id, p); place(p); lobbyList(); SFX.play('join');
+    players.set(id, p); place(p); lobbyList(); SFX.play('join'); KIT.lobby.set(players.size, p.name);
     send(p, { t: 'hello', team, name: TEAMS[team].name, color: TEAMS[team].c, ammo: p.ammo, state });
   }
   const send = (p, m) => p.conn && net && net.send(p.conn, m);
@@ -71,7 +71,7 @@
 
   // ---------- network ----------
   net = NET.host({
-    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 50 phones can join.'; },
+    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       let p = players.get(conn.peer);
@@ -81,7 +81,7 @@
       if (d.t === 'throw') throwBall(p, +d.x || 0, +d.y || 0, clamp(+d.p || 0, 0, 1));
       if (d.t === 'start' && state === 'lobby' && !$('start').disabled) begin();
     },
-    leave: conn => { players.delete(conn.peer); lobbyList(); },
+    leave: conn => { players.delete(conn.peer); lobbyList(); KIT.lobby.set(players.size); },
   });
   const bots = +new URLSearchParams(location.search).get('bots') || 0;
   for (let i = 0; i < bots; i++) addPlayer('bot' + i, null, ['Jingle', 'Pip', 'Tinsel', 'Sprout', 'Clove', 'Holly', 'Fizz', 'Nutmeg'][i % 8] + (i > 7 ? i : ''), true);
@@ -117,7 +117,7 @@
     for (let i = 0; i < 160; i++) fx.push({ x: rand(0, W), y: rand(-200, 0), vx: rand(-40, 40), vy: rand(120, 260), r: rand(4, 8), life: 4, t: 0, c: ['#e8384f', '#12b3c8', '#ffd34d', '#ffffff'][i % 4], conf: true });
   }
   function updateHud() { ['sH', 'sF'].forEach((id, i) => { if ($(id).textContent != score[i]) { $(id).textContent = score[i]; KIT.bump($(id).parentNode, 1.15); } }); }
-  const go = () => { $('end').classList.remove('on'); KIT.intro('Snowball Fight', 'HOLLY VS FROST', '#e8384f').then(begin); };
+  const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Snowball Fight', 'HOLLY VS FROST', '#e8384f').then(begin); };
   $('start').onclick = go; $('again').onclick = go; lobbyList();
   KIT.muteButton($('mute'));
 

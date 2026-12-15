@@ -34,17 +34,17 @@
   function add(id, conn, name, bot) {
     const team = [0, 1, 2].sort((a, b) => size(a) - size(b))[0], shape = SHAPE_NAMES[size(team) % 5];
     const p = { id, conn, name: String(name || 'Baker').slice(0, 12), team, shape, bot, best: 0 }; players.set(id, p);
-    send(p, { t: 'hello', team: TEAMS[team].name, color: TEAMS[team].c, shape }); SFX.play('join'); lobby();
+    send(p, { t: 'hello', team: TEAMS[team].name, color: TEAMS[team].c, shape }); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
   }
   net = NET.host({
-    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); $('net').textContent = 'Up to 50 phones can join.'; },
+    ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       const p = players.get(conn.peer);
       if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } return; }
       if (p && d.t === 'tap') tap(p);
     },
-    leave: conn => { players.delete(conn.peer); lobby(); },
+    leave: conn => { players.delete(conn.peer); lobby(); KIT.lobby.set(players.size); },
   });
   for (let i = 0, b = +new URLSearchParams(location.search).get('bots') || 0; i < b; i++) add('bot' + i, null, ['Jingle', 'Pip', 'Tinsel', 'Sprout', 'Clove', 'Fizz', 'Nutmeg', 'Holly'][i % 8] + (i > 7 ? i : ''), true);
 
@@ -102,7 +102,7 @@
     $('end').classList.add('on'); KIT.confetti([order[0].c, '#ffe0a3', '#ff8fb1', '#fff']); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i }));
   }
   $('lights').innerHTML = '<path d="' + Array.from({ length: 25 }, (_, i) => `${i ? 'L' : 'M'}${i * 66.7} ${8 + (i % 2) * 22}`).join('') + '" stroke="#1c0d07" stroke-width="3" fill="none"/>' + Array.from({ length: 24 }, (_, i) => `<circle cx="${i * 66.7 + 33}" cy="${30}" r="8" fill="${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]}" style="filter:drop-shadow(0 0 6px ${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]})"/>`).join('');
-  const go = () => { $('end').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
+  const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute')); lobby();
   window.__ck = { players, TEAMS, begin, get state() { return state; } };
 })();
