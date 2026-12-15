@@ -20,11 +20,16 @@
     src.connect(f).connect(g).connect(a.destination); src.start(a.currentTime + t0);
   }
   const bell = (f, t, v = 0.12) => { tone(f, t, 0.9, 'sine', v); tone(f * 2.76, t, 0.4, 'sine', v * 0.35); };
+  // Recorded sound effects (made with earshot, MIT, ours to use), loaded once; the synth below is the fallback.
+  const SFX_BASE = (document.currentScript && document.currentScript.src || '').replace(/kit\.js.*$/, 'sfx/'), BUF = {};
+  const SFX_VOL = { throw: .5, hit: .9, splat: .5, join: .7, catch: .7, gold: .8, coal: .7, tick: .6, dab: .9, win: .8, start: .8 };
+  Object.keys(SFX_VOL).forEach(n => fetch(SFX_BASE + n + '.mp3').then(r => r.arrayBuffer()).then(b => ctx().decodeAudioData(b)).then(d => BUF[n] = d).catch(() => {}));
   const SFX = {
     unlock() { try { ctx().resume(); } catch (_) {} },
     set mute(v) { muted = v; }, get mute() { return muted; },
     play(name) {
       if (muted) return;
+      if (BUF[name]) { try { const a = ctx(), src = a.createBufferSource(), g = a.createGain(); src.buffer = BUF[name]; g.gain.value = SFX_VOL[name]; src.connect(g).connect(a.destination); src.start(); return; } catch (_) {} }
       try {
         ({
           throw: () => noise(0, 0.18, 900, 0.25),
