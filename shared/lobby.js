@@ -44,7 +44,7 @@
     <path d="M112 54h38" stroke="#c9a77f" stroke-width="2"/><path d="M22 50h70l8-18h14l-6 30c-2 10-10 16-20 16H26c-8 0-14-6-12-14z" fill="#c8243b"/><path d="M16 86h96c10 0 14-8 12-14" stroke="#f2c14e" stroke-width="4" fill="none" stroke-linecap="round"/>
     <rect x="62" y="30" width="18" height="16" rx="2" fill="#1f7a56"/><path d="M71 30v16M62 38h18" stroke="#f2c14e" stroke-width="3"/><circle cx="48" cy="36" r="11" fill="#c8243b"/><circle cx="48" cy="30" r="7" fill="#ffdcc0"/><path d="M40 26q8-14 18-2" fill="#c8243b"/><circle cx="60" cy="23" r="3" fill="#fff"/><path d="M40 36q8 8 16 0" fill="#fff"/></svg>`;
   const BOW = `<svg viewBox="0 0 54 30"><path d="M27 15C14 0 2 4 6 14s14 6 21 1c7 5 17 9 21-1S40 0 27 15z" fill="#c8243b"/><circle cx="27" cy="15" r="6" fill="#e8384f"/></svg>`;
-  let net = null, count = 0, open = false, queue = [], flying = false, signT = 0, i = 0, started = false;
+  let net = null, count = 0, open = false, done = false, queue = [], flying = false, signT = 0, i = 0, started = false;
   const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
   const shuffle = a => a.sort(() => Math.random() - .5), deck = shuffle([...JOKES.map(j => ({ j })), ...FACTS.map(f => ({ f }))]);
   function drawCount(bump) {
@@ -70,7 +70,7 @@
   function music() { if (!open || started) return; started = true; KIT.MUSIC.file('amber-lantern', .55); drawCount(); }
   KIT.lobby = {
     open(netEl) {
-      net = netEl; if (open) return drawCount(); open = true;
+      net = netEl; if (open || done) return drawCount(); open = true; // done: a started game never gets the lobby show back
       if (!document.getElementById('jjLobbyCss')) { const st = document.createElement('style'); st.id = 'jjLobbyCss'; st.textContent = css; document.head.appendChild(st); }
       document.body.append(el(`<div id="jjSleigh">${SLEIGH}<i class="rope"></i><span class="ban"></span></div>`), el(`<div id="jjSign"><div class="str"><i></i><i></i></div><div class="card">${BOW.replace('<svg', '<svg class="bow"')}<h4></h4><p></p><div class="a"></div></div></div>`));
       addEventListener('pointerdown', music, { once: true }); addEventListener('keydown', music, { once: true });
@@ -78,7 +78,7 @@
     },
     set(n, name) { const up = n > count; count = n; drawCount(up); if (name && open) { queue.push(KIT.esc(name)); fly(); } },
     close() {
-      if (!open) return; open = false; clearTimeout(signT); queue = [];
+      done = true; if (!open) return; open = false; clearTimeout(signT); queue = [];
       ['jjSleigh', 'jjSign'].forEach(id => { const e = document.getElementById(id); e && e.remove(); });
       drawCount();
       KIT.MUSIC.stop();
