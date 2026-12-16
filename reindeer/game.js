@@ -50,15 +50,17 @@
   function add(id, conn, name, bot) {
     const team = [0, 1, 2, 3].sort((a, b) => size(a) - size(b))[0];
     const p = { id, conn, name: String(name || 'Elf').slice(0, 12), team, taps: 0, bot, rate: rand(4, 8) }; players.set(id, p);
-    send(p, { t: 'hello', team: TEAMS[team].name, color: TEAMS[team].c }); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
+    hello(p); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
   }
+  // (also sent again to a phone that dropped and came back; live = the race is already running)
+  function hello(p) { send(p, { t: 'hello', team: TEAMS[p.team].name, color: TEAMS[p.team].c, live: state === 'race' }); if (state === 'count') send(p, { t: 'go' }); if (KIT.paused) send(p, { t: 'pause', on: true }); }
   net = NET.host({
     ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       const p = players.get(conn.peer);
-      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } return; }
-      if (p && d.t === 'tap' && state === 'race') tap(p, clamp(Math.floor(+d.n) || 0, 0, 6));
+      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } else hello(p); return; }
+      if (p && d.t === 'tap' && state === 'race' && !KIT.paused) tap(p, clamp(Math.floor(+d.n) || 0, 0, 6));
     },
     leave: conn => { players.delete(conn.peer); lobby(); KIT.lobby.set(players.size); },
   });
@@ -78,8 +80,8 @@
     KIT.track('reindeer-race'); SFX.unlock(); state = 'count'; finished = 0; raceT = 0;
     TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; }); players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
     $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
-    [3, 2, 1].forEach((n, i) => setTimeout(() => { banner(n, 700); SFX.play('tick'); }, i * 900));
-    setTimeout(() => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('wish'); }, 2700);
+    [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
+    KIT.after(2700, () => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('wish'); });
   }
   function end() {
     state = 'end'; MUSIC.stop(); SFX.play('win');
@@ -94,6 +96,7 @@
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute'));
+  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'race' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
 
   function step(dt) {
     T += dt;
@@ -168,6 +171,6 @@
     g.globalAlpha = 1; g.fillStyle = '#fff'; flakes.forEach(f => { g.globalAlpha = .4 + f.r / 6; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;
   }
   lobby();
-  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); })(last);
+  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(KIT.paused ? 0 : dt); draw(); requestAnimationFrame(loop); })(last);
   window.__rr = { TEAMS, players, begin, get state() { return state; } };
 })();

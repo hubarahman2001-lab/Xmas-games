@@ -12,6 +12,7 @@
 <script src="../shared/firebase-config.js"></script>
 <script src="../shared/net.js"></script>
 <script src="../shared/kit.js"></script>
+<script src="../shared/gamemenu.js"></script>
 <script src="../shared/brand.js"></script>
 <style>
 @font-face { font-family: 'Baloo 2'; font-weight: 400 800; src: url(../fonts/baloo-2.woff2) format('woff2'); font-display: swap; }
@@ -34,14 +35,21 @@ input { width: 100%; font: inherit; font-size: 1.4rem; font-weight: 700; padding
 .team { padding: 2px 14px; border-radius: 999px; color: #fff; background: var(--tc); border: 2px solid var(--ink); font-weight: 800; }
 .top b { font-size: 1.3rem; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ammo { display: flex; gap: 6px; } .ammo svg { width: 30px; height: 30px; transition: transform .2s var(--ease), opacity .2s; } .ammo svg.off { opacity: .2; transform: scale(.7); }
-#pad { flex: 1; margin: 12px 0; border-radius: 26px; border: 3px solid var(--ink); background: linear-gradient(#f4fbff, #d9ecfa); box-shadow: inset 0 0 0 6px #ffffff88; position: relative; overflow: hidden; }
+#pad { flex: 1; margin: 12px 0; touch-action: none; border-radius: 26px; border: 3px solid var(--ink); background: linear-gradient(#f4fbff, #d9ecfa); box-shadow: inset 0 0 0 6px #ffffff88; position: relative; overflow: hidden; }
 #pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-weight: 700; opacity: .65; pointer-events: none; }
 #status { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 2rem; font-weight: 800; pointer-events: none; }
-.moves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.mv { height: 78px; border: 3px solid var(--ink); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 var(--ink); display: grid; place-items: center; transition: transform .1s; }
-.mv.down { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); background: #e3f6ff; }
-.mv svg { width: 44px; height: 44px; }
+/* One controller for everyone, auto-rotate on or off: aim pad + joystick. Portrait = pad above, joystick below. Landscape = joystick left, pad right. */
+#vPlay.on { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top" "pad" "stick"; gap: 10px; }
+#vPlay .top { grid-area: top; } #pad { grid-area: pad; margin: 0; min-height: 0; } #stick { grid-area: stick; justify-self: center; }
+@media (orientation: landscape) { #vPlay.on { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "stick pad"; column-gap: 16px; row-gap: 8px; } #stick { align-self: center; } }
+.stick { --sz: min(46vmin, 200px); width: var(--sz); height: var(--sz); border-radius: 50%; border: 3px solid var(--ink); position: relative; touch-action: none;
+  background: radial-gradient(circle at 50% 40%, #ffffff, #d9ecfa); box-shadow: 0 5px 0 var(--ink), inset 0 0 0 6px #ffffff88; }
+.stick svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .45; pointer-events: none; }
+.stick i { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; margin: -19% 0 0 -19%; border-radius: 50%; background: var(--tc); border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink), inset 0 4px 0 #ffffff66; pointer-events: none; transition: transform .12s var(--ease); }
+.stick.on i { transition: none; }
+#foe { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font-weight: 800; font-size: .8rem; letter-spacing: 2px; opacity: .45; pointer-events: none; }
 body.hit #pad { animation: shake .4s; background: #ffd9de; } @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 .copy { font-size: 10px; opacity: .5; text-align: center; margin: 8px 0 0; }
 </style>
@@ -59,10 +67,8 @@ body.hit #pad { animation: shake .4s; background: #ffd9de; } @keyframes shake { 
 </section>
 <section id="vPlay" class="view">
   <div class="top"><span id="team" class="team">Team</span><b id="me"></b><div id="ammo" class="ammo"></div></div>
-  <div id="pad"><canvas id="pc"></canvas><div id="status">Waiting for the start...</div><div id="hint">Pull back from anywhere and let go to throw</div></div>
-  <div class="moves">
-    <button class="mv" data-k="left" aria-label="Move left"><svg viewBox="0 0 48 48"><path d="M30 8 12 24l18 16" fill="none" stroke="#16324f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="mv" data-k="forward" aria-label="Move forward"><svg viewBox="0 0 48 48"><path d="M8 30 24 12l16 18" fill="none" stroke="#16324f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="mv" data-k="back" aria-label="Move back"><svg viewBox="0 0 48 48"><path d="M8 18l16 18 16-18" fill="none" stroke="#16324f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="mv" data-k="right" aria-label="Move right"><svg viewBox="0 0 48 48"><path d="m18 8 18 16-18 16" fill="none" stroke="#16324f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  </div>
+  <div id="pad"><canvas id="pc"></canvas><div id="foe">&#9650; ENEMY SIDE</div><div id="status">Waiting for the start...</div><div id="hint">Pull back from anywhere and let go to throw</div></div>
+  <div id="stick" class="stick" aria-label="Move: slide your thumb"><svg viewBox="0 0 100 100" fill="none" stroke="#16324f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M38 24 50 12l12 12"/><path d="M38 76 50 88l12-12"/><path d="M24 38 12 50l12 12"/><path d="M76 38 88 50l-12 12"/></svg><i id="knob"></i></div>
 </section>
 <script>
 (() => {
@@ -71,17 +77,25 @@ body.hit #pad { animation: shake .4s; background: #ffd9de; } @keyframes shake { 
   let J = null, ammo = 3, live = false;
   const ball = '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#fff" stroke="#16324f" stroke-width="3"/><path d="M9 12a7 7 0 0 1 6-5" stroke="#bcd8ef" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
   const drawAmmo = () => $('ammo').innerHTML = [0, 1, 2].map(i => ball.replace('<svg', `<svg class="${i < ammo ? '' : 'off'}"`)).join('');
+  const HINT = 'Pull back from anywhere and let go to throw';
   $('joinBtn').onclick = () => {
     KIT.SFX.unlock(); const code = NET.cleanCode($('code').value), name = $('name').value.trim() || 'Elf';
     if (code.length !== 5) return $('msg').textContent = 'Type the 5-letter code from the big screen.';
     localStorage.setItem('xmasName', name); $('msg').textContent = 'Joining...';
     J = NET.join(code, {
-      open: () => J.send({ t: 'name', name }),
+      open: () => { J.send({ t: 'name', name }); last = ''; sendMv(); },   // also runs after every reconnect: the big screen sends our state back
+      link: on => { if (!on) { drag = null; paint(); } },
       error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
       close: () => { $('status').textContent = 'The big screen closed the game.'; live = false; },
       data: d => {
+        if (d.t === 'kicked') KIT.phoneKicked();
+        if (d.t === 'pause' || d.t === 'go' || d.t === 'end') KIT.phonePause(d.t === 'pause' && d.on);
         if (d.t === 'full') return $('msg').textContent = 'This game is full (50 players).';
-        if (d.t === 'hello') { document.documentElement.style.setProperty('--tc', d.color); $('team').textContent = d.name; $('me').textContent = name; $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); drawAmmo(); }
+        if (d.t === 'hello') {
+          document.documentElement.style.setProperty('--tc', d.color); $('team').textContent = d.name; $('me').textContent = name; $('vJoin').classList.remove('on'); $('vPlay').classList.add('on');
+          if (typeof d.ammo === 'number') ammo = d.ammo; drawAmmo(); setTimeout(size, 50);
+          if (d.state === 'play') { live = true; $('status').textContent = ''; }     // reconnected in the middle of a round
+        }
         if (d.t === 'go') { $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = ''; }, 2700); }
         if (d.t === 'ammo') { ammo = d.n; drawAmmo(); }
         if (d.t === 'hit') { KIT.buzz([80, 40, 120]); document.body.classList.add('hit'); setTimeout(() => document.body.classList.remove('hit'), 450); }
@@ -90,35 +104,55 @@ body.hit #pad { animation: shake .4s; background: #ffd9de; } @keyframes shake { 
       },
     });
   };
-  // move buttons: hold to walk
-  const held = new Set(), K = { left: [-1, 0], right: [1, 0], forward: [0, 1], back: [0, -1] }; let last = '';
-  const sendMv = () => { let mv = 0, fw = 0; held.forEach(k => { mv += K[k][0]; fw += K[k][1]; }); const m = mv + ',' + fw; if (m === last) return; last = m; J && J.send({ t: 'in', mv, fw }); };
-  document.querySelectorAll('.mv').forEach(b => {
-    b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); held.add(b.dataset.k); sendMv(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => { b.classList.remove('down'); held.delete(b.dataset.k); sendMv(); }));
-  });
-  // slingshot pad
+  // ---- joystick: slide your thumb in any of 8 directions. Up = towards the other team. ----
+  let last = '', sid = null, mvX = 0, mvY = 0;
+  const stick = $('stick'), knob = $('knob');
+  function sendMv() { const m = mvX + ',' + mvY; if (m === last) return; last = m; J && J.send({ t: 'in', mv: mvX, fw: mvY }); }
+  function stickAt(e) {
+    const r = stick.getBoundingClientRect(), R = r.width / 2; let nx = (e.clientX - r.left - R) / R, ny = (e.clientY - r.top - R) / R; const m = Math.hypot(nx, ny); if (m > 1) { nx /= m; ny /= m; }
+    knob.style.transform = `translate(${nx * R * .5}px, ${ny * R * .5}px)`;
+    mvX = Math.abs(nx) > .3 ? Math.sign(nx) : 0; mvY = Math.abs(ny) > .3 ? -Math.sign(ny) : 0; sendMv();
+  }
+  const stickOff = e => { if (e.pointerId !== sid) return; sid = null; stick.classList.remove('on'); knob.style.transform = ''; mvX = mvY = 0; sendMv(); };
+  stick.addEventListener('pointerdown', e => { if (sid !== null) return; e.preventDefault(); sid = e.pointerId; stick.setPointerCapture(sid); stick.classList.add('on'); stickAt(e); });
+  stick.addEventListener('pointermove', e => { if (e.pointerId === sid) stickAt(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => stick.addEventListener(ev, stickOff));
+  // ---- slingshot pad ----
+  // Pull back like a slingshot. The throw goes the opposite way. Straight up the pad = straight at the other team.
+  // The arrow shows exactly where the snowball will go, inside the allowed wedge (75 degrees each side).
+  const MAXPULL = 130, CANCEL = 24, CONE = 75 * Math.PI / 180;
   const pad = $('pad'), pc = $('pc'), c = pc.getContext('2d'); let drag = null;
   function size() { const r = pad.getBoundingClientRect(), d = devicePixelRatio || 1; pc.width = r.width * d; pc.height = r.height * d; c.setTransform(d, 0, 0, d, 0, 0); paint(); }
+  const aimOf = (vx, vy) => Math.max(-CONE, Math.min(CONE, Math.atan2(vx, -vy)));   // 0 = straight up the pad
   function paint() {
     const r = pad.getBoundingClientRect(); c.clearRect(0, 0, r.width, r.height); if (!drag) return;
-    const dx = drag.x - drag.sx, dy = drag.y - drag.sy, p = Math.min(1, Math.hypot(dx, dy) / 160);
+    const vx = drag.sx - drag.x, vy = drag.sy - drag.y, len = Math.hypot(vx, vy), p = Math.min(1, len / MAXPULL), tc = getComputedStyle(document.documentElement).getPropertyValue('--tc');
     c.strokeStyle = '#16324f'; c.lineWidth = 5; c.lineCap = 'round'; c.setLineDash([2, 12]); c.beginPath(); c.moveTo(drag.sx, drag.sy); c.lineTo(drag.x, drag.y); c.stroke(); c.setLineDash([]);
-    const ex = drag.sx - dx * 1.3, ey = drag.sy - dy * 1.3; c.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--tc'); c.lineWidth = 10 + p * 8;
+    if (len < CANCEL) { c.font = '800 15px "Baloo 2"'; c.fillStyle = '#16324f99'; c.textAlign = 'center'; c.fillText('release here to cancel', drag.sx, drag.sy - 34); c.fillStyle = '#fff'; c.strokeStyle = '#16324f'; c.lineWidth = 3; c.beginPath(); c.arc(drag.x, drag.y, 22, 0, 7); c.fill(); c.stroke(); return; }
+    const a = aimOf(vx, vy), L = 50 + p * 150, dx = Math.sin(a), dy = -Math.cos(a);
+    c.fillStyle = '#16324f12'; c.beginPath(); c.moveTo(drag.sx, drag.sy); c.arc(drag.sx, drag.sy, 190, -Math.PI / 2 - CONE, -Math.PI / 2 + CONE); c.closePath(); c.fill();
+    const ex = drag.sx + dx * L, ey = drag.sy + dy * L; c.strokeStyle = tc; c.lineWidth = 10 + p * 8;
     c.beginPath(); c.moveTo(drag.sx, drag.sy); c.lineTo(ex, ey); c.stroke();
-    const a = Math.atan2(ey - drag.sy, ex - drag.sx); c.beginPath(); c.moveTo(ex + Math.cos(a) * 20, ey + Math.sin(a) * 20); c.lineTo(ex + Math.cos(a + 2.4) * 22, ey + Math.sin(a + 2.4) * 22); c.lineTo(ex + Math.cos(a - 2.4) * 22, ey + Math.sin(a - 2.4) * 22); c.fillStyle = c.strokeStyle; c.fill();
+    const h = Math.atan2(dy, dx); c.beginPath(); c.moveTo(ex + Math.cos(h) * 20, ey + Math.sin(h) * 20); c.lineTo(ex + Math.cos(h + 2.4) * 22, ey + Math.sin(h + 2.4) * 22); c.lineTo(ex + Math.cos(h - 2.4) * 22, ey + Math.sin(h - 2.4) * 22); c.fillStyle = tc; c.fill();
     c.fillStyle = '#fff'; c.strokeStyle = '#16324f'; c.lineWidth = 3; c.beginPath(); c.arc(drag.x, drag.y, 22, 0, 7); c.fill(); c.stroke();
     c.font = '800 16px "Baloo 2"'; c.fillStyle = '#16324f'; c.textAlign = 'center'; c.fillText(Math.round(p * 100) + '%', drag.x, drag.y - 32);
   }
-  addEventListener('resize', size); setTimeout(size, 50);
-  pad.addEventListener('pointerdown', e => { const r = pad.getBoundingClientRect(); drag = { sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top }; pad.setPointerCapture(e.pointerId); size(); });
-  pad.addEventListener('pointermove', e => { if (!drag) return; const r = pad.getBoundingClientRect(); drag.x = e.clientX - r.left; drag.y = e.clientY - r.top; paint(); });
-  pad.addEventListener('pointerup', () => {
-    if (!drag) return; const dx = drag.sx - drag.x, dy = drag.sy - drag.y, p = Math.min(1, Math.hypot(dx, dy) / 160); drag = null; paint();
-    if (p < .12 || !J) return;
+  addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 200)); setTimeout(size, 50);
+  pad.addEventListener('pointerdown', e => { if (drag) return; const r = pad.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; drag = { id: e.pointerId, sx: x, sy: y, x, y, trail: [{ t: performance.now(), x, y }] }; pad.setPointerCapture(e.pointerId); size(); });
+  pad.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const r = pad.getBoundingClientRect(); drag.x = e.clientX - r.left; drag.y = e.clientY - r.top; drag.trail.push({ t: performance.now(), x: drag.x, y: drag.y }); if (drag.trail.length > 14) drag.trail.shift(); paint(); });
+  const release = e => {
+    if (!drag || e.pointerId !== drag.id) return; const d = drag, now = performance.now(); drag = null; paint();
+    if (e.type === 'pointercancel') return;
+    // Lifting a finger makes it twitch, so aim with where the finger was ~70ms before letting go.
+    const old = [...d.trail].reverse().find(q => now - q.t >= 70) || d.trail[0];
+    let vx = d.sx - d.x, vy = d.sy - d.y; const fl = Math.hypot(vx, vy), ox = d.sx - old.x, oy = d.sy - old.y, ol = Math.hypot(ox, oy);
+    if (fl < CANCEL || !J) return;
+    if (ol >= CANCEL) { vx = ox; vy = oy; }
+    const p = Math.min(1, Math.max(fl, ol) / MAXPULL);
     if (!live || ammo < 1) { $('hint').textContent = !live ? 'Wait for the start' : 'Out of snowballs, making more...'; return; }
-    J.send({ t: 'throw', x: dx, y: dy, p }); KIT.buzz(15); $('hint').textContent = 'Pull back from anywhere and let go to throw';
-  });
+    J.send({ t: 'throw', x: vx, y: vy, p }); KIT.buzz(15); $('hint').textContent = HINT;
+  };
+  pad.addEventListener('pointerup', release); pad.addEventListener('pointercancel', release);
 })();
 </script>
 </body>

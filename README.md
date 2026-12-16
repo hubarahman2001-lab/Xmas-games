@@ -18,11 +18,27 @@ The code is in `shared/brand.js`.
 
 ## The games
 
-- **Snowball Fight** (`snowball/`): Team Holly vs Team Frost, up to 50 phones. Pull back on your phone and let go to throw, and hold the arrows to move. A hit stuns the other player and scores a point for your team. Snow mounds in the middle block shots, then grow back. The round lasts 90 seconds.
+- **Snowball Fight** (`snowball/`): Team Holly vs Team Frost, up to 50 phones. Slide your thumb on the joystick to walk in any of 8 directions, and pull back on the big pad and let go to throw. Straight up the pad is straight at the other team, and the arrow shows where the snowball will go (a 75 degree wedge each side, with a little aim assist when an opponent is close to your line). The same controls work whether the phone is upright or sideways, with auto-rotate on or off. A hit stuns the other player and scores a point for your team. Snow mounds in the middle block shots, then grow back. The round lasts 90 seconds.
 - **Gift Grab** (`gift-grab/`): webcam hand tracking. Two players per 30-second turn move sacks with their hands to catch presents (+10), stars (+15), candy canes (+5) and gold presents (+50), and dodge the coal (-20). A leaderboard for the night is saved in the browser. If there is no camera, the mouse or touch moves the sacks.
 - **Reindeer Race** (`reindeer/`): up to 50 phones in 4 teams (Dasher, Comet, Blitzen, Cupid). Everyone taps their phone as fast as they can, and each tap pushes their team's reindeer forward. Progress is shared fairly by team size, so a small team isn't at a disadvantage. A race takes about 20 seconds and ends on a podium plus the fastest fingers.
 - **Cookie Rush** (`cookie/`): up to 50 phones in 3 teams (Gingerbread, Sugarplum, Peppermint). Each player gets one of 5 cookie shapes: Snowball, Star, Tree, Bell or Gingerbread. The oven on the big screen pops out a random shape, and only players holding that shape tap their phone. A tap under 0.8 seconds scores 3, under 1.5 seconds scores 2, and anything else in the window scores 1. Tapping the wrong shape, or a burnt cookie trap, costs the team 0.5. Points are averaged per shape-holder, so team size doesn't matter. First team to 15 wins.
-- **Christmas Bingo** (`bingo/`): up to 50 phones. A Christmas gumball machine on the big screen tumbles and drops one of 36 hand-drawn characters at a time, including Santa, Rudolph, a snowman, a nutcracker, a polar bear, a snowy owl and a gingerbread man. Every phone has its own 5x5 card of 25 characters with no free square, and phones are not told what was drawn, so players have to watch the big screen. Players dab with Christmas stamps. The host checks every BINGO call, and a wrong call freezes that player for 15 seconds. First line wins round 1, then the full card. The big screen shows everything dropped so far and a "One away!" list. The host can pause or drop the next ball.
+- **Christmas Bingo** (`bingo/`): up to 50 phones. A Christmas gumball machine on the big screen tumbles and drops one of 36 hand-drawn characters at a time, including Santa, Rudolph, a snowman, a nutcracker, a polar bear, a snowy owl and a gingerbread man. Every phone has its own 5x5 card of 25 characters with no free square. Phones are told each character the moment it is shown on the big screen, and a square can only be stamped once its character has dropped (tapping an uncalled one just shows "Not called yet!"). Players dab with Christmas stamps. The host checks every BINGO call, and a wrong call freezes that player for 15 seconds. First line wins round 1, then the full card. The big screen shows everything dropped so far and a "One away!" list. Balls come out on their own, one every 10 seconds, with a "Next ball in Ns" countdown on the big screen. The host can pause, or drop the next ball straight away.
+
+## Pause, restart and exit
+
+Every game has a round pause button next to the home button (or press **Esc** or **P**). It opens a menu:
+
+- **Resume**: carries on exactly where it stopped. Timers, countdowns, the Cookie Rush oven bar and the Bingo ball timer all freeze, phones show a "Paused" cover, and taps are ignored.
+- **Restart** (or **Play again** on the results screen): starts the round again from the countdown. Bingo deals new cards. Gift Grab restarts the same turn with the same players.
+- **Exit to all games**: asks for a second tap so nobody leaves by accident.
+
+**Remove a player** (Snowball Fight, Reindeer Race, Cookie Rush and Bingo) opens a list of everyone who has joined, with a Remove button next to each name. The phone is told, shows "You were removed", and cannot rejoin that room. Use it for duplicate or silly names; to let someone back in, they close the tab and scan the code again.
+
+In a lobby the menu only shows Close, Remove a player and Exit. The code is in `shared/gamemenu.js` (`KIT.gameMenu`, `KIT.after`, `KIT.phonePause`).
+
+## Screen stays awake
+
+The big screen asks the browser not to sleep while a game is open (the four phone games in `shared/net.js`, Gift Grab through `KIT.keepAwake()` in `shared/gamemenu.js`). It needs https (GitHub Pages is) and can be refused by a laptop in battery-saver mode, so on the night also set the laptop's sleep to Never.
 
 ## Winner certificates
 
@@ -48,12 +64,23 @@ Each game plays a public-domain carol, written as notes in the code and played b
 
 The sound effects are real recorded-style sounds in `shared/sfx/` (11 small MP3s, 96 KB in all): a whoosh, snow crunch, thump, pop, coin chime, sparkle, error buzz, clock tick, rubber stamp, fanfare and shop-door jingle bells. If one has not loaded yet, the old synth sound plays instead.
 
+## Staying connected
+
+Phones drop off wifi all the time (screen locks, wifi blips). Firebase's "remove me when I disconnect" job runs once on the server and is not re-armed afterwards, which used to leave a phone that looked connected but was no longer in the game. Now (`shared/net.js`):
+
+- Phone and big screen watch the connection and re-register themselves every time it comes back.
+- The big screen keeps a dropped phone's place (team, card, marks, score) for 45 seconds. A phone that returns in that time carries on where it was; a phone that reloads the page also keeps its place.
+- Both sides show a small banner: the phone says "No connection. Reconnecting..." (then "Back online"), and the big screen says "Connection lost" or "2 phones are reconnecting...".
+- Phones ask the browser to keep the screen awake, and wake the connection when the tab comes back.
+- A phone that is offline sends nothing (no old taps arrive late), and a dropped Snowball player stops walking.
+
 ## How it works
 
 - Plain HTML, CSS and JavaScript, with no build step.
 - The phones talk to the big screen through Firebase Realtime Database. This uses the same free project and room code as Phone Party (`shared/net.js`).
 - All the art is drawn in code on a canvas: elves, snow forts, the frozen pond, the night village, the aurora, the sleigh and the presents.
 - `shared/kit.js` holds the sound effects, the carol player and the QR join panel.
+- `shared/gamemenu.js` is the pause / restart / exit menu (see above).
 - `shared/lobby.js` is the waiting-lobby show on the big screen (Snowball, Reindeer, Cookie, Bingo): a big "players in" counter in the QR panel, Santa's sleigh flying across with each new name, a hanging sign that swaps between cracker jokes (punchline after a pause) and Christmas facts, and Amber Lantern playing from the first click. It all goes away when the game starts.
 
 ## Design resources used

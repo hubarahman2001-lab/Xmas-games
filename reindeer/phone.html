@@ -12,6 +12,7 @@
 <script src="../shared/firebase-config.js"></script>
 <script src="../shared/net.js"></script>
 <script src="../shared/kit.js"></script>
+<script src="../shared/gamemenu.js"></script>
 <script src="../shared/brand.js"></script>
 <style>
 @font-face { font-family: 'Lilita'; src: url(../fonts/lilita-one-latin-400-normal.woff2) format('woff2'); font-display: swap; }
@@ -78,8 +79,10 @@ input { width: 100%; font: inherit; font-size: 1.3rem; padding: 9px 14px; border
       error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
       close: () => { live = false; $('status').textContent = 'The big screen closed the game.'; },
       data: d => {
+        if (d.t === 'kicked') KIT.phoneKicked();
+        if (d.t === 'pause' || d.t === 'go' || d.t === 'end') KIT.phonePause(d.t === 'pause' && d.on);
         if (d.t === 'full') return $('msg').textContent = 'This race is full (50 players).';
-        if (d.t === 'hello') { document.documentElement.style.setProperty('--c', d.color); $('team').textContent = d.team; $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); }
+        if (d.t === 'hello') { document.documentElement.style.setProperty('--c', d.color); $('team').textContent = d.team; $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); if (d.live) { live = true; $('status').textContent = 'GO GO GO!'; } }
         if (d.t === 'go') { mine = 0; pend = 0; $('count').textContent = '0 taps'; $('place').textContent = '-'; $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = 'GO GO GO!'; KIT.buzz(200); }, 2700); }
         if (d.t === 'pos') $('place').textContent = ['', '1st', '2nd', '3rd', '4th'][d.r];
         if (d.t === 'end') { live = false; $('place').textContent = ['', '1st', '2nd', '3rd', '4th'][d.place]; $('status').textContent = d.place === 1 ? 'Your team won!' : 'Great running!'; if (d.place === 1) KIT.SFX.play('win'); }

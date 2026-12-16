@@ -1,0 +1,119 @@
+/* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
+// Pause / Restart / Exit for every game.
+//  - Big screens call KIT.gameMenu({ state, onPause, restart }). A round button next to the home button (or Esc / P) opens the menu.
+//  - KIT.paused is true while a game is paused. Game loops feed dt = 0 and ignore phone input while it is true.
+//  - KIT.after(ms, fn) is setTimeout that stops counting while paused (used for countdowns and rounds). KIT.now() is the same for performance.now().
+//  - Phones call KIT.phonePause(true/false) to show or hide the "Paused" cover.
+(() => {
+  const K = window.KIT; if (!K) return;
+  K.paused = false;
+
+  // ---------- timers that stop while paused ----------
+  const timers = new Set(); let pausedMs = 0, pausedAt = 0;
+  K.now = () => performance.now() - pausedMs - (K.paused ? performance.now() - pausedAt : 0);
+  K.after = (ms, fn) => { const t = { at: K.now() + ms, fn }; timers.add(t); return t; };
+  K.after.clear = t => timers.delete(t);
+  K.clearAfter = () => timers.clear();
+  setInterval(() => {
+    if (K.paused || !timers.size) return;
+    const n = K.now();
+    [...timers].forEach(t => { if (timers.has(t) && n >= t.at) { timers.delete(t); try { t.fn(); } catch (e) { console.error(e); } } });
+  }, 40);
+  const setPaused = on => {
+    if (on === K.paused) return;
+    if (on) pausedAt = performance.now(); else pausedMs += performance.now() - pausedAt;
+    K.paused = on;
+  };
+
+  const css = document.createElement('style');
+  css.textContent = `
+    .gm-ov{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:#050b14d9;backdrop-filter:blur(3px);font-family:Jakarta,system-ui,sans-serif}
+    .gm-ov.on{display:grid}
+    .gm-card{width:min(420px,88vw);padding:28px 26px 24px;border-radius:22px;background:linear-gradient(#17463a,#0f3b2e);border:3px solid #f2c14e;box-shadow:0 20px 60px #000a;text-align:center;color:#fff}
+    .gm-card h2{margin:0 0 4px;font-size:2rem;color:#f2c14e;letter-spacing:.5px}
+    .gm-card p{margin:0 0 18px;opacity:.8;font-size:.95rem}
+    .gm-b{display:block;width:100%;margin-top:10px;padding:14px 16px;border-radius:14px;border:2px solid #f2c14e;background:transparent;color:#fff;font:800 1.1rem/1 Jakarta,system-ui,sans-serif;cursor:pointer}
+    .gm-b:hover{background:#ffffff18}.gm-b:active{transform:scale(.97)}
+    .gm-b.gold{background:#f2c14e;color:#3a2408}.gm-b.gold:hover{background:#ffd56b}
+    .gm-b.warn{border-color:#ff8fa3;color:#ffb3c0}.gm-b.warn.sure{background:#c8243b;color:#fff;border-color:#c8243b}
+    .gm-list{max-height:52vh;overflow:auto;text-align:left}.gm-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff22;font-weight:800}.gm-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .gm-row button{border:2px solid #ff8fa3;background:transparent;color:#ffb3c0;border-radius:10px;padding:6px 12px;font:800 .9rem Jakarta,system-ui,sans-serif;cursor:pointer}.gm-row button:hover{background:#c8243b;color:#fff}.gm-empty{opacity:.7;padding:10px 4px}
+    .gm-ph{position:fixed;inset:0;z-index:999;display:none;place-items:center;align-content:center;gap:6px;background:#050b14ee;color:#fff;text-align:center;font-family:Jakarta,system-ui,sans-serif;padding:24px;touch-action:none}
+    .gm-ph.on{display:grid}.gm-ph b{font-size:2.2rem;color:#f2c14e}.gm-ph span{opacity:.85;font-size:1.05rem}
+  `;
+  document.head.appendChild(css);
+
+  // ---------- keep the screen awake (for pages that don't open a room, like Gift Grab) ----------
+  K.keepAwake = () => {
+    let wl = null;
+    const lock = async () => { try { if (navigator.wakeLock && document.visibilityState === 'visible' && !(wl && !wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (_) {} };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lock(); });
+    addEventListener('pointerdown', lock); lock();   // a tap also counts as a fresh chance if the browser refused the first time
+  };
+
+  // ---------- phone covers ----------
+  let ph = null, kicked = false;
+  const cover = (title, text, on) => {
+    if (!ph) { ph = document.createElement('div'); ph.className = 'gm-ph'; document.body.appendChild(ph); }
+    if (on) ph.innerHTML = `<b>${title}</b><span>${text}</span>`; ph.classList.toggle('on', !!on);
+  };
+  K.phonePause = on => { if (!kicked) cover('Paused', 'The host paused the game. Hang tight!', !!on); };
+  K.phoneKicked = () => { kicked = true; cover('You were removed', 'The host removed you from this game. If that was a mistake, close this tab and scan the code again.', true); };
+
+  // ---------- big-screen menu ----------
+  // o.state(): 'idle' (lobby), 'live' (counting down or playing) or 'done' (results showing)
+  // o.players(): [{id, name}] and o.kick(id) add a "Remove a player" screen.
+  // o.onPause(on): game-specific extras (tell phones, freeze a bar...). o.restart(): start the round again from the top.
+  K.gameMenu = o => {
+    const btn = document.createElement('button');
+    btn.className = 'icon-btn gm-btn'; btn.style.right = '150px'; btn.setAttribute('aria-label', 'Pause menu'); btn.title = 'Pause menu (Esc)';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/></svg>';
+    document.body.appendChild(btn);
+
+    const ov = document.createElement('div'); ov.className = 'gm-ov';
+    ov.innerHTML = '<div class="gm-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="gm-main"><button class="gm-b gold" data-a="resume"></button><button class="gm-b" data-a="restart">Restart</button><button class="gm-b" data-a="players">Remove a player</button></div><div class="gm-list" style="display:none"></div><button class="gm-b warn" data-a="exit">Exit to all games</button></div>';
+    document.body.appendChild(ov);
+    const $ = s => ov.querySelector(s), exitB = $('[data-a=exit]'); let wasLive = false, sure = 0;
+
+    const open = () => {
+      if (ov.classList.contains('on')) return;
+      const s = o.state(); wasLive = s === 'live';
+      if (wasLive) { setPaused(true); o.onPause && o.onPause(true); }
+      $('h2').textContent = wasLive ? 'Paused' : 'Menu';
+      $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.';
+      $('[data-a=resume]').textContent = wasLive ? 'Resume' : 'Close';
+      $('[data-a=restart]').style.display = s === 'idle' ? 'none' : '';
+      $('[data-a=restart]').textContent = s === 'done' ? 'Play again' : 'Restart';
+      $('[data-a=players]').style.display = o.players && o.players().length ? '' : 'none'; showMain();
+      resetExit(); ov.classList.add('on'); $('[data-a=resume]').focus();
+    };
+    const close = () => { ov.classList.remove('on'); if (wasLive) { setPaused(false); o.onPause && o.onPause(false); } wasLive = false; resetExit(); };
+    const main = $('.gm-main'), list = $('.gm-list');
+    const showMain = () => { main.style.display = ''; list.style.display = 'none'; $('h2').textContent = wasLive ? 'Paused' : 'Menu'; };
+    const showList = () => {
+      const ps = o.players ? o.players() : []; main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'Remove a player'; $('p').textContent = 'Tap Remove to take someone out of the game.';
+      list.innerHTML = (ps.map(p => `<div class="gm-row"><span>${K.esc ? K.esc(p.name) : p.name}</span><button data-k="${p.id}">Remove</button></div>`).join('') || '<div class="gm-empty">Nobody has joined yet.</div>') + '<button class="gm-b" data-a="back">Back</button>';
+    };
+    const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
+
+    btn.onclick = open;
+    ov.addEventListener('click', e => {
+      const a = e.target.dataset && e.target.dataset.a, k = e.target.dataset && e.target.dataset.k;
+      if (e.target === ov) return close();
+      if (a === 'players') return showList();
+      if (a === 'back') { $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); }
+      if (k) { o.kick && o.kick(k); e.target.closest('.gm-row').remove(); if (!list.querySelector('.gm-row')) list.insertAdjacentHTML('afterbegin', '<div class="gm-empty">Nobody left to remove.</div>'); return; }
+      if (a === 'resume') close();
+      if (a === 'restart') { close(); K.clearAfter(); K.MUSIC && K.MUSIC.stop(); o.restart(); }
+      if (a === 'exit') {
+        if (!exitB.classList.contains('sure')) { exitB.classList.add('sure'); exitB.textContent = 'Tap again to leave the game'; sure = setTimeout(resetExit, 3500); }
+        else location.href = '../';
+      }
+    });
+    addEventListener('keydown', e => {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { e.preventDefault(); ov.classList.contains('on') ? close() : open(); }
+    });
+    return { open, close };
+  };
+})();

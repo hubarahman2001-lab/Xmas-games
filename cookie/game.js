@@ -34,14 +34,16 @@
   function add(id, conn, name, bot) {
     const team = [0, 1, 2].sort((a, b) => size(a) - size(b))[0], shape = SHAPE_NAMES[size(team) % 5];
     const p = { id, conn, name: String(name || 'Baker').slice(0, 12), team, shape, bot, best: 0 }; players.set(id, p);
-    send(p, { t: 'hello', team: TEAMS[team].name, color: TEAMS[team].c, shape }); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
+    hello(p); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
   }
+  // (also sent again to a phone that dropped and came back; live = a round is already running)
+  function hello(p) { send(p, { t: 'hello', team: TEAMS[p.team].name, color: TEAMS[p.team].c, shape: p.shape, live: state === 'play' }); if (state === 'count') send(p, { t: 'go' }); if (KIT.paused) send(p, { t: 'pause', on: true }); }
   net = NET.host({
     ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       const p = players.get(conn.peer);
-      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } return; }
+      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } else hello(p); return; }
       if (p && d.t === 'tap') tap(p);
     },
     leave: conn => { players.delete(conn.peer); lobby(); KIT.lobby.set(players.size); },
@@ -50,8 +52,8 @@
 
   // ---------- rounds ----------
   function tap(p) {
-    if (state !== 'play' || p.tapped || (phase !== 'show' && p.shape === cur)) return; p.tapped = true;
-    const ok = phase === 'show' && cur && cur !== 'burnt' && p.shape === cur, rt = (performance.now() - showAt) / 1000;
+    if (state !== 'play' || KIT.paused || p.tapped || (phase !== 'show' && p.shape === cur)) return; p.tapped = true;
+    const ok = phase === 'show' && cur && cur !== 'burnt' && p.shape === cur, rt = (KIT.now() - showAt) / 1000;
     p.pts = ok ? (rt < .8 ? 3 : rt < 1.5 ? 2 : 1) : -1; if (ok && (!p.best || rt < p.best)) p.best = rt;
     send(p, { t: 'res', ok, pts: p.pts }); SFX.play(ok ? 'catch' : 'coal');
   }
@@ -62,15 +64,15 @@
   }
   function wait() {
     phase = 'wait'; cur = cur === 'burnt' ? null : cur; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = '';
-    players.forEach(p => { p.tapped = false; p.pts = 0; }); timer = setTimeout(show, rand(1200, 2300));
+    players.forEach(p => { p.tapped = false; p.pts = 0; }); timer = KIT.after(rand(1200, 2300), show);
   }
   function show() {
-    round++; cur = pick(); phase = 'show'; showAt = performance.now(); $('roundTxt').textContent = 'Cookie ' + round;
+    round++; cur = pick(); phase = 'show'; showAt = KIT.now(); $('roundTxt').textContent = 'Cookie ' + round;
     $('big').innerHTML = cur === 'burnt' ? burnt : cookie(cur); $('shapeName').textContent = cur === 'burnt' ? 'Burnt! Do not tap!' : cur;
     $('window').classList.remove('off'); $('big').classList.add('on'); SFX.play(cur === 'burnt' ? 'coal' : 'dab'); if (cur === 'burnt') setTimeout(() => KIT.shake(document.querySelector('.oven'), 12), 300);
     const bar = $('timeBar'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; requestAnimationFrame(() => { bar.style.transition = `transform ${OPEN}s linear`; bar.style.transform = 'scaleX(0)'; });
-    players.forEach(p => { if (!p.bot) return; if (p.shape === cur && Math.random() < .9) setTimeout(() => tap(p), rand(350, 2200)); else if (Math.random() < .04) setTimeout(() => tap(p), rand(200, 2000)); });
-    timer = setTimeout(result, OPEN * 1000);
+    players.forEach(p => { if (!p.bot) return; if (p.shape === cur && Math.random() < .9) KIT.after(rand(350, 2200), () => tap(p)); else if (Math.random() < .04) KIT.after(rand(200, 2000), () => tap(p)); });
+    timer = KIT.after(OPEN * 1000, result);
   }
   function result() {
     phase = 'result'; let won = null;
@@ -83,14 +85,14 @@
       const f = $('f' + t.i); f.textContent = d > 0 ? '+' + d : d < 0 ? String(d) : ''; f.style.color = d >= 0 ? '#9ff0c4' : '#ff8fa3'; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 900);
       if (t.score >= GOAL && (!won || t.score > won.score)) won = t;
     });
-    timer = setTimeout(won ? end : wait, 1000);
+    timer = KIT.after(1000, won ? end : wait);
   }
   function banner(t, ms) { const b = $('banner'); b.textContent = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
-    KIT.track('cookie-round'); SFX.unlock(); clearTimeout(timer); round = 0; cur = null; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
+    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); round = 0; cur = null; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
     track(); $('lobby').classList.remove('on'); $('end').classList.remove('on'); $('play').classList.add('on'); state = 'count'; $('roundTxt').textContent = '';
-    [3, 2, 1].forEach((k, i) => setTimeout(() => { banner(k, 700); SFX.play('tick'); }, i * 900));
-    setTimeout(() => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('silent'); wait(); }, 2700);
+    [3, 2, 1].forEach((k, i) => KIT.after(i * 900, () => { banner(k, 700); SFX.play('tick'); }));
+    KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('silent'); wait(); });
   }
   function end() {
     state = 'end'; MUSIC.stop(); SFX.play('win'); const order = [...TEAMS].sort((a, b) => b.score - a.score);
@@ -104,5 +106,11 @@
   $('lights').innerHTML = '<path d="' + Array.from({ length: 25 }, (_, i) => `${i ? 'L' : 'M'}${i * 66.7} ${8 + (i % 2) * 22}`).join('') + '" stroke="#1c0d07" stroke-width="3" fill="none"/>' + Array.from({ length: 24 }, (_, i) => `<circle cx="${i * 66.7 + 33}" cy="${30}" r="8" fill="${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]}" style="filter:drop-shadow(0 0 6px ${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]})"/>`).join('');
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute')); lobby();
+  let barAt = null;   // the countdown bar freezes while paused
+  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle',
+    onPause: on => { players.forEach(p => send(p, { t: 'pause', on })); const bar = $('timeBar');
+      if (on && phase === 'show') { barAt = new DOMMatrix(getComputedStyle(bar).transform).a; bar.style.transition = 'none'; bar.style.transform = `scaleX(${barAt})`; }
+      else if (!on && barAt !== null) { void bar.offsetWidth; bar.style.transition = `transform ${OPEN * barAt}s linear`; bar.style.transform = 'scaleX(0)'; barAt = null; } },
+    restart: () => { barAt = null; phase = 'wait'; cur = null; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = ''; begin(); } });
   window.__ck = { players, TEAMS, begin, get state() { return state; } };
 })();

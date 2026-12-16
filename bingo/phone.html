@@ -12,6 +12,7 @@
 <script src="../shared/firebase-config.js"></script>
 <script src="../shared/net.js"></script>
 <script src="../shared/kit.js"></script>
+<script src="../shared/gamemenu.js"></script>
 <script src="../shared/brand.js"></script>
 <script src="chars.js"></script>
 <style>
@@ -111,7 +112,7 @@ body.winner .sq.line .st svg { filter: sepia(1) saturate(4) hue-rotate(-12deg) b
         <text font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="8.6" fill="#c8243b"><textPath href="#pmRing" startOffset="0" textLength="232" lengthAdjust="spacing">NORTH POLE &#183; JINGLE JAM &#183; 2026 &#183;</textPath></text>
         <g transform="translate(50 51) scale(.62) translate(-50 -50)">${santa}</g></g></svg>`;
   })();
-  let J = null, card = [], m = 0, round = 1, deal = 0, frozenUntil = 0;
+  let J = null, card = [], m = 0, round = 1, deal = 0, frozenUntil = 0, called = new Set();   // called = characters the big screen has dropped so far
   const toast = (t, bad, ms = 2400) => { const e = $('toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
   // word-search style gold loops round every completed line (new ones draw themselves in)
   let looped = new Set();
@@ -132,7 +133,9 @@ body.winner .sq.line .st svg { filter: sepia(1) saturate(4) hue-rotate(-12deg) b
     $('board').innerHTML = card.map((id, i) => `<button class="sq ${(m >>> i) & 1 ? 'on' : ''} ${inLine.has(i) ? 'line' : ''}" data-i="${i}" style="--r:${(id * 37) % 40 - 20}deg"><span class="art">${CHARS[id].svg}</span><small>${CHARS[id].name}</small><span class="st">${SEAL}</span></button>`).join('');
     requestAnimationFrame(loops);
   }
-  $('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (!b) return; m = (m ^ (1 << +b.dataset.i)) >>> 0; KIT.SFX.play('dab'); KIT.buzz(12); draw(); J && J.send({ t: 'in', m, deal }); });
+  $('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (!b) return; const i = +b.dataset.i;
+    if (!((m >>> i) & 1) && !called.has(card[i])) { toast('Not called yet! Wait for it to drop.', true, 1600); KIT.buzz([30, 30, 30]); return; }
+    m = (m ^ (1 << i)) >>> 0; KIT.SFX.play('dab'); KIT.buzz(12); draw(); J && J.send({ t: 'in', m, deal }); });
   $('bingo').onclick = () => { if (Date.now() < frozenUntil) return toast('Frozen! Wait ' + Math.ceil((frozenUntil - Date.now()) / 1000) + 's', true); J && J.send({ t: 'bingo', m, deal }); KIT.buzz([40, 30, 80]); };
   function freeze(s) { frozenUntil = Date.now() + s * 1000; const b = $('bingo'); b.classList.add('frozen');
     const tick = () => { const left = Math.ceil((frozenUntil - Date.now()) / 1000); if (left > 0) { b.textContent = 'FROZEN ' + left; setTimeout(tick, 250); } else { b.textContent = 'BINGO!'; b.classList.remove('frozen'); } }; tick(); }
@@ -145,8 +148,16 @@ body.winner .sq.line .st svg { filter: sepia(1) saturate(4) hue-rotate(-12deg) b
       error: e => $('msg').textContent = e.type === 'peer-unavailable' ? 'No game with that code. Check the big screen.' : 'Could not connect. Check your internet.',
       close: () => toast('The big screen closed the game.', true, 6000),
       data: d => {
+        if (d.t === 'kicked') KIT.phoneKicked();
         if (d.t === 'full') return $('msg').textContent = 'This game is full (50 players).';
-        if (d.t === 'card') { document.body.classList.remove('winner'); card = d.card; deal = d.deal; m = 0; round = d.round; frozenUntil = 0; $('round').textContent = 'Round 1: one line'; $('vJoin').classList.remove('on'); $('vCard').classList.add('on'); draw(); if (deal > 1) toast('New card! Fresh start.'); }
+        if (d.t === 'card') {
+          document.body.classList.remove('winner'); card = d.card; deal = d.deal; m = d.m >>> 0; round = d.round; called = new Set(d.called || []);
+          if (d.fresh !== false) frozenUntil = 0;
+          $('round').textContent = round === 1 ? 'Round 1: one line' : 'Round 2: full card'; $('vJoin').classList.remove('on'); $('vCard').classList.add('on'); looped = new Set(LINES.filter(l => l.every(i => (m >>> i) & 1)).map(l => l.join())); draw();
+          if (d.won) { $('win').textContent = round === 1 ? 'LINE WINNER!' : 'FULL CARD WINNER!'; document.body.classList.add('winner'); }
+          if (d.fresh !== false && deal > 1) toast('New card! Fresh start.');
+        }
+        if (d.t === 'called') called.add(d.id);
         if (d.t === 'round') { round = d.round; $('round').textContent = round === 1 ? 'Round 1: one line' : 'Round 2: full card'; if (round === 2) toast('Now go for the FULL card!'); }
         if (d.t === 'winner') toast(d.name + (d.round === 1 ? ' got a line!' : ' filled the card!'));
         if (d.t === 'won') { KIT.SFX.play('win'); $('win').textContent = d.round === 1 ? 'LINE WINNER!' : 'FULL CARD WINNER!'; document.body.classList.add('winner'); KIT.confetti(['#e0a73a', '#c8243b', '#1f5a43', '#fff']); KIT.buzz([100, 60, 100, 60, 300]); }

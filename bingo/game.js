@@ -2,7 +2,7 @@
 // Christmas Bingo (big screen): a gumball machine drops one of 36 Christmas characters at a time.
 // Each phone has its own 5x5 card (25 of the 36, no free square). The host checks every BINGO call.
 (() => {
-  const { SFX, MUSIC, esc } = KIT, $ = id => document.getElementById(id), N = CHARS.length, AUTO = 9000;
+  const { SFX, MUSIC, esc } = KIT, $ = id => document.getElementById(id), N = CHARS.length, AUTO = 10;   // AUTO = seconds between balls
   const BALL = ['#c8243b', '#1f7a56', '#d9a02a', '#2f7fd0', '#8a4fc4', '#e4682a'];
   const LINES = []; for (let i = 0; i < 5; i++) { LINES.push([0, 1, 2, 3, 4].map(j => i * 5 + j), [0, 1, 2, 3, 4].map(j => j * 5 + i)); } LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
   const players = new Map(), winners = []; let net, round = 1, deal = 1, state = 'lobby', order = [], called = [], timer = 0, paused = false;
@@ -35,7 +35,9 @@
   const valid = p => p.card.reduce((m, id, i) => ((p.m >>> i) & 1) && called.includes(id) ? m | (1 << i) : m, 0);
   const missing = m => Math.min(...LINES.map(l => l.filter(i => !((m >>> i) & 1)).length));
   const send = (p, m) => p.conn && net.send(p.conn, m);
-  function give(p) { p.card = card(); p.m = 0; p.frozen = 0; send(p, { t: 'card', card: p.card, round, deal }); }
+  function give(p) { p.card = card(); p.m = 0; p.frozen = 0; send(p, { t: 'card', card: p.card, round, deal, m: 0, called, fresh: true }); }
+  // a phone that dropped and came back: same card, same marks, same round
+  function resync(p) { send(p, { t: 'card', card: p.card, round, deal, m: p.m >>> 0, called, fresh: false, won: winners.some(w => w.id === p.id && w.r === round) }); }
   function render() {
     $('count').textContent = players.size + ' / 50 joined'; $('go').disabled = !players.size || state !== 'lobby';
     $('called').innerHTML = CHARS.map(c => `<i class="${called.includes(c.id) ? 'on' : ''} ${called[called.length - 1] === c.id ? 'last' : ''}" title="${c.name}">${c.svg}</i>`).join('');
@@ -50,6 +52,7 @@
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       let p = players.get(conn.peer);
+      if (d.t === 'name' && p) return resync(p);
       if (d.t === 'name' && !p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); p = { id: conn.peer, conn, name: String(d.name || 'Guest').slice(0, 14), m: 0 }; players.set(conn.peer, p); give(p); SFX.play('join'); KIT.lobby.set(players.size, p.name); render(); return; }
       if (!p || d.deal !== deal) return;
       if (d.t === 'in') { p.m = d.m >>> 0; soon(); }
@@ -64,14 +67,18 @@
     if (!order.length) { setStatus('All 36 dropped!'); return stopAuto(); }
     const id = order.pop(), ch = CHARS[id]; mix = 1.1; SFX.play('tick'); $('machine').classList.remove('crank'); void $('machine').offsetWidth; $('machine').classList.add('crank'); setStatus('Mixing...');
     setTimeout(() => {
-      called.push(id); const b = $('ball'); b.style.setProperty('--bc', BALL[id % BALL.length]); b.querySelector('.in').innerHTML = ch.svg;
+      called.push(id); net.all({ t: 'called', id }); const b = $('ball'); b.style.setProperty('--bc', BALL[id % BALL.length]); b.querySelector('.in').innerHTML = ch.svg;
       b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); SFX.play('gold'); setStatus(ch.name + '!', true); render();
     }, 1100);
   }
-  const stopAuto = () => clearInterval(timer);
-  const startAuto = () => { stopAuto(); timer = setInterval(() => !paused && !$('shout').classList.contains('on') && drop(), AUTO); };
+  // Balls come out on their own: one every AUTO seconds, with a countdown on screen. Pause stops it, "Next ball" drops one now.
+  let left = AUTO;
+  const showAuto = () => { $('auto').textContent = state !== 'play' || !order.length ? '' : paused || $('shout').classList.contains('on') ? 'Paused' : 'Next ball in ' + left + 's'; };
+  const stopAuto = () => { clearInterval(timer); showAuto(); };
+  const startAuto = () => { clearInterval(timer); left = AUTO; showAuto();
+    timer = setInterval(() => { if (!paused && !$('shout').classList.contains('on') && --left <= 0) { left = AUTO; drop(); } showAuto(); }, 1000); };
   $('go').onclick = () => { KIT.lobby.close(); state = 'play'; SFX.unlock(); MUSIC.file('full-house-by-the-tree'); KIT.track('bingo-game'); ['pause', 'next'].forEach(id => $(id).disabled = false); render(); drop(); startAuto(); };
-  $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; setStatus(paused ? 'Paused' : 'Back on!'); };
+  $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; setStatus(paused ? 'Paused' : 'Back on!'); if (!paused) left = AUTO; showAuto(); };
   $('next').onclick = () => { drop(); startAuto(); };
 
   // ---------- BINGO calls ----------
@@ -88,10 +95,14 @@
   function setRound(r) { round = r; $('modeT').textContent = r === 1 ? 'Round 1: one line' : 'Round 2: full card';
     $('modeP').textContent = r === 1 ? 'Watch the machine. Dab each character it drops if it\'s on your card. Wrong BINGO calls freeze you for 15 seconds.' : 'Keep going! Every square on your card has to drop. First full card wins.'; net.all({ t: 'round', round: r }); }
   function newGame() { deal++; winners.length = 0; called = []; order = shuffle([...Array(N).keys()]); setRound(1); players.forEach(give); paused = false; $('pause').textContent = 'Pause'; setStatus(state === 'play' ? 'New cards! Here we go...' : 'Waiting for players...'); render(); if (state === 'play') { drop(); startAuto(); } }
-  $('shoutOk').onclick = () => { $('shout').classList.remove('on'); if (round === 1) { setRound(2); paused = false; setStatus('Full card round!'); } else newGame(); };
+  $('shoutOk').onclick = () => { $('shout').classList.remove('on'); if (round === 1) { setRound(2); paused = false; setStatus('Full card round!'); startAuto(); } else newGame(); };
   $('certs').onclick = () => KIT.awards(winners.map(w => ({ award: w.r === 1 ? 'Line Legend' : 'Bingo Champion', name: w.name, detail: w.r === 1 ? 'First to complete a line' : 'First to fill the whole card', tier: w.r === 1 ? 1 : 0 })), 'Christmas Bingo');
   $('reset').onclick = () => { if (confirm('Start a new game with new cards for everyone?')) newGame(); };
   order = shuffle([...Array(N).keys()]); render();
+  let menuPaused = false;   // true when the menu (not the host's Pause button) stopped the balls
+  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); render(); KIT.lobby.set(players.size); } }, state: () => state === 'play' ? 'live' : 'idle',
+    onPause: on => { if (on) { menuPaused = !paused; if (menuPaused) $('pause').click(); } else { if (menuPaused && paused && !$('shout').classList.contains('on')) $('pause').click(); menuPaused = false; } },
+    restart: () => { $('shout').classList.remove('on'); newGame(); } });
   KIT.intro('Christmas Bingo', 'WATCH THE MACHINE', '#c8243b');
   KIT.muteButton($('mute')); addEventListener('pointerdown', () => SFX.unlock(), { once: true });
   window.__bg = { players, winners, drop, get called() { return called; }, claim };

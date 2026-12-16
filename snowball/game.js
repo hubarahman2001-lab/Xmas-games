@@ -75,26 +75,45 @@
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       let p = players.get(conn.peer);
-      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); addPlayer(conn.peer, conn, d.name); } return; }
+      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); addPlayer(conn.peer, conn, d.name); } else resync(p); return; }
       if (!p) return;
       if (d.t === 'in') { p.mv = clamp(+d.mv || 0, -1, 1); p.fw = clamp(+d.fw || 0, -1, 1); }
-      if (d.t === 'throw') throwBall(p, +d.x || 0, +d.y || 0, clamp(+d.p || 0, 0, 1));
+      if (d.t === 'throw' && !KIT.paused) throwBall(p, +d.x || 0, +d.y || 0, clamp(+d.p || 0, 0, 1));
       if (d.t === 'start' && state === 'lobby' && !$('start').disabled) begin();
     },
+    away: conn => { const p = players.get(conn.peer); if (p) { p.mv = 0; p.fw = 0; } },     // a dropped phone stops walking
     leave: conn => { players.delete(conn.peer); lobbyList(); KIT.lobby.set(players.size); },
   });
+  // a phone that dropped and came back: send it everything it needs to carry on
+  function resync(p) {
+    send(p, { t: 'hello', team: p.team, name: TEAMS[p.team].name, color: TEAMS[p.team].c, ammo: p.ammo, state });
+    if (state === 'count') send(p, { t: 'go' });
+    if (state === 'end') send(p, { t: 'end', win: false, draw: true });
+    if (KIT.paused) send(p, { t: 'pause', on: true });
+  }
   const bots = +new URLSearchParams(location.search).get('bots') || 0;
   for (let i = 0; i < bots; i++) addPlayer('bot' + i, null, ['Jingle', 'Pip', 'Tinsel', 'Sprout', 'Clove', 'Holly', 'Fizz', 'Nutmeg'][i % 8] + (i > 7 ? i : ''), true);
 
   // ---------- game ----------
+  // Throw aiming. The phone sends the pull vector; "up the pad" = straight at the other team.
+  // Limited to a 75 degree wedge each side, plus a small aim assist: if an opponent is within about 9 degrees of
+  // where you are aiming (and in range), the snowball bends 70% of the way towards them.
+  const CONE = 75 * Math.PI / 180, ASSIST = 9 * Math.PI / 180;
   function throwBall(p, tx, ty, pw) {
     if (state !== 'play' || p.stun > 0 || p.ammo < 1) return;
     const m = Math.hypot(tx, ty); if (m < .05) return; tx /= m; ty /= m;
-    // phone "up" = towards the other team; phone right = your right
-    let fx = p.team ? ty : -ty, fy = p.team ? -tx : tx;
-    if (fx * (p.team ? -1 : 1) < .15) fx = .15 * (p.team ? -1 : 1);
-    const k = Math.hypot(fx, fy), sp = 650 + 700 * pw, range = 380 + 950 * pw;
-    balls.push({ x: p.x + (p.team ? -20 : 20), y: p.y - 18, vx: fx / k * sp, vy: fy / k * sp, life: range / sp, t: 0, h: 40 + 60 * pw, team: p.team, owner: p });
+    const dir = p.team ? -1 : 1, sp = 650 + 700 * pw, range = 380 + 950 * pw, ox = p.x + dir * 20, oy = p.y - 18;
+    let a = clamp(Math.atan2(tx, -ty), -CONE, CONE);        // angle from "straight at the other team"; + = to your right
+    let best = ASSIST;
+    players.forEach(q => {
+      if (q.team === p.team || q.stun > 0) return;
+      const ex = q.x - ox, ey = q.y - 24 - oy, dist = Math.hypot(ex, ey); if (dist < 60 || dist > range * 1.05) return;
+      const diff = Math.atan2(ey * dir, ex * dir) - a;
+      if (Math.abs(diff) < best) { best = Math.abs(diff); p._assist = diff; }
+    });
+    if (best < ASSIST) a += p._assist * .7;
+    const fx = Math.cos(a) * dir, fy = Math.sin(a) * dir;
+    balls.push({ x: ox, y: oy, vx: fx * sp, vy: fy * sp, life: range / sp, t: 0, h: 40 + 60 * pw, team: p.team, owner: p });
     p.ammo--; p.throwT = .3; send(p, { t: 'ammo', n: p.ammo }); SFX.play('throw');
   }
   function splat(x, y, n = 10, c = '#ffffff') { for (let i = 0; i < n; i++) { const a = rand(0, 7), s = rand(60, 260); fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rand(3, 8), life: rand(.35, .7), t: 0, c }); } }
@@ -103,8 +122,8 @@
     SFX.unlock(); state = 'count'; score = [0, 0]; timeLeft = ROUND; balls.length = 0; $('lobby').classList.add('off'); $('end').classList.remove('on'); $('hud').classList.add('on'); $('clock').classList.remove('hurry');
     players.forEach(p => { p.hits = 0; p.ammo = 3; p.stun = 0; place(p); send(p, { t: 'go' }); send(p, { t: 'ammo', n: 3 }); });
     mounds.forEach(m => { m.hp = 6; m.re = 0; }); updateHud();
-    [3, 2, 1].forEach((n, i) => setTimeout(() => { banner(n, 700); SFX.play('tick'); }, i * 900));
-    setTimeout(() => { banner('THROW!', 800); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('jingle'); }, 2700);
+    [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
+    KIT.after(2700, () => { banner('THROW!', 800); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('jingle'); });
   }
   function finish() {
     state = 'end'; MUSIC.stop(); SFX.play('win'); $('clock').classList.remove('hurry');
@@ -120,6 +139,7 @@
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Snowball Fight', 'HOLLY VS FROST', '#e8384f').then(begin); };
   $('start').onclick = go; $('again').onclick = go; lobbyList();
   KIT.muteButton($('mute'));
+  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobbyList(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
 
   function step(dt) {
     T += dt;
@@ -217,6 +237,6 @@
     g.globalAlpha = 1; g.drawImage(vig, 0, 0); lights();
     g.fillStyle = '#ffffff'; flakes.forEach(f => { g.globalAlpha = .55 + f.r / 9; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;
   }
-  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); })(last);
+  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(KIT.paused ? 0 : dt); draw(); requestAnimationFrame(loop); })(last);
   window.__sb = { players, balls, get state() { return state; }, begin, get score() { return score; } };
 })();

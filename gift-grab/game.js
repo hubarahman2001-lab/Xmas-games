@@ -59,7 +59,7 @@ function track() {
 }
 const aim = (i, p) => { P[i].tx = p.x; P[i].ty = p.y; };
 // mouse / touch fallback: each pointer drives the nearest sack
-cv.addEventListener('pointermove', e => { if (camOn || state !== 'play') return; const x = ((e.clientX * devicePixelRatio) - ox) / sc, y = ((e.clientY * devicePixelRatio) - oy) / sc;
+cv.addEventListener('pointermove', e => { if (camOn || state !== 'play' || KIT.paused) return; const x = ((e.clientX * devicePixelRatio) - ox) / sc, y = ((e.clientY * devicePixelRatio) - oy) / sc;
   const i = nPlayers === 1 ? 0 : (Math.abs(x - P[0].x) <= Math.abs(x - P[1].x) ? 0 : 1); aim(i, { x, y }); });
 
 // ---------- items ----------
@@ -79,10 +79,13 @@ $('goBtn').onclick = async () => {
   await KIT.intro('Gift Grab', 'CATCH THE PRESENTS', '#ffcf5a');
   if (!camOn) { note('Turning on the camera...'); await startCamera(); }
   const [a, b] = names(); $('l1').textContent = a; $('l2').textContent = b; $('hud').querySelector('.p2').style.visibility = nPlayers === 2 ? '' : 'hidden';
-  P.forEach((p, i) => { p.s = 0; p.stun = 0; p.x = p.tx = nPlayers === 1 ? 800 : [560, 1040][i]; p.y = p.ty = 720; }); items.length = 0; fx.length = 0;
-  timeLeft = ROUND; spawnT = 0; sleighT = 5; $('s1').textContent = 0; $('s2').textContent = 0; $('time').textContent = ROUND; $('time').classList.remove('hurry'); $('hud').classList.add('on');
-  state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('carol');
+  startTurn();
 };
+function startTurn() {
+  P.forEach((p, i) => { p.s = 0; p.stun = 0; p.x = p.tx = nPlayers === 1 ? 800 : [560, 1040][i]; p.y = p.ty = 720; }); items.length = 0; fx.length = 0; sleigh.on = false; sleigh.x = -400;
+  timeLeft = ROUND; spawnT = 0; sleighT = 5; $('s1').textContent = 0; $('s2').textContent = 0; $('time').textContent = ROUND; $('time').classList.remove('hurry'); $('hud').classList.add('on');
+  $('done').classList.remove('on'); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('carol');
+}
 function finish() {
   state = 'done'; MUSIC.stop(); SFX.play('win'); $('hud').classList.remove('on');
   const nm = names(), res = P.slice(0, nPlayers).map((p, i) => ({ name: nm[i], score: p.s, at: Date.now() + i }));
@@ -104,6 +107,8 @@ function renderBoard(el, fresh = []) {
 }
 $('clear').onclick = () => { if (confirm('Clear the whole leaderboard?')) { save([]); renderBoard($('board')); } };
 renderBoard($('board')); KIT.muteButton($('mute'));
+KIT.keepAwake();
+KIT.gameMenu({ state: () => state === 'play' ? 'live' : state === 'done' ? 'done' : 'idle', restart: startTurn });
 
 // ---------- update ----------
 function step(dt) {
@@ -193,5 +198,5 @@ function draw() {
     else { g.fillStyle = f.c; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); } });
   g.globalAlpha = 1; g.fillStyle = '#fff'; flakes.forEach(f => { g.globalAlpha = .4 + f.r / 7; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }); g.globalAlpha = 1;
 }
-(function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(loop); })(last);
+(function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(KIT.paused ? 0 : dt); draw(); requestAnimationFrame(loop); })(last);
 window.__gg = { P, items, get state() { return state; } };
