@@ -68,17 +68,18 @@
     gr = g.createRadialGradient(sx - 24, sy - 24, 8, sx, sy, 84); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, lt); gr.addColorStop(1, dk); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, 80, 0, 7); g.fill();
     g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.setLineDash([4, 6]); g.beginPath(); g.arc(sx, sy, 66, 0, 7); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#ffffffee'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 42, t = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(sx + Math.cos(t) * r, sy + Math.sin(t) * r); } g.fill();
-    g.font = '800 17px CertSans'; g.fillStyle = '#3a2408'; g.letterSpacing = '3px'; g.fillText(['1ST PLACE', '2ND PLACE', '3RD PLACE'][a.tier || 0], sx, sy + 52); g.letterSpacing = '0px';
+    g.fillStyle = '#3a2408'; rr(sx - 72, sy + 34, 144, 34, 17); g.fill();   // dark label so the words never sit on the busy medal
+    g.font = '800 18px CertSans'; g.fillStyle = '#fff2b0'; g.letterSpacing = '2px'; g.fillText(['1ST PLACE', '2ND PLACE', '3RD PLACE'][a.tier || 0], sx, sy + 58); g.letterSpacing = '0px';
     // date and game, on small gold plaques
     [[330, date], [W - 330, game]].forEach(([x, t]) => { g.font = '800 28px CertSans'; const w = g.measureText(t).width + 50; g.fillStyle = gold(x - w / 2, 0, x + w / 2, 0); rr(x - w / 2, 840, w, 56, 28); g.fill(); g.fillStyle = '#3a2408'; g.textAlign = 'center'; g.fillText(t, x, 878); });
     g.font = '700 16px CertSans'; g.fillStyle = '#6b7a88'; g.textAlign = 'center'; g.fillText('© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.', W / 2, H - 92);
     return c;
   }
-  const css = `.cert-ov{position:fixed;inset:0;z-index:50;background:#1b120ddd;display:grid;place-items:center;font-family:CertSans,system-ui,sans-serif;animation:certIn .35s cubic-bezier(.32,.72,0,1)}
-    @keyframes certIn{from{opacity:0}} .cert-box{width:min(94vw,1200px);max-height:90vh;overflow:auto;background:#fbf5e6;border-radius:26px;padding:24px 28px;box-shadow:0 30px 80px #000a}
+  const css = `.cert-ov{position:fixed;inset:0;z-index:100;background:#1b120ddd;display:grid;place-items:center;font-family:CertSans,system-ui,sans-serif;animation:certIn .35s cubic-bezier(.32,.72,0,1)}
+    @keyframes certIn{from{opacity:0}} .cert-box{width:min(94vw,1200px);max-height:90vh;overflow:auto;color:#3a2c24;background:#fbf5e6;border-radius:26px;padding:24px 28px;box-shadow:0 30px 80px #000a}
     .cert-box h3{margin:0 0 14px;font:800 1.6rem CertSans,sans-serif;color:#1f5a43;display:flex;justify-content:space-between;align-items:center}
     .cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-    .cert-item{min-width:0} .cert-item canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 8px 20px #0003;display:block;animation:certIn .5s cubic-bezier(.32,.72,0,1) backwards}
+    .cert-item{min-width:0} .cert-item canvas{position:static;inset:auto;max-width:100%;width:100%;height:auto;border-radius:10px;box-shadow:0 8px 20px #0003;display:block;animation:certIn .5s cubic-bezier(.32,.72,0,1) backwards}
     .cert-row{display:flex;gap:8px;margin-top:10px}
     .cert-b{flex:1;font:800 .95rem CertSans,sans-serif;padding:10px;border-radius:999px;border:2px solid #1f5a43;cursor:pointer;background:#1f5a43;color:#fff;transition:transform .14s cubic-bezier(.32,.72,0,1)}
     .cert-b.alt{background:none;color:#1f5a43} .cert-b:active{transform:scale(.96)} .cert-x{flex:none;width:44px;height:44px;border-radius:50%;padding:0;font-size:1.4rem;line-height:1}`;

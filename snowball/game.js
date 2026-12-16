@@ -71,6 +71,7 @@
 
   // ---------- network ----------
   net = NET.host({
+    nameOf: id => (players.get(id) || {}).name,   // so the big screen can say who is reconnecting
     ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
@@ -139,7 +140,7 @@
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Snowball Fight', 'HOLLY VS FROST', '#e8384f').then(begin); };
   $('start').onclick = go; $('again').onclick = go; lobbyList();
   KIT.muteButton($('mute'));
-  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobbyList(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
+  KIT.gameMenu({ howTo: '<ol><li>Scan the code on your phone and type your name.</li><li>You join Team Holly or Team Frost. Your phone shows which.</li><li>Slide the joystick with one thumb to walk around.</li><li>Pull back on the big pad with the other thumb and let go to throw a snowball.</li><li>Straight up the pad throws at the other team. Hit them to score!</li></ol>', players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobbyList(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
 
   function step(dt) {
     T += dt;
@@ -193,8 +194,8 @@
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-15, -55, 30, 8, 4); g.fill(); g.beginPath(); g.arc(-dir * 23, -70, 5, 0, 7); g.fill();
     g.restore();
     if (p.stun) for (let i = 0; i < 3; i++) { const a = T * 5 + i * 2.1; star(x + Math.cos(a) * 24, y - 86 + Math.sin(a) * 6, 7, '#ffd34d'); }
-    g.font = '700 15px "Baloo 2", sans-serif'; g.textAlign = 'center'; const w = g.measureText(p.name).width + 14;
-    g.fillStyle = '#ffffffdd'; g.beginPath(); g.roundRect(x - w / 2, p.y + 8, w, 20, 10); g.fill(); g.fillStyle = '#16324f'; g.fillText(p.name, x, p.y + 23);
+    g.font = '800 26px "Baloo 2", sans-serif'; g.textAlign = 'center'; const w = g.measureText(p.name).width + 22;
+    g.fillStyle = '#ffffffdd'; g.beginPath(); g.roundRect(x - w / 2, p.y + 6, w, 36, 18); g.fill(); g.fillStyle = '#16324f'; g.fillText(p.name, x, p.y + 33);
   }
   function snowman(sm) {
     g.fillStyle = '#16324f22'; g.beginPath(); g.ellipse(sm.x, sm.y + 4, 30, 9, 0, 0, 7); g.fill();

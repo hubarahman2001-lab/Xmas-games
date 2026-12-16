@@ -48,6 +48,7 @@
   }
   let rT = 0; const soon = () => { clearTimeout(rT); rT = setTimeout(render, 200); };
   net = NET.host({
+    nameOf: id => (players.get(id) || {}).name,   // so the big screen can say who is reconnecting
     ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
@@ -100,7 +101,7 @@
   $('reset').onclick = () => { if (confirm('Start a new game with new cards for everyone?')) newGame(); };
   order = shuffle([...Array(N).keys()]); render();
   let menuPaused = false;   // true when the menu (not the host's Pause button) stopped the balls
-  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); render(); KIT.lobby.set(players.size); } }, state: () => state === 'play' ? 'live' : 'idle',
+  KIT.gameMenu({ howTo: '<ol><li>Scan the code and type your name. You get your own card of Christmas characters.</li><li>The gumball machine drops one character at a time on the big screen.</li><li>If that character is on your card, tap its square.</li><li>Complete a line and press BINGO! Keep going to fill the whole card.</li><li>Careful: pressing BINGO when you do not have it freezes you for a few seconds.</li></ol>', players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); render(); KIT.lobby.set(players.size); } }, state: () => state === 'play' ? 'live' : 'idle',
     onPause: on => { if (on) { menuPaused = !paused; if (menuPaused) $('pause').click(); } else { if (menuPaused && paused && !$('shout').classList.contains('on')) $('pause').click(); menuPaused = false; } },
     restart: () => { $('shout').classList.remove('on'); newGame(); } });
   KIT.intro('Christmas Bingo', 'WATCH THE MACHINE', '#c8243b');

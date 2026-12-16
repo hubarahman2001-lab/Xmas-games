@@ -94,6 +94,16 @@
     stop() { this.on = false; clearTimeout(this.timer); if (this.el) this.el.pause(); },
   };
 
+  // Keep the music alive. Browsers suspend the audio engine (tab not focused, sound device changed, autoplay blocked) and
+  // nothing restarted it until someone touched the volume. This wakes it again every second and on any tap or key press.
+  const revive = () => {
+    try { if (ac && ac.state !== 'running') ac.resume(); } catch (_) {}
+    try { if (MUSIC.on && MUSIC.el && MUSIC.el.paused && !MUSIC.el.ended) MUSIC.el.play().catch(() => {}); } catch (_) {}
+  };
+  setInterval(revive, 1000);
+  ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => addEventListener(ev, revive, { passive: true }));
+  document.addEventListener('visibilitychange', revive);
+
   // Mute toggle: a drawn speaker icon, wired to sounds + music.
   function muteButton(el) {
     const draw = () => el.innerHTML = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${muted ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'}</svg>`;

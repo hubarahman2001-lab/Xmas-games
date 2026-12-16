@@ -108,7 +108,7 @@ function renderBoard(el, fresh = []) {
 $('clear').onclick = () => { if (confirm('Clear the whole leaderboard?')) { save([]); renderBoard($('board')); } };
 renderBoard($('board')); KIT.muteButton($('mute'));
 KIT.keepAwake();
-KIT.gameMenu({ state: () => state === 'play' ? 'live' : state === 'done' ? 'done' : 'idle', restart: startTurn });
+KIT.gameMenu({ howTo: '<ol><li>Stand in front of the webcam. Two players play each 30-second turn.</li><li>Move your hands left and right to move your sack. No camera? Use the mouse or your finger.</li><li>Catch presents (+10), stars (+15), candy canes (+5) and gold presents (+50).</li><li>Dodge the coal! It costs you 20 points.</li></ol>', state: () => state === 'play' ? 'live' : state === 'done' ? 'done' : 'idle', restart: startTurn });
 
 // ---------- update ----------
 function step(dt) {

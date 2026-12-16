@@ -55,6 +55,7 @@
   // (also sent again to a phone that dropped and came back; live = the race is already running)
   function hello(p) { send(p, { t: 'hello', team: TEAMS[p.team].name, color: TEAMS[p.team].c, live: state === 'race' }); if (state === 'count') send(p, { t: 'go' }); if (KIT.paused) send(p, { t: 'pause', on: true }); }
   net = NET.host({
+    nameOf: id => (players.get(id) || {}).name,   // so the big screen can say who is reconnecting
     ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
@@ -96,7 +97,7 @@
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute'));
-  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'race' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
+  KIT.gameMenu({ howTo: "<ol><li>Scan the code and type your name. You join one of 4 reindeer teams.</li><li>When the race starts, tap your phone as fast as you can!</li><li>Every tap pushes your team's reindeer forward.</li><li>The race takes about 20 seconds. The first reindeer to the finish wins.</li></ol>", players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'race' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
 
   function step(dt) {
     T += dt;

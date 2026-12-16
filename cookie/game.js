@@ -32,13 +32,16 @@
   }
   const send = (p, m) => p.conn && net.send(p.conn, m);
   function add(id, conn, name, bot) {
-    const team = [0, 1, 2].sort((a, b) => size(a) - size(b))[0], shape = SHAPE_NAMES[size(team) % 5];
+    const team = [0, 1, 2].sort((a, b) => size(a) - size(b))[0], mates = [...players.values()].filter(p => p.team === team), held = s => mates.filter(p => p.shape === s).length, room = s => [...players.values()].filter(p => p.shape === s).length,
+      // the shape this team has the fewest of, then the one the whole room has the fewest of, so shapes spread across teams and nobody leaving leaves a hole
+      shape = SHAPE_NAMES.slice().sort((a, b) => held(a) - held(b) || room(a) - room(b))[0];
     const p = { id, conn, name: String(name || 'Baker').slice(0, 12), team, shape, bot, best: 0 }; players.set(id, p);
     hello(p); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
   }
   // (also sent again to a phone that dropped and came back; live = a round is already running)
   function hello(p) { send(p, { t: 'hello', team: TEAMS[p.team].name, color: TEAMS[p.team].c, shape: p.shape, live: state === 'play' }); if (state === 'count') send(p, { t: 'go' }); if (KIT.paused) send(p, { t: 'pause', on: true }); }
   net = NET.host({
+    nameOf: id => (players.get(id) || {}).name,   // so the big screen can say who is reconnecting
     ready: code => { KIT.showJoin($('qr'), $('code'), $('link'), 'phone.html', code); KIT.lobby.open($('net')); },
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
@@ -59,8 +62,12 @@
   }
   function pick() {
     const live = TEAMS.filter(t => size(t.i)).map(t => new Set([...players.values()].filter(p => p.team === t.i).map(p => p.shape)));
-    let pool = SHAPE_NAMES.filter(s => live.every(set => set.has(s))); if (!pool.length) pool = SHAPE_NAMES.filter(s => live.some(set => set.has(s)));
-    pool = pool.filter(s => s !== cur); return round > 3 && Math.random() < .15 ? 'burnt' : pool[Math.floor(Math.random() * pool.length)] || 'Star';
+    // Any shape somebody is holding can come out. Shapes that more teams can tap come out more often (squared), so small teams still see variety
+    // but a shape only one team holds is rare. With a full party (every team holds all 5) this is a plain random pick.
+    const teamsOf = s => live.filter(set => set.has(s)).length;
+    let pool = SHAPE_NAMES.filter(s => teamsOf(s) && s !== cur); if (!pool.length) pool = SHAPE_NAMES.filter(teamsOf);
+    const bag = pool.flatMap(s => Array(teamsOf(s) ** 2).fill(s));
+    return round > 3 && Math.random() < .15 ? 'burnt' : bag[Math.floor(Math.random() * bag.length)] || 'Star';
   }
   function wait() {
     phase = 'wait'; cur = cur === 'burnt' ? null : cur; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = '';
@@ -107,7 +114,7 @@
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute')); lobby();
   let barAt = null;   // the countdown bar freezes while paused
-  KIT.gameMenu({ players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle',
+  KIT.gameMenu({ howTo: '<ol><li>Scan the code and type your name. You get a cookie shape: Snowball, Star, Tree, Bell or Gingerbread.</li><li>The oven on the big screen pops out one shape at a time.</li><li>Tap your phone only when YOUR shape comes out.</li><li>The faster you tap, the more points your team gets.</li><li>Burnt cookies are a trap. Do not tap, and a wrong tap loses points!</li></ol>', players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle',
     onPause: on => { players.forEach(p => send(p, { t: 'pause', on })); const bar = $('timeBar');
       if (on && phase === 'show') { barAt = new DOMMatrix(getComputedStyle(bar).transform).a; bar.style.transition = 'none'; bar.style.transform = `scaleX(${barAt})`; }
       else if (!on && barAt !== null) { void bar.offsetWidth; bar.style.transition = `transform ${OPEN * barAt}s linear`; bar.style.transform = 'scaleX(0)'; barAt = null; } },

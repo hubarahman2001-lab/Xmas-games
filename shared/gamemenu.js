@@ -38,6 +38,9 @@
     .gm-b.warn{border-color:#ff8fa3;color:#ffb3c0}.gm-b.warn.sure{background:#c8243b;color:#fff;border-color:#c8243b}
     .gm-list{max-height:52vh;overflow:auto;text-align:left}.gm-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff22;font-weight:800}.gm-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .gm-row button{border:2px solid #ff8fa3;background:transparent;color:#ffb3c0;border-radius:10px;padding:6px 12px;font:800 .9rem Jakarta,system-ui,sans-serif;cursor:pointer}.gm-row button:hover{background:#c8243b;color:#fff}.gm-empty{opacity:.7;padding:10px 4px}
+    .gm-howbtn{position:fixed;bottom:18px;right:222px;z-index:9;padding:12px 22px;border-radius:999px;border:3px solid #f2c14e;background:#17463a;color:#fff;font:800 1.2rem/1 Jakarta,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #0b2a1f}.gm-howbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0b2a1f}
+    .gm-howbody{font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.45;text-align:left}.gm-howbody ol{margin:0 0 6px;padding-left:1.4em}.gm-howbody li{margin:0 0 .55em}
+    .gm-card.wide{width:min(760px,92vw)}
     .gm-ph{position:fixed;inset:0;z-index:999;display:none;place-items:center;align-content:center;gap:6px;background:#050b14ee;color:#fff;text-align:center;font-family:Jakarta,system-ui,sans-serif;padding:24px;touch-action:none}
     .gm-ph.on{display:grid}.gm-ph b{font-size:2.2rem;color:#f2c14e}.gm-ph span{opacity:.85;font-size:1.05rem}
   `;
@@ -62,6 +65,7 @@
 
   // ---------- big-screen menu ----------
   // o.state(): 'idle' (lobby), 'live' (counting down or playing) or 'done' (results showing)
+  // o.howTo: html (an <ol>) for the "How to play" screen, also shown by a button while in the lobby.
   // o.players(): [{id, name}] and o.kick(id) add a "Remove a player" screen.
   // o.onPause(on): game-specific extras (tell phones, freeze a bar...). o.restart(): start the round again from the top.
   K.gameMenu = o => {
@@ -71,7 +75,7 @@
     document.body.appendChild(btn);
 
     const ov = document.createElement('div'); ov.className = 'gm-ov';
-    ov.innerHTML = '<div class="gm-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="gm-main"><button class="gm-b gold" data-a="resume"></button><button class="gm-b" data-a="restart">Restart</button><button class="gm-b" data-a="players">Remove a player</button></div><div class="gm-list" style="display:none"></div><button class="gm-b warn" data-a="exit">Exit to all games</button></div>';
+    ov.innerHTML = '<div class="gm-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="gm-main"><button class="gm-b gold" data-a="resume"></button><button class="gm-b" data-a="restart">Restart</button><button class="gm-b" data-a="how">How to play</button><button class="gm-b" data-a="players">Remove a player</button></div><div class="gm-list" style="display:none"></div><button class="gm-b warn" data-a="exit">Exit to all games</button></div>';
     document.body.appendChild(ov);
     const $ = s => ov.querySelector(s), exitB = $('[data-a=exit]'); let wasLive = false, sure = 0;
 
@@ -85,22 +89,35 @@
       $('[data-a=restart]').style.display = s === 'idle' ? 'none' : '';
       $('[data-a=restart]').textContent = s === 'done' ? 'Play again' : 'Restart';
       $('[data-a=players]').style.display = o.players && o.players().length ? '' : 'none'; showMain();
+      $('[data-a=how]').style.display = o.howTo ? '' : 'none'; ov.querySelector('.gm-card').classList.remove('wide'); howFromMenu = true;
       resetExit(); ov.classList.add('on'); $('[data-a=resume]').focus();
     };
     const close = () => { ov.classList.remove('on'); if (wasLive) { setPaused(false); o.onPause && o.onPause(false); } wasLive = false; resetExit(); };
     const main = $('.gm-main'), list = $('.gm-list');
-    const showMain = () => { main.style.display = ''; list.style.display = 'none'; $('h2').textContent = wasLive ? 'Paused' : 'Menu'; };
+    const showMain = () => { ov.querySelector('.gm-card').classList.remove('wide'); main.style.display = ''; list.style.display = 'none'; $('h2').textContent = wasLive ? 'Paused' : 'Menu'; };
     const showList = () => {
       const ps = o.players ? o.players() : []; main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'Remove a player'; $('p').textContent = 'Tap Remove to take someone out of the game.';
       list.innerHTML = (ps.map(p => `<div class="gm-row"><span>${K.esc ? K.esc(p.name) : p.name}</span><button data-k="${p.id}">Remove</button></div>`).join('') || '<div class="gm-empty">Nobody has joined yet.</div>') + '<button class="gm-b" data-a="back">Back</button>';
     };
+    let howFromMenu = true;
+    const showHow = () => {
+      main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
+      list.innerHTML = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`;
+    };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
 
     btn.onclick = open;
+    if (o.howTo) {   // a big "How to play" button while waiting in the lobby; Back returns to the lobby
+      const hb = document.createElement('button'); hb.className = 'gm-howbtn'; hb.textContent = '? How to play'; hb.style.display = 'none'; document.body.appendChild(hb);
+      hb.onclick = () => { open(); howFromMenu = false; showHow(); };
+      setInterval(() => { hb.style.display = o.state() === 'idle' && !ov.classList.contains('on') ? '' : 'none'; }, 400);
+    }
     ov.addEventListener('click', e => {
       const a = e.target.dataset && e.target.dataset.a, k = e.target.dataset && e.target.dataset.k;
       if (e.target === ov) return close();
       if (a === 'players') return showList();
+      if (a === 'how') { howFromMenu = true; return showHow(); }
+      if (a === 'howback') { if (howFromMenu) { ov.querySelector('.gm-card').classList.remove('wide'); $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); } return close(); }
       if (a === 'back') { $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); }
       if (k) { o.kick && o.kick(k); e.target.closest('.gm-row').remove(); if (!list.querySelector('.gm-row')) list.insertAdjacentHTML('afterbegin', '<div class="gm-empty">Nobody left to remove.</div>'); return; }
       if (a === 'resume') close();

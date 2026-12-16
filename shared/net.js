@@ -23,16 +23,25 @@
   function cleanCode(c) { return (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').slice(0, 5); }
 
   // A small status pill at the top of the screen (red = no connection, amber = waiting, green = back).
-  function pill(big) {
-    let el = null, t = 0;
+  function pill(big, cover) {
+    let el = null, t = 0, cov = null;
     return function show(text, kind, ms) {
       if (!document.body) return;
       if (!el) {
         el = document.createElement('div'); el.setAttribute('role', 'status'); el.setAttribute('data-net', 'status');
         el.style.cssText = 'position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;pointer-events:none;' +
-          'padding:' + (big ? '8px 20px' : '6px 14px') + ';border-radius:999px;color:#fff;font:800 ' + (big ? 18 : 14) + 'px/1.2 system-ui,sans-serif;text-align:center;' +
+          'padding:' + (big ? '12px 28px' : '10px 20px') + ';border-radius:999px;color:#fff;font:800 ' + (big ? 28 : 18) + 'px/1.25 system-ui,sans-serif;text-align:center;' +
           'max-width:92vw;box-shadow:0 3px 12px #0005;opacity:0;transition:opacity .25s';
         document.body.appendChild(el);
+      }
+      if (cover) {   // on a phone, dim the screen and say it plainly so nobody keeps tapping at nothing
+        if (!cov) {
+          cov = document.createElement('div'); cov.setAttribute('data-net', 'cover');
+          cov.style.cssText = 'position:fixed;inset:0;z-index:99990;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#fff;background:#0a1220e6;font-family:system-ui,sans-serif';
+          cov.innerHTML = '<div style="font:800 34px/1.1 system-ui,sans-serif">Reconnecting...</div><div class="why" style="font:700 18px/1.3 system-ui,sans-serif;opacity:.85"></div><div style="font:600 16px/1.3 system-ui,sans-serif;opacity:.7">Keep this page open. You keep your place.</div>';
+          document.body.appendChild(cov);
+        }
+        cov.style.display = text && kind !== 'good' ? 'flex' : 'none'; cov.querySelector('.why').textContent = text || '';
       }
       clearTimeout(t);
       if (!text) { el.style.opacity = '0'; return; }
@@ -58,9 +67,18 @@
     const note = pill(true);
     let tries = 0, up = true, downT = 0;
     const awayN = () => { let n = 0; H.conns.forEach(c => { if (c.away) n++; }); return n; };
+    // "Ann is reconnecting..." / "Ann and Bob are reconnecting..." / "Ann, Bob, Cy and 4 others are reconnecting..."
+    const awayText = () => {
+      const names = []; H.conns.forEach(c => { if (c.away) names.push((handlers.nameOf && handlers.nameOf(c.peer)) || ''); });
+      const named = names.filter(Boolean), more = names.length - named.length;
+      if (!named.length) return names.length + (names.length === 1 ? ' phone is' : ' phones are') + ' reconnecting...';
+      const shown = named.slice(0, 3), rest = named.length - shown.length + more;
+      const list = rest ? shown.join(', ') + ' and ' + rest + (rest === 1 ? ' other' : ' others') : shown.length > 1 ? shown.slice(0, -1).join(', ') + ' and ' + shown[shown.length - 1] : shown[0];
+      return list + (names.length === 1 ? ' is' : ' are') + ' reconnecting...';
+    };
     const refresh = () => {
       if (!up) note('Connection lost. Trying to reconnect...', 'bad');
-      else if (awayN()) note(awayN() + (awayN() === 1 ? ' phone is' : ' phones are') + ' reconnecting...', 'warn');
+      else if (awayN()) note(awayText(), 'warn');
       else note('');
     };
     function claim(want) {
@@ -134,7 +152,7 @@
     let pid = null; try { pid = sessionStorage.getItem('xmasPid:' + code); } catch (_) {}
     if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('xmasPid:' + code, pid); } catch (_) {} }
     const J = { conn: { peer: pid, open: false }, online: false };
-    const note = pill(false);
+    const note = pill(false, true);
     let me = null, downRef = null, openRef = null, linkRef = null, hostUp = true, first = true, offT = 0, closeT = 0, shownOff = false;
     function cleanup() {
       clearTimeout(offT); clearTimeout(closeT);

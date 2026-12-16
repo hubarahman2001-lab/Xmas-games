@@ -40,6 +40,15 @@ In a lobby the menu only shows Close, Remove a player and Exit. The code is in `
 
 The big screen asks the browser not to sleep while a game is open (the four phone games in `shared/net.js`, Gift Grab through `KIT.keepAwake()` in `shared/gamemenu.js`). It needs https (GitHub Pages is) and can be refused by a laptop in battery-saver mode, so on the night also set the laptop's sleep to Never.
 
+## Feedback fixes (after the first test)
+
+- **Bigger text:** lobby player names, team names, the lines under them and the home page text are larger, sized to the screen width. Player name tags in Snowball Fight are bigger too.
+- **How to play:** every game has a "? How to play" button in the lobby. It shows the steps in large type and a Back button returns to the waiting lobby. The same screen is in the pause menu.
+- **Music:** the sound engine is woken up every second and on any tap, so music no longer needs a volume change to restart.
+- **Cookie Rush shapes:** any shape that at least one baker holds can come out of the oven, and shapes are handed out so they spread across the teams. A shape held by more teams comes out more often, so small teams (for example 3, 2 and 2 bakers) still see all 5 shapes. A team can be any size, up to 50 players in the room. With a full party every team holds all 5 shapes and each is equally likely.
+- **Who is reconnecting:** the big screen names the phones that dropped ("Ann and Bob are reconnecting...", or "Ann, Bob, Cy and 2 others..." for more). A phone that loses its connection dims and says "Reconnecting..." in big type, so the person knows to wait and keep the page open.
+- **Certificates:** fixed the layout in Snowball Fight, Reindeer Race and Gift Grab (the page-wide canvas style was stretching them), and the 1st/2nd/3rd label now sits on a dark pill so it is easy to read.
+
 ## Winner certificates
 
 Every winner screen has a **Certificates** button. It makes certificates for the top players, which you can download as a PNG or print on landscape A4. Each one has the award, the player's name and score, a gold, silver or bronze seal, and the party date (the day it's made). The awards are:
