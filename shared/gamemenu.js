@@ -88,7 +88,7 @@
     document.body.appendChild(btn);
 
     const ov = document.createElement('div'); ov.className = 'gm-ov';
-    ov.innerHTML = '<div class="gm-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="gm-main"><button class="gm-b gold" data-a="resume"></button><button class="gm-b" data-a="restart">Restart</button><button class="gm-b" data-a="how">How to play</button><button class="gm-b" data-a="players">Remove a player</button></div><div class="gm-list" style="display:none"></div><button class="gm-b warn" data-a="exit">Exit to all games</button></div>';
+    ov.innerHTML = '<div class="gm-card" role="dialog" aria-modal="true"><h2></h2><p></p><div class="gm-main"><button class="gm-b gold" data-a="resume"></button><button class="gm-b" data-a="restart">Restart</button><button class="gm-b" data-a="how">How to play</button><button class="gm-b" data-a="players">Remove a player</button><button class="gm-b" data-a="full">Full screen</button></div><div class="gm-list" style="display:none"></div><button class="gm-b warn" data-a="exit">Exit to all games</button></div>';
     document.body.appendChild(ov);
     const $ = s => ov.querySelector(s), exitB = $('[data-a=exit]'); let wasLive = false, sure = 0;
 
@@ -139,6 +139,7 @@
       if (a === 'back') { $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); }
       if (k) { o.kick && o.kick(k); e.target.closest('.gm-row').remove(); if (!list.querySelector('.gm-row')) list.insertAdjacentHTML('afterbegin', '<div class="gm-empty">Nobody left to remove.</div>'); return; }
       if (a === 'resume') close();
+      if (a === 'full') { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (_) {} return close(); }
       if (a === 'restart') { close(); K.clearAfter(); K.MUSIC && K.MUSIC.stop(); o.restart(); }
       if (a === 'exit') {
         if (!exitB.classList.contains('sure')) { exitB.classList.add('sure'); exitB.textContent = 'Tap again to leave the game'; sure = setTimeout(resetExit, 3500); }
