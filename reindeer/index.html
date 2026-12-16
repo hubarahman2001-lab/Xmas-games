@@ -71,7 +71,11 @@ h1 { margin: 0; font-family: 'Lilita'; font-weight: 400; font-size: clamp(3.4rem
 </style>
 <style id="bigscreen">
 /* Bigger text so it reads from the back of the room */
-.chip{font-size:clamp(1.1rem,1.6vw,1.9rem);padding:3px 14px}.team h3{font-size:clamp(1.8rem,2.8vw,3rem)}.team h3 b{font-size:clamp(1.05rem,1.6vw,1.7rem)}.wait{font-size:clamp(1.1rem,1.5vw,1.7rem)}.small{font-size:clamp(1.05rem,1.4vw,1.6rem)}h1 small{font-size:clamp(1.05rem,1.6vw,1.8rem)}
+.chip{font-size:calc(clamp(1.1rem,1.6vw,1.9rem)*var(--cs,1));padding:2px 12px}.chips{gap:4px}.team h3{font-size:clamp(1.8rem,2.8vw,3rem)}.team h3 b{font-size:clamp(1.05rem,1.6vw,1.7rem)}.wait{font-size:clamp(1.1rem,1.5vw,1.7rem)}.small{font-size:clamp(1.05rem,1.4vw,1.6rem)}h1 small{font-size:clamp(1.05rem,1.6vw,1.8rem)}
+</style>
+<style id="readable">
+.go p{padding-right:400px!important;font-size:clamp(.95rem,1.25vw,1.3rem)}
+#board{width:300px}#board h4{font-size:1.7rem}#board ol{font-size:1.35rem}
 </style>
 </head>
 <body>

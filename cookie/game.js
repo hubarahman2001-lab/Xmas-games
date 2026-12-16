@@ -3,7 +3,7 @@
 (() => {
   const { SFX, MUSIC, esc, rand } = KIT, $ = id => document.getElementById(id), GOAL = 15, OPEN = 2.5;
   const TEAMS = [['Gingerbread', '#c8742f'], ['Sugarplum', '#b45cc7'], ['Peppermint', '#e2384f']].map(([name, c], i) => ({ name, c, i, score: 0 }));
-  const players = new Map(); let net, state = 'lobby', phase = 'wait', cur = null, showAt = 0, round = 0, n = 0, timer = 0;
+  const players = new Map(); let net, state = 'lobby', phase = 'wait', cur = null, showAt = 0, round = 0, n = 0, timer = 0, bag = [];
   const size = t => [...players.values()].filter(p => p.team === t).length;
   const icon = (shape, fill = '#ffe9b8') => `<path d="${shapePath(shape)}" fill="${fill}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
   const cookie = shape => `<defs><radialGradient id="cg" cx="40%" cy="35%"><stop offset="0" stop-color="#f8d596"/><stop offset="1" stop-color="#c98a3e"/></radialGradient></defs>
@@ -25,6 +25,7 @@
   function lobby() {
     $('trays').innerHTML = TEAMS.map(t => `<div class="tray"><h2><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><em>${size(t.i)} bakers</em></h2><div class="chips">${[...players.values()].filter(p => p.team === t.i)
       .map(p => `<span class="chip"><svg viewBox="0 0 100 100">${icon(p.shape)}</svg>${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for bakers...</p>'}</div></div>`).join('');
+    KIT.fitChips($('trays'), '.tray');
     $('start').disabled = players.size < 2;
   }
   function track() {
@@ -46,7 +47,7 @@
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       const p = players.get(conn.peer);
-      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } else hello(p); return; }
+      if (d.t === 'name') { if (!p) { if (players.size >= 60) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } else hello(p); return; }
       if (p && d.t === 'tap') tap(p);
     },
     leave: conn => { players.delete(conn.peer); lobby(); KIT.lobby.set(players.size); },
@@ -66,8 +67,11 @@
     // but a shape only one team holds is rare. With a full party (every team holds all 5) this is a plain random pick.
     const teamsOf = s => live.filter(set => set.has(s)).length;
     let pool = SHAPE_NAMES.filter(s => teamsOf(s) && s !== cur); if (!pool.length) pool = SHAPE_NAMES.filter(teamsOf);
-    const bag = pool.flatMap(s => Array(teamsOf(s) ** 2).fill(s));
-    return round > 3 && Math.random() < .15 ? 'burnt' : bag[Math.floor(Math.random() * bag.length)] || 'Star';
+    // A shuffled bag, not a fresh dice roll each time: every shape comes out about equally often, so no team gets lucky or unlucky with the draw.
+    if (!bag.length) bag = pool.flatMap(s => Array(teamsOf(s) ** 2).fill(s)).sort(() => Math.random() - .5);
+    let k = bag.findIndex(s => s !== cur); if (k < 0) k = 0;
+    const s = bag.splice(k, 1)[0] || 'Star';
+    return round > 3 && Math.random() < .15 ? 'burnt' : s;
   }
   function wait() {
     phase = 'wait'; cur = cur === 'burnt' ? null : cur; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = '';
@@ -94,9 +98,9 @@
     });
     timer = KIT.after(1000, won ? end : wait);
   }
-  function banner(t, ms) { const b = $('banner'); b.textContent = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
+  function banner(t, ms) { const b = $('banner'); b.textContent = t; b.style.fontSize = String(t).length > 5 ? '6.5rem' : ''; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
-    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); round = 0; cur = null; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
+    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
     track(); $('lobby').classList.remove('on'); $('end').classList.remove('on'); $('play').classList.add('on'); state = 'count'; $('roundTxt').textContent = '';
     [3, 2, 1].forEach((k, i) => KIT.after(i * 900, () => { banner(k, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('silent'); wait(); });
@@ -114,7 +118,7 @@
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute')); lobby();
   let barAt = null;   // the countdown bar freezes while paused
-  KIT.gameMenu({ howTo: '<ol><li>Scan the code and type your name. You get a cookie shape: Snowball, Star, Tree, Bell or Gingerbread.</li><li>The oven on the big screen pops out one shape at a time.</li><li>Tap your phone only when YOUR shape comes out.</li><li>The faster you tap, the more points your team gets.</li><li>Burnt cookies are a trap. Do not tap, and a wrong tap loses points!</li></ol>', players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle',
+  KIT.gameMenu({ howTo: '<ol><li>Scan the code and type your name. You get one of 8 cookie shapes: Snowball, Star, Tree, Bell, Heart, Mitten, Present or Gingerbread.</li><li>The oven on the big screen pops out one shape at a time.</li><li>Tap your phone only when YOUR shape comes out.</li><li>The faster you tap, the more points your team gets.</li><li>Burnt cookies are a trap. Do not tap, and a wrong tap loses points!</li></ol>', players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle',
     onPause: on => { players.forEach(p => send(p, { t: 'pause', on })); const bar = $('timeBar');
       if (on && phase === 'show') { barAt = new DOMMatrix(getComputedStyle(bar).transform).a; bar.style.transition = 'none'; bar.style.transform = `scaleX(${barAt})`; }
       else if (!on && barAt !== null) { void bar.offsetWidth; bar.style.transition = `transform ${OPEN * barAt}s linear`; bar.style.transform = 'scaleX(0)'; barAt = null; } },

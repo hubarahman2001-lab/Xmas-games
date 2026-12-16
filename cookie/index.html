@@ -105,12 +105,21 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 </style>
 <style id="bigscreen">
 /* Bigger text so it reads from the back of the room */
-.chip{font-size:clamp(1.05rem,1.45vw,1.7rem);padding:3px 14px 3px 4px}.chip svg{width:1.7em;height:1.7em}.tray h2{font-size:clamp(1.7rem,2.5vw,2.8rem)}.tray h2 em{font-size:clamp(1.05rem,1.5vw,1.6rem)}.wait{font-size:clamp(1.15rem,1.5vw,1.7rem)}.small{font-size:clamp(1.05rem,1.4vw,1.6rem)}h1 small{font-size:clamp(1.05rem,1.6vw,1.8rem)}.lane h3{font-size:clamp(1.6rem,2.1vw,2.3rem)}
+.chip{font-size:calc(clamp(1.05rem,1.45vw,1.7rem)*var(--cs,1));padding:3px 14px 3px 4px}.chip svg{width:1.7em;height:1.7em}.tray h2{font-size:clamp(1.7rem,2.5vw,2.8rem)}.tray h2 em{font-size:clamp(1.05rem,1.5vw,1.6rem)}.wait{font-size:clamp(1.15rem,1.5vw,1.7rem)}.small{font-size:clamp(1.05rem,1.4vw,1.6rem)}h1 small{font-size:clamp(1.05rem,1.6vw,1.8rem)}.lane h3{font-size:clamp(1.6rem,2.1vw,2.3rem)}
+</style>
+<style id="readable">
+/* Scores and the shape name were hard to read from across the room */
+.lane h3 b{font-size:clamp(2rem,3.2vw,3.4rem);line-height:1;color:var(--choc);background:var(--cream);padding:2px 18px;border-radius:999px;text-shadow:none;box-shadow:0 4px 0 #a8692c}
+.lane h3 span{text-shadow:0 3px 0 #5a3826,0 0 10px #3b241888}
+.feed{font-size:clamp(2rem,3vw,3.2rem);top:auto;bottom:34px;right:70px;text-shadow:0 3px 0 #3b2418,0 0 8px #3b2418}
+#shapeName{font-size:clamp(2.4rem,3.6vw,4rem);bottom:14px;text-shadow:0 4px 0 #3b2418,0 0 14px #000a}
+.tray h2{gap:8px}.tray h2 em{white-space:nowrap}
+.go p{padding-right:400px!important;font-size:clamp(.95rem,1.25vw,1.3rem)}
 </style>
 </head>
 <body>
 <section id="lobby" class="screen on">
-  <div><h1>Cookie<br>Rush<small>3 TEAMS &middot; 5 SHAPES</small></h1>
+  <div><h1>Cookie<br>Rush<small>3 TEAMS &middot; 8 SHAPES</small></h1>
     <div class="plate"><div id="qr" class="qr"></div></div><div id="code" class="code"></div>
     <p class="small">Scan, or open <a id="link"></a></p><p id="net" class="small">Getting a room ready...</p></div>
   <div class="right"><div id="trays" class="trays"></div>

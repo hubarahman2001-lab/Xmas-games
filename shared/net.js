@@ -153,9 +153,9 @@
     if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('xmasPid:' + code, pid); } catch (_) {} }
     const J = { conn: { peer: pid, open: false }, online: false };
     const note = pill(false, true);
-    let me = null, downRef = null, openRef = null, linkRef = null, hostUp = true, first = true, offT = 0, closeT = 0, shownOff = false;
+    let me = null, downRef = null, openRef = null, linkRef = null, hostUp = true, first = true, offT = 0, closeT = 0, freeT = 0, shownOff = false;
     function cleanup() {
-      clearTimeout(offT); clearTimeout(closeT);
+      clearTimeout(offT); clearTimeout(closeT); clearTimeout(freeT);
       try { if (me) { me.onDisconnect().cancel(); me.remove(); } } catch (_) {}
       try { if (downRef) downRef.off(); } catch (_) {}
       try { if (openRef) openRef.off(); } catch (_) {}
@@ -197,12 +197,14 @@
       openRef = room.child('open');
       openRef.on('value', s => {
         if (s.val()) {
-          clearTimeout(closeT);
+          clearTimeout(closeT); clearTimeout(freeT);
           if (!hostUp) { hostUp = true; note('Big screen is back', 'good', 1800); announce(); }
         } else if (hostUp) {
           hostUp = false; J.conn.open = false;
           note('Lost the big screen. Waiting for it...', 'warn');
           closeT = setTimeout(() => handlers.close && handlers.close(), 25000);
+          // Big screen gone for 3 minutes (the game moved on): let go of the connection, because Firebase's free plan allows about 100 at once and old tabs count.
+          freeT = setTimeout(() => { try { db.goOffline(); } catch (_) {} }, 180000);
         }
       });
     }, () => handlers.error && handlers.error({ type: 'network' }));

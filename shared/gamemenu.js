@@ -46,6 +46,19 @@
   `;
   document.head.appendChild(css);
 
+  // ---------- fit the player names on any screen ----------
+  // KIT.fitChips(box, '.card-selector') shrinks the names (--cs) until every team card holds all of them. Runs again when the window changes size.
+  K.fitChips = (box, sel) => {
+    const run = () => {
+      if (!box.offsetParent && getComputedStyle(box).position !== 'fixed') return;
+      const over = () => [...box.querySelectorAll(sel)].some(t => { const c = t.querySelector('.chips'), k = c && c.lastElementChild; return k && k.getBoundingClientRect().bottom > t.getBoundingClientRect().bottom - 3; });
+      let cs = 1; box.style.setProperty('--cs', 1);
+      while (cs > .4 && over()) { cs = Math.round((cs - .03) * 100) / 100; box.style.setProperty('--cs', cs); }
+    };
+    if (!box._fit) { let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => box._fit(), 150); }); }
+    box._fit = run; run();
+  };
+
   // ---------- keep the screen awake (for pages that don't open a room, like Gift Grab) ----------
   K.keepAwake = () => {
     let wl = null;
@@ -92,7 +105,7 @@
       $('[data-a=how]').style.display = o.howTo ? '' : 'none'; ov.querySelector('.gm-card').classList.remove('wide'); howFromMenu = true;
       resetExit(); ov.classList.add('on'); $('[data-a=resume]').focus();
     };
-    const close = () => { ov.classList.remove('on'); if (wasLive) { setPaused(false); o.onPause && o.onPause(false); } wasLive = false; resetExit(); };
+    const close = () => { hush(); ov.classList.remove('on'); if (wasLive) { setPaused(false); o.onPause && o.onPause(false); } wasLive = false; resetExit(); };
     const main = $('.gm-main'), list = $('.gm-list');
     const showMain = () => { ov.querySelector('.gm-card').classList.remove('wide'); main.style.display = ''; list.style.display = 'none'; $('h2').textContent = wasLive ? 'Paused' : 'Menu'; };
     const showList = () => {
@@ -100,9 +113,13 @@
       list.innerHTML = (ps.map(p => `<div class="gm-row"><span>${K.esc ? K.esc(p.name) : p.name}</span><button data-k="${p.id}">Remove</button></div>`).join('') || '<div class="gm-empty">Nobody has joined yet.</div>') + '<button class="gm-b" data-a="back">Back</button>';
     };
     let howFromMenu = true;
+    // Read the steps out loud with the computer's own voice (free, built in, no files). Starts by itself when the screen opens.
+    const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
+    const say = () => { try { hush(); const u = new SpeechSynthesisUtterance([...list.querySelectorAll('li')].map((li, i) => 'Step ' + (i + 1) + '. ' + li.textContent).join(' ')); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
     const showHow = () => {
       main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
-      list.innerHTML = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`;
+      list.innerHTML = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button><button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`;
+      say();
     };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
 
@@ -117,7 +134,8 @@
       if (e.target === ov) return close();
       if (a === 'players') return showList();
       if (a === 'how') { howFromMenu = true; return showHow(); }
-      if (a === 'howback') { if (howFromMenu) { ov.querySelector('.gm-card').classList.remove('wide'); $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); } return close(); }
+      if (a === 'speak') return say();
+      if (a === 'howback') { hush(); if (howFromMenu) { ov.querySelector('.gm-card').classList.remove('wide'); $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); } return close(); }
       if (a === 'back') { $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); }
       if (k) { o.kick && o.kick(k); e.target.closest('.gm-row').remove(); if (!list.querySelector('.gm-row')) list.insertAdjacentHTML('afterbegin', '<div class="gm-empty">Nobody left to remove.</div>'); return; }
       if (a === 'resume') close();

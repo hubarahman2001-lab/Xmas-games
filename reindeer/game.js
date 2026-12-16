@@ -2,11 +2,11 @@
 // Reindeer Race: big-screen side. Up to 50 phones in 4 teams; every tap moves your team's reindeer.
 (() => {
   const { SFX, MUSIC, esc, clamp, rand } = KIT, $ = id => document.getElementById(id);
-  const W = 1600, H = 900, TAPS = 110, START = 240, FINISH = 1440;   // TAPS = taps per team member to finish
+  const W = 1600, H = 900, TAPS = 110, START = 290, FINISH = 1440;   // TAPS = taps per team member to finish
   const TEAMS = [['Dasher', '#ff4d6a'], ['Comet', '#3fa9ff'], ['Blitzen', '#2fc27a'], ['Cupid', '#ffae2b']].map(([name, c], i) => ({ name, c, i, p: 0, v: 0, place: 0, phase: rand(0, 6) }));
   const players = new Map(), dust = [], flakes = [];
   const cv = $('cv'), g = cv.getContext('2d');
-  let state = 'lobby', net, sc = 1, ox = 0, oy = 0, T = 0, last = performance.now(), scroll = 0, raceT = 0, finished = 0, posT = 0;
+  let state = 'lobby', net, sc = 1, ox = 0, oy = 0, T = 0, last = performance.now(), scroll = 0, raceT = 0, finished = 0, posT = 0, stretch = false;
 
   function resize() { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; sc = Math.min(cv.width / W, cv.height / H); ox = (cv.width - W * sc) / 2; oy = (cv.height - H * sc) / 2; }
   addEventListener('resize', resize); resize();
@@ -44,6 +44,7 @@
   const size = t => { let n = 0; players.forEach(p => n += p.team === t); return n; };
   function lobby() {
     $('teams').innerHTML = TEAMS.map(t => `<div class="team" style="--c:${t.c}"><h3>${t.name}<b>${size(t.i)}</b></h3><div class="chips">${[...players.values()].filter(p => p.team === t.i).map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for players...</p>'}</div></div>`).join('');
+    KIT.fitChips($('teams'), '.team');   // names shrink to fit whatever the screen size and player count
     $('start').disabled = players.size < 2;
   }
   const send = (p, m) => p.conn && net && net.send(p.conn, m);
@@ -60,7 +61,7 @@
     error: e => { $('net').textContent = 'Could not open a room (' + e.type + '). Check the internet and reload.'; },
     data: (conn, d) => {
       const p = players.get(conn.peer);
-      if (d.t === 'name') { if (!p) { if (players.size >= 50) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } else hello(p); return; }
+      if (d.t === 'name') { if (!p) { if (players.size >= 60) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } else hello(p); return; }
       if (p && d.t === 'tap' && state === 'race' && !KIT.paused) tap(p, clamp(Math.floor(+d.n) || 0, 0, 6));
     },
     leave: conn => { players.delete(conn.peer); lobby(); KIT.lobby.set(players.size); },
@@ -72,13 +73,13 @@
   function tap(p, n) {
     const t = TEAMS[p.team]; if (t.place || !n) return;
     p.taps += n; t.p = Math.min(1, t.p + n / (TAPS * Math.max(1, size(p.team)))); t.v += n;
-    if (t.p >= 1) { t.place = ++finished; if (finished === 1) fireworks(); for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) setTimeout(end, 2600); }
+    if (t.p >= 1) { t.place = ++finished; if (finished === 1) fireworks(); for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) KIT.after(2600, end); }
   }
   function fireworks() { for (let k = 0; k < 12; k++) setTimeout(() => { const x = rand(180, 1420), y = rand(70, 260), c = ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a', '#ff8fd8', '#fff'][k % 6]; SFX.play('dab');
     for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, v = rand(150, 260); dust.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(2, 3.5), t: 0, life: rand(.8, 1.3), c }); } }, k * 260); }
-  function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
+  function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.style.fontSize = String(txt).length > 4 ? '6.5rem' : ''; b.style.whiteSpace = 'nowrap'; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
-    KIT.track('reindeer-race'); SFX.unlock(); state = 'count'; finished = 0; raceT = 0;
+    KIT.track('reindeer-race'); SFX.unlock(); KIT.clearAfter(); state = 'count'; finished = 0; raceT = 0; stretch = false;
     TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; }); players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
     $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
@@ -104,6 +105,7 @@
     if (state === 'race') {
       raceT += dt;
       players.forEach(p => { if (p.bot && Math.random() < p.rate * dt) tap(p, 1); });
+      if (!stretch && !finished && TEAMS.some(t => t.p > .75)) { stretch = true; banner('Final stretch!', 1400); SFX.play('dab'); }
       if ((posT -= dt) < 0) { posT = .25; $('top').innerHTML = top(5).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span><span>${p.taps}</span></li>`).join('');
         const rank = [...TEAMS].sort((a, b) => b.p - a.p); players.forEach(p => { const r = rank.indexOf(TEAMS[p.team]) + 1; if (p.rank !== r) { p.rank = r; send(p, { t: 'pos', r }); } }); }
     }
@@ -147,8 +149,10 @@
     g.strokeStyle = '#5a3520'; g.lineWidth = 4; g.beginPath();                                                    // antlers
     [[58, -64, 46, -96], [52, -82, 36, -88], [50, -90, 56, -104], [66, -66, 70, -98], [68, -84, 82, -92], [69, -92, 64, -106]].forEach(([a, b, c, d]) => { g.moveTo(a, b); g.lineTo(c, d); });
     g.stroke(); g.restore();
-    g.font = '400 22px Lilita, sans-serif'; g.textAlign = 'left'; g.fillStyle = t.c; g.fillText(t.name, 14, y - 20);
-    g.font = '800 14px Jakarta, sans-serif'; g.fillStyle = '#2a1748aa'; g.fillText(size(t.i) + ' players', 14, y);
+    g.font = '400 38px Lilita, sans-serif'; g.textAlign = 'left'; const lw = Math.max(g.measureText(t.name).width, 120) + 28;
+    g.fillStyle = '#2a1748e6'; g.beginPath(); g.roundRect(8, y - 44, lw, 84, 16); g.fill(); g.fillStyle = t.c; g.beginPath(); g.roundRect(8, y - 44, 10, 84, [16, 0, 0, 16]); g.fill();
+    g.fillStyle = '#fff'; g.fillText(t.name, 30, y - 8);
+    g.font = '800 22px Jakarta, sans-serif'; g.fillStyle = '#ffd2a6'; g.fillText(size(t.i) + ' players', 30, y + 26);
     if (t === leader()) crown(x + 62, y - 122 + Math.sin(T * 6) * 5 - bob);
     if (t.place) { g.font = '400 30px Lilita'; g.fillStyle = t.c; g.textAlign = 'center'; g.fillText(['', '1st', '2nd', '3rd', '4th'][t.place], FINISH + 120, y + 10); }
   }
