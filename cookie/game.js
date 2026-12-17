@@ -4,7 +4,7 @@
   window.KIT_MAX = 60;
   const { SFX, MUSIC, esc, rand } = KIT, $ = id => document.getElementById(id), GOAL = 15, OPEN = 2.5;
   const TEAMS = [['Gingerbread', '#c8742f'], ['Sugarplum', '#b45cc7'], ['Peppermint', '#e2384f']].map(([name, c], i) => ({ name, c, i, score: 0 }));
-  const players = new Map(); let net, state = 'lobby', phase = 'wait', cur = null, showAt = 0, round = 0, n = 0, timer = 0, bag = [];
+  const players = new Map(); let net, popN = 0, shown = new Set(), state = 'lobby', phase = 'wait', cur = null, showAt = 0, round = 0, n = 0, timer = 0, bag = [];
   const size = t => [...players.values()].filter(p => p.team === t).length;
   const icon = (shape, fill = '#ffe9b8') => `<path d="${shapePath(shape)}" fill="${fill}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
   const cookie = shape => `<defs><radialGradient id="cg" cx="40%" cy="35%"><stop offset="0" stop-color="#f8d596"/><stop offset="1" stop-color="#c98a3e"/></radialGradient></defs>
@@ -69,22 +69,30 @@
     if (state !== 'play' || KIT.paused || p.tapped || (phase !== 'show' && p.shape === cur)) return; p.tapped = true;
     const ok = phase === 'show' && cur && cur !== 'burnt' && p.shape === cur, rt = (KIT.now() - showAt) / 1000;
     p.pts = ok ? (rt < .8 ? 3 : rt < 1.5 ? 2 : 1) : -1; if (ok && (!p.best || rt < p.best)) p.best = rt;
-    if (cur === 'burnt' && phase === 'show') { const n = document.createElement('div'); n.className = 'pop'; n.style.setProperty('--c', TEAMS[p.team].c); n.style.left = rand(28, 72) + '%'; n.style.top = rand(30, 62) + '%'; n.textContent = p.name; $('window').appendChild(n); setTimeout(() => n.remove(), 1700); }
+    // Everyone sees who just scored or lost a point: the player's name in their team colour, on the oven
+    { const w = $('window'), n = document.createElement('div'); n.className = 'pop ' + (p.pts > 0 ? 'up' : 'down'); n.style.setProperty('--c', TEAMS[p.team].c);
+      n.style.left = '50%'; n.style.top = (14 + (popN++ % 7) * 11) + '%'; n.innerHTML = esc(p.name) + ' <b>' + (p.pts > 0 ? '+' : '\u2212') + Math.abs(p.pts) + '</b>';
+      const live = w.querySelectorAll('.pop'); if (live.length > 7) { const old = [...live].find(e => e.classList.contains('up')) || live[0]; old.remove(); }
+      w.appendChild(n); setTimeout(() => n.remove(), 1700); }
     send(p, { t: 'res', ok, pts: p.pts }); SFX.play(ok ? 'catch' : 'coal');
   }
   function pick() {
     // A shuffled bag of the shapes in play: each one comes out once before any repeats, so nobody's shape is skipped.
-    if (!bag.length) bag = inUse.slice().sort(() => Math.random() - .5);
+    if (round > 3 && cur !== 'burnt' && Math.random() < .15) return 'burnt';   // decided first, so a burnt cookie never uses up a shape from the bag
+    const heldNow = new Set([...players.values()].map(p => p.shape));   // never pull out a shape nobody holds any more
+    bag = bag.filter(x => heldNow.has(x));
+    if (!bag.length) bag = inUse.filter(x => heldNow.has(x)).sort(() => Math.random() - .5);
+    if (!bag.length) bag = [...heldNow];
     let k = bag.findIndex(s => s !== cur); if (k < 0) k = 0;
     const s = bag.splice(k, 1)[0] || 'Star';
-    return round > 3 && Math.random() < .15 ? 'burnt' : s;
+    return s;
   }
   function wait() {
     phase = 'wait'; cur = cur === 'burnt' ? null : cur; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = '';
     players.forEach(p => { p.tapped = false; p.pts = 0; }); timer = KIT.after(rand(1200, 2300), show);
   }
   function show() {
-    round++; cur = pick(); phase = 'show'; showAt = KIT.now(); $('roundTxt').textContent = 'Cookie ' + round;
+    round++; cur = pick(); if (cur !== 'burnt') shown.add(cur); phase = 'show'; showAt = KIT.now(); $('roundTxt').textContent = 'Cookie ' + round;
     $('big').innerHTML = cur === 'burnt' ? burnt : cookie(cur); $('shapeName').textContent = cur === 'burnt' ? '' : cur;
     $('window').classList.remove('off'); $('big').classList.add('on'); SFX.play(cur === 'burnt' ? 'coal' : 'dab'); if (cur === 'burnt') setTimeout(() => KIT.shake(document.querySelector('.oven'), 12), 300);
     const bar = $('timeBar'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; requestAnimationFrame(() => { bar.style.transition = `transform ${OPEN}s linear`; bar.style.transform = 'scaleX(0)'; });
@@ -92,21 +100,22 @@
     timer = KIT.after(OPEN * 1000, result);
   }
   function result() {
-    phase = 'result'; let won = null;
+    phase = 'result'; let won = null; const smallest = Math.max(1, Math.min(...TEAMS.map(t => size(t.i)).filter(Boolean)));
     TEAMS.forEach(t => {
       const m = [...players.values()].filter(p => p.team === t.i), holders = m.filter(p => p.shape === cur);
-      const gain = holders.length ? holders.reduce((a, p) => a + Math.max(0, p.pts), 0) / holders.length : 0, loss = Math.min(2, m.filter(p => p.pts < 0).length * .5);
+      const gain = holders.length ? holders.reduce((a, p) => a + Math.max(0, p.pts), 0) / holders.length : 0, loss = Math.min(2, m.filter(p => p.pts < 0).length * .5 * smallest / m.length);   // a bigger team is not punished more for having more people
       const d = Math.round((gain - loss) * 10) / 10; t.score = Math.max(0, Math.round((t.score + d) * 10) / 10);
       if (d > 0) { const r = $('r' + t.i); r.classList.remove('jump'); void r.offsetWidth; r.classList.add('jump'); KIT.bump($('s' + t.i)); }
       $('s' + t.i).textContent = t.score; $('r' + t.i).style.left = `calc(12px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`; $('fl' + t.i).style.width = `calc(60px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`;
-      const f = $('f' + t.i); f.innerHTML = d ? `<i class="dot" style="--c:${t.c}"></i>${t.name} <b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' + d : d}</b>` : ''; f.classList.toggle('on', !!d); setTimeout(() => f.classList.remove('on'), 1800);
+      const f = $('f' + t.i); f.innerHTML = d ? `<i class="dot" style="--c:${t.c}"></i><b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' + d : d}</b>` : ''; f.classList.toggle('on', !!d); setTimeout(() => f.classList.remove('on'), 1800);
       if (t.score >= GOAL && (!won || t.score > won.score)) won = t;
     });
+    if (won && inUse.some(x => !shown.has(x))) won = null;   // nobody wins before every shape in play has come out of the oven once
     timer = KIT.after(1000, won ? end : wait);
   }
   function banner(t, ms) { const b = $('banner'); b.textContent = t; b.style.fontSize = String(t).length > 5 ? '6.5rem' : ''; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
-    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); assign(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
+    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); assign(); shown = new Set(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
     track(); $('lobby').classList.remove('on'); $('end').classList.remove('on'); $('play').classList.add('on'); state = 'count'; $('roundTxt').textContent = '';
     [3, 2, 1].forEach((k, i) => KIT.after(i * 900, () => { banner(k, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('silent'); wait(); });

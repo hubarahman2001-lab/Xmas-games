@@ -75,7 +75,7 @@
   // ---------- race ----------
   function tap(p, n) {
     const t = TEAMS[p.team]; if (t.place || !n) return;
-    p.taps += n; t.p = Math.min(1, t.p + n / (taps() * Math.max(1, size(p.team)))); t.v += n;
+    p.taps += n; t.p = Math.min(1, t.p + n / (taps() * Math.max(1, t.n || size(p.team)))); t.v += n;
     if (t.p >= 1) { t.place = ++finished; if (finished === 1) fireworks(); for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) KIT.after(2600, end); }
   }
   function fireworks() { for (let k = 0; k < 12; k++) setTimeout(() => { const x = rand(180, 1420), y = rand(70, 260), c = ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a', '#ff8fd8', '#fff'][k % 6]; SFX.play('dab');
@@ -83,7 +83,7 @@
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.style.fontSize = String(txt).length > 4 ? '6.5rem' : ''; b.style.whiteSpace = 'nowrap'; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
     KIT.track('reindeer-race'); SFX.unlock(); KIT.clearAfter(); state = 'count'; finished = 0; raceT = 0; stretch = false;
-    TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; }); players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
+    TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; t.n = size(t.i); });   // track length fixed at the start, so someone joining or leaving mid-race changes nothing players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
     $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('wish'); });
