@@ -49,7 +49,7 @@
   const shuffle = a => a.sort(() => Math.random() - .5), deck = shuffle([...JOKES.map(j => ({ j })), ...FACTS.map(f => ({ f }))]);
   function drawCount(bump) {
     if (!net) return;
-    net.innerHTML = `<span class="jjc"><b class="${bump ? 'bump' : ''}">${count}</b>${count === 1 ? 'player' : 'players'} in <small>/ ${window.KIT_MAX || 50}</small></span>${started || !open ? '' : '<span class="jjtap">Click anywhere for music</span>'}`;
+    net.innerHTML = `<span class="jjc"><b class="${bump ? 'bump' : ''}">${count}</b>${count === 1 ? 'player' : 'players'} in</span>${started || !open ? '' : '<span class="jjtap">Click anywhere for music</span>'}`;
   }
   function fly() {
     if (flying || !queue.length || !open) return;
