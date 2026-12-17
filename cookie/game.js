@@ -1,6 +1,7 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 // Cookie Rush: the oven pops out a random shape; only players holding that shape tap. 3 teams race to 20.
 (() => {
+  window.KIT_MAX = 60;
   const { SFX, MUSIC, esc, rand } = KIT, $ = id => document.getElementById(id), GOAL = 15, OPEN = 2.5;
   const TEAMS = [['Gingerbread', '#c8742f'], ['Sugarplum', '#b45cc7'], ['Peppermint', '#e2384f']].map(([name, c], i) => ({ name, c, i, score: 0 }));
   const players = new Map(); let net, state = 'lobby', phase = 'wait', cur = null, showAt = 0, round = 0, n = 0, timer = 0, bag = [];

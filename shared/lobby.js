@@ -5,7 +5,7 @@
   const JOKES = [
     ['What do you call an old snowman?', 'Water.'], ['What do elves learn at school?', 'The elf-abet.'],
     ['What do you call Santa when he stops moving?', 'Santa Pause.'], ['What do reindeer hang on their trees?', 'Horn-aments.'],
-    ['Why was the snowman looking through the carrots?', 'He was picking his nose.'], ['What falls at Christmas but never gets hurt?', 'Snow.'],
+    ['What do snowmen eat for breakfast?', 'Snowflakes.'], ['What falls at Christmas but never gets hurt?', 'Snow.'],
     ['What did one snowman say to the other?', 'Can you smell carrots?'], ['What do you get if you cross a snowman and a vampire?', 'Frostbite.'],
     ['How do snowmen get around?', 'By icicle.'], ["What's every elf's favourite music?", 'Wrap.'],
     ['Who delivers presents to cats?', 'Santa Paws.'], ['What did the gingerbread man put on his bed?', 'A cookie sheet.'],
@@ -49,7 +49,7 @@
   const shuffle = a => a.sort(() => Math.random() - .5), deck = shuffle([...JOKES.map(j => ({ j })), ...FACTS.map(f => ({ f }))]);
   function drawCount(bump) {
     if (!net) return;
-    net.innerHTML = `<span class="jjc"><b class="${bump ? 'bump' : ''}">${count}</b>${count === 1 ? 'player' : 'players'} in <small>/ 50</small></span>${started || !open ? '' : '<span class="jjtap">Click anywhere for music</span>'}`;
+    net.innerHTML = `<span class="jjc"><b class="${bump ? 'bump' : ''}">${count}</b>${count === 1 ? 'player' : 'players'} in <small>/ ${window.KIT_MAX || 50}</small></span>${started || !open ? '' : '<span class="jjtap">Click anywhere for music</span>'}`;
   }
   function fly() {
     if (flying || !queue.length || !open) return;

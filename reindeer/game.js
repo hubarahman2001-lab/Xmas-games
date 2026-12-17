@@ -1,6 +1,7 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
-// Reindeer Race: big-screen side. Up to 50 phones in 4 teams; every tap moves your team's reindeer.
+// Reindeer Race: big-screen side. Up to 60 phones in 4 teams; every tap moves your team's reindeer.
 (() => {
+  window.KIT_MAX = 60;
   const { SFX, MUSIC, esc, clamp, rand } = KIT, $ = id => document.getElementById(id);
   const W = 1600, H = 900, TAPS = 110, START = 290, FINISH = 1440;   // TAPS = taps per team member to finish
   const TEAMS = [['Dasher', '#ff4d6a'], ['Comet', '#3fa9ff'], ['Blitzen', '#2fc27a'], ['Cupid', '#ffae2b']].map(([name, c], i) => ({ name, c, i, p: 0, v: 0, place: 0, phase: rand(0, 6) }));
