@@ -84,7 +84,8 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.style.fontSize = String(txt).length > 4 ? '6.5rem' : ''; b.style.whiteSpace = 'nowrap'; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
     KIT.track('reindeer-race'); SFX.unlock(); KIT.clearAfter(); state = 'count'; finished = 0; raceT = 0; stretch = false;
-    TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; t.n = size(t.i); t.top = []; });   // track length fixed at the start, so someone joining or leaving mid-race changes nothing players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
+    TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; t.n = size(t.i); t.top = []; });   // track length fixed at the start, so someone joining or leaving mid-race changes nothing
+    players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
     $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('jingle'); });
