@@ -57,7 +57,7 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
       while (cs > .4 && over()) { cs = Math.round((cs - .03) * 100) / 100; box.style.setProperty('--cs', cs); }
     };
     if (!box._fit) { let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => box._fit(), 150); }); }
-    box._fit = run; run();
+    box._fit = run; run(); try { document.fonts.ready.then(() => box._fit()); } catch (_) {}   // the fonts arrive after the first run and change the name sizes
   };
 
   // ---------- keep the screen awake (for pages that don't open a room, like Gift Grab) ----------

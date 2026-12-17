@@ -116,13 +116,30 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 .tray h2{gap:8px}.tray h2 em{white-space:nowrap}
 .go p{padding-right:400px!important;font-size:clamp(.95rem,1.25vw,1.3rem)}
 </style>
+<style id="pops">
+.feed{display:flex;align-items:center;gap:10px;padding:6px 20px;border-radius:999px;background:var(--cream);color:var(--choc);text-shadow:none;box-shadow:0 5px 0 #0004,0 0 0 4px var(--c);left:34%;top:10px;bottom:auto;right:auto;white-space:nowrap}
+.feed .dot{width:.7em;height:.7em;margin:0}.feed b{font-weight:600;font-size:1.25em}.feed b.up{color:#138a4a}.feed b.down{color:#d6203f}
+.pop{position:absolute;z-index:4;transform:translate(-50%,-50%);padding:6px 24px;border-radius:999px;background:var(--c);color:#fff;font-weight:600;font-size:clamp(2rem,3.4vw,3.8rem);box-shadow:0 0 0 5px #fff,0 8px 0 #0006;white-space:nowrap;animation:popup 1.6s var(--ease) forwards}
+@keyframes popup{0%{transform:translate(-50%,-30%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
+</style>
+<style id="lobby2">
+/* Lobby: two teams left, a big code in the middle that can be scanned from across the room, the rest on the right */
+#lobby{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:26px;padding-bottom:30px}.side.r{padding-bottom:64px}
+.side{display:grid;gap:16px;min-height:0;grid-auto-rows:1fr}.side.r{grid-template-rows:1fr auto;grid-auto-rows:auto}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.mid h1{font-size:clamp(2.2rem,3.6vw,4rem);white-space:nowrap}
+.plate{border-radius:30px;padding:3.5%;width:min(40vw,calc(100vh - 270px));margin:10px auto 10px}
+.code span{font-size:clamp(1.8rem,2.6vw,3rem);width:1.3em}
+.go{flex-direction:column;align-items:stretch;text-align:center;padding-right:0;gap:10px}.go p{padding-right:0!important}
+</style>
 </head>
 <body>
 <section id="lobby" class="screen on">
-  <div><h1>Cookie<br>Rush<small>3 TEAMS &middot; 8 SHAPES</small></h1>
+  <div id="tl" class="side"></div>
+  <div class="mid"><h1>Cookie Rush</h1>
     <div class="plate"><div id="qr" class="qr"></div></div><div id="code" class="code"></div>
     <p class="small">Scan, or open <a id="link"></a></p><p id="net" class="small">Getting a room ready...</p></div>
-  <div class="right"><div id="trays" class="trays"></div>
+  <div class="side r"><div id="tr" class="side"></div>
     <div class="go"><button id="start" class="btn" disabled>Start baking</button><p>Everyone gets one cookie shape. When the oven pops out <b>your</b> shape, tap your phone fast. Faster taps score more. Wrong shape or burnt cookie? Points lost. First team to 15 wins!</p></div></div>
 </section>
 <section id="play" class="screen">

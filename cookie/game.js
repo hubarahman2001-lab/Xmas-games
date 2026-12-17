@@ -24,20 +24,29 @@
     <path d="M28 36q-2 10 0 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2.5 3" opacity=".8"/><path d="M52 36q2 10 0 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2.5 3" opacity=".8"/></svg>`; };
 
   function lobby() {
-    $('trays').innerHTML = TEAMS.map(t => `<div class="tray"><h2><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><em>${size(t.i)} ${size(t.i) === 1 ? "baker" : "bakers"}</em></h2><div class="chips">${[...players.values()].filter(p => p.team === t.i)
-      .map(p => `<span class="chip"><svg viewBox="0 0 100 100">${icon(p.shape)}</svg>${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for bakers...</p>'}</div></div>`).join('');
-    KIT.fitChips($('trays'), '.tray');
+    const card = t => `<div class="tray"><h2><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><em>${size(t.i)} ${size(t.i) === 1 ? "baker" : "bakers"}</em></h2><div class="chips">${[...players.values()].filter(p => p.team === t.i)
+      .map(p => `<span class="chip"><svg viewBox="0 0 100 100">${icon(p.shape)}</svg>${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for bakers...</p>'}</div></div>`;
+    $('tl').innerHTML = TEAMS.slice(0, 2).map(card).join(''); $('tr').innerHTML = TEAMS.slice(2).map(card).join('');
+    KIT.fitChips($('lobby'), '.tray');
     $('start').disabled = players.size < 2;
   }
   function track() {
     $('track').innerHTML = TEAMS.map(t => `<div class="lane" style="--c:${t.c}"><div class="fill" id="fl${t.i}"></div><div class="road"></div>${[.25, .5, .75].map(k => `<i class="candy" style="left:calc(16px + (100% - 150px) * ${k} + 40px)"></i>`).join('')}<h3><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><b id="s${t.i}">0</b></h3><div class="finish"></div><div class="feed" id="f${t.i}"></div><div class="runner" id="r${t.i}" style="left:12px">${runner(t.c)}</div></div>`).join('');
   }
   const send = (p, m) => p.conn && net.send(p.conn, m);
+  // Fair shapes: every team holds exactly the same set of shapes, as many as the smallest team has players (up to 8).
+  // So every shape that is in play comes out of the oven, and a team with one more person does not get more chances.
+  let inUse = [];
+  function assign() {
+    const teams = TEAMS.map(t => [...players.values()].filter(p => p.team === t.i)).filter(m => m.length);
+    inUse = SHAPE_NAMES.slice(0, Math.max(1, Math.min(SHAPE_NAMES.length, ...teams.map(m => m.length))));
+    teams.forEach(m => m.forEach((p, i) => { const sh = inUse[i % inUse.length]; if (p.shape !== sh) { p.shape = sh; if (p.conn) hello(p); } }));
+  }
   function add(id, conn, name, bot) {
-    const team = [0, 1, 2].sort((a, b) => size(a) - size(b))[0], mates = [...players.values()].filter(p => p.team === team), held = s => mates.filter(p => p.shape === s).length, room = s => [...players.values()].filter(p => p.shape === s).length,
-      // the shape this team has the fewest of, then the one the whole room has the fewest of, so shapes spread across teams and nobody leaving leaves a hole
-      shape = SHAPE_NAMES.slice().sort((a, b) => held(a) - held(b) || room(a) - room(b))[0];
+    const team = [0, 1, 2].sort((a, b) => size(a) - size(b))[0], mates = [...players.values()].filter(p => p.team === team), held = s => mates.filter(p => p.shape === s).length,
+      shape = (inUse.length ? inUse : SHAPE_NAMES).slice().sort((a, b) => held(a) - held(b))[0];
     const p = { id, conn, name: String(name || 'Baker').slice(0, 12), team, shape, bot, best: 0 }; players.set(id, p);
+    if (state === 'lobby') assign();
     hello(p); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
   }
   // (also sent again to a phone that dropped and came back; live = a round is already running)
@@ -51,7 +60,7 @@
       if (d.t === 'name') { if (!p) { if (players.size >= 60) return net.send(conn, { t: 'full' }); add(conn.peer, conn, d.name); } else hello(p); return; }
       if (p && d.t === 'tap') tap(p);
     },
-    leave: conn => { players.delete(conn.peer); lobby(); KIT.lobby.set(players.size); },
+    leave: conn => { players.delete(conn.peer); if (state === 'lobby') assign(); lobby(); KIT.lobby.set(players.size); },
   });
   for (let i = 0, b = +new URLSearchParams(location.search).get('bots') || 0; i < b; i++) add('bot' + i, null, ['Jingle', 'Pip', 'Tinsel', 'Sprout', 'Clove', 'Fizz', 'Nutmeg', 'Holly'][i % 8] + (i > 7 ? i : ''), true);
 
@@ -60,16 +69,12 @@
     if (state !== 'play' || KIT.paused || p.tapped || (phase !== 'show' && p.shape === cur)) return; p.tapped = true;
     const ok = phase === 'show' && cur && cur !== 'burnt' && p.shape === cur, rt = (KIT.now() - showAt) / 1000;
     p.pts = ok ? (rt < .8 ? 3 : rt < 1.5 ? 2 : 1) : -1; if (ok && (!p.best || rt < p.best)) p.best = rt;
+    if (cur === 'burnt' && phase === 'show') { const n = document.createElement('div'); n.className = 'pop'; n.style.setProperty('--c', TEAMS[p.team].c); n.style.left = rand(28, 72) + '%'; n.style.top = rand(30, 62) + '%'; n.textContent = p.name; $('window').appendChild(n); setTimeout(() => n.remove(), 1700); }
     send(p, { t: 'res', ok, pts: p.pts }); SFX.play(ok ? 'catch' : 'coal');
   }
   function pick() {
-    const live = TEAMS.filter(t => size(t.i)).map(t => new Set([...players.values()].filter(p => p.team === t.i).map(p => p.shape)));
-    // Any shape somebody is holding can come out. Shapes that more teams can tap come out more often (squared), so small teams still see variety
-    // but a shape only one team holds is rare. With a full party (every team holds all 5) this is a plain random pick.
-    const teamsOf = s => live.filter(set => set.has(s)).length;
-    let pool = SHAPE_NAMES.filter(s => teamsOf(s) && s !== cur); if (!pool.length) pool = SHAPE_NAMES.filter(teamsOf);
-    // A shuffled bag, not a fresh dice roll each time: every shape comes out about equally often, so no team gets lucky or unlucky with the draw.
-    if (!bag.length) bag = pool.flatMap(s => Array(teamsOf(s) ** 2).fill(s)).sort(() => Math.random() - .5);
+    // A shuffled bag of the shapes in play: each one comes out once before any repeats, so nobody's shape is skipped.
+    if (!bag.length) bag = inUse.slice().sort(() => Math.random() - .5);
     let k = bag.findIndex(s => s !== cur); if (k < 0) k = 0;
     const s = bag.splice(k, 1)[0] || 'Star';
     return round > 3 && Math.random() < .15 ? 'burnt' : s;
@@ -80,7 +85,7 @@
   }
   function show() {
     round++; cur = pick(); phase = 'show'; showAt = KIT.now(); $('roundTxt').textContent = 'Cookie ' + round;
-    $('big').innerHTML = cur === 'burnt' ? burnt : cookie(cur); $('shapeName').textContent = cur === 'burnt' ? 'Burnt! Do not tap!' : cur;
+    $('big').innerHTML = cur === 'burnt' ? burnt : cookie(cur); $('shapeName').textContent = cur === 'burnt' ? '' : cur;
     $('window').classList.remove('off'); $('big').classList.add('on'); SFX.play(cur === 'burnt' ? 'coal' : 'dab'); if (cur === 'burnt') setTimeout(() => KIT.shake(document.querySelector('.oven'), 12), 300);
     const bar = $('timeBar'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; requestAnimationFrame(() => { bar.style.transition = `transform ${OPEN}s linear`; bar.style.transform = 'scaleX(0)'; });
     players.forEach(p => { if (!p.bot) return; if (p.shape === cur && Math.random() < .9) KIT.after(rand(350, 2200), () => tap(p)); else if (Math.random() < .04) KIT.after(rand(200, 2000), () => tap(p)); });
@@ -94,14 +99,14 @@
       const d = Math.round((gain - loss) * 10) / 10; t.score = Math.max(0, Math.round((t.score + d) * 10) / 10);
       if (d > 0) { const r = $('r' + t.i); r.classList.remove('jump'); void r.offsetWidth; r.classList.add('jump'); KIT.bump($('s' + t.i)); }
       $('s' + t.i).textContent = t.score; $('r' + t.i).style.left = `calc(12px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`; $('fl' + t.i).style.width = `calc(60px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`;
-      const f = $('f' + t.i); f.textContent = d > 0 ? '+' + d : d < 0 ? String(d) : ''; f.style.color = d >= 0 ? '#9ff0c4' : '#ff8fa3'; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 900);
+      const f = $('f' + t.i); f.innerHTML = d ? `<i class="dot" style="--c:${t.c}"></i>${t.name} <b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' + d : d}</b>` : ''; f.classList.toggle('on', !!d); setTimeout(() => f.classList.remove('on'), 1800);
       if (t.score >= GOAL && (!won || t.score > won.score)) won = t;
     });
     timer = KIT.after(1000, won ? end : wait);
   }
   function banner(t, ms) { const b = $('banner'); b.textContent = t; b.style.fontSize = String(t).length > 5 ? '6.5rem' : ''; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
-    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
+    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); assign(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
     track(); $('lobby').classList.remove('on'); $('end').classList.remove('on'); $('play').classList.add('on'); state = 'count'; $('roundTxt').textContent = '';
     [3, 2, 1].forEach((k, i) => KIT.after(i * 900, () => { banner(k, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('silent'); wait(); });

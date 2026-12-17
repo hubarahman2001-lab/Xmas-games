@@ -3,7 +3,7 @@
 (() => {
   window.KIT_MAX = 60;
   const { SFX, MUSIC, esc, clamp, rand } = KIT, $ = id => document.getElementById(id);
-  const W = 1600, H = 900, TAPS = 110, START = 290, FINISH = 1440;   // TAPS = taps per team member to finish
+  const W = 1600, H = 900, START_TAPS = 150, START = 290, FINISH = 1440;   // taps per team member to finish; a bigger party gets a longer track (see taps())
   const TEAMS = [['Dasher', '#ff4d6a'], ['Comet', '#3fa9ff'], ['Blitzen', '#2fc27a'], ['Cupid', '#ffae2b']].map(([name, c], i) => ({ name, c, i, p: 0, v: 0, place: 0, phase: rand(0, 6) }));
   const players = new Map(), dust = [], flakes = [];
   const cv = $('cv'), g = cv.getContext('2d');
@@ -43,9 +43,11 @@
 
   // ---------- teams + lobby ----------
   const size = t => { let n = 0; players.forEach(p => n += p.team === t); return n; };
+  const taps = () => START_TAPS + 6 * Math.round(players.size / 4);   // 8 players: 162 each, 60 players: 240 each, so a crowd races about as long as a few
   function lobby() {
-    $('teams').innerHTML = TEAMS.map(t => `<div class="team" style="--c:${t.c}"><h3>${t.name}<b>${size(t.i)}</b></h3><div class="chips">${[...players.values()].filter(p => p.team === t.i).map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for players...</p>'}</div></div>`).join('');
-    KIT.fitChips($('teams'), '.team');   // names shrink to fit whatever the screen size and player count
+    const card = t => `<div class="team" style="--c:${t.c}"><h3>${t.name}<b>${size(t.i)}</b></h3><div class="chips">${[...players.values()].filter(p => p.team === t.i).map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for players...</p>'}</div></div>`;
+    $('tl').innerHTML = TEAMS.slice(0, 2).map(card).join(''); $('tr').innerHTML = TEAMS.slice(2).map(card).join('');
+    KIT.fitChips($('lobby'), '.team');   // names shrink to fit whatever the screen size and player count
     $('start').disabled = players.size < 2;
   }
   const send = (p, m) => p.conn && net && net.send(p.conn, m);
@@ -73,7 +75,7 @@
   // ---------- race ----------
   function tap(p, n) {
     const t = TEAMS[p.team]; if (t.place || !n) return;
-    p.taps += n; t.p = Math.min(1, t.p + n / (TAPS * Math.max(1, size(p.team)))); t.v += n;
+    p.taps += n; t.p = Math.min(1, t.p + n / (taps() * Math.max(1, size(p.team)))); t.v += n;
     if (t.p >= 1) { t.place = ++finished; if (finished === 1) fireworks(); for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) KIT.after(2600, end); }
   }
   function fireworks() { for (let k = 0; k < 12; k++) setTimeout(() => { const x = rand(180, 1420), y = rand(70, 260), c = ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a', '#ff8fd8', '#fff'][k % 6]; SFX.play('dab');

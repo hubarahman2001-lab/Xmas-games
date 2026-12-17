@@ -77,22 +77,28 @@ h1 { margin: 0; font-family: 'Lilita'; font-weight: 400; font-size: clamp(3.4rem
 .go p{padding-right:400px!important;font-size:clamp(.95rem,1.25vw,1.3rem)}
 #board{width:300px}#board h4{font-size:1.7rem}#board ol{font-size:1.35rem}
 </style>
+<style id="lobby2">
+/* Lobby: two teams left, two right, and a big code in the middle that can be scanned from across the room */
+#lobby{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:26px;padding:34px 40px 30px}.side.r{grid-template-rows:1fr auto;grid-auto-rows:auto;padding-bottom:64px}
+.side{display:grid;gap:16px;min-height:0;grid-auto-rows:1fr}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-width:0}
+.mid h1{font-size:clamp(2.2rem,3.6vw,4rem);white-space:nowrap;transform:rotate(-2deg);transform-origin:center}
+.mid .sticker{width:calc(min(40vw,100vh - 300px) + 46px)}.mid .qr{width:100%}
+.team h3{font-size:clamp(2rem,3vw,3.4rem)}
+</style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <section id="lobby">
-  <div>
-    <h1>Reindeer<br>Race</h1>
-    <div class="sticker" style="margin-top:26px">
+  <div id="tl" class="side"></div>
+  <div class="mid">
+    <h1>Reindeer Race</h1>
+    <div class="sticker">
       <div id="qr" class="qr"></div><div id="code" class="code"></div>
       <p class="small">Scan, or open <a id="link"></a></p><p id="net" class="small">Getting a room ready...</p>
     </div>
   </div>
-  <div class="right">
-    <h2>Pick a reindeer? No need, we pick for you.</h2>
-    <div id="teams" class="teams"></div>
-    <div class="go"><button id="start" class="btn" disabled>Start the race</button><p>Tap your phone as fast as you can. Every tap pushes your team's reindeer forward. First across the finish wins!</p></div>
-  </div>
+  <div class="side r"><div id="tr" class="side"></div><div class="go"><button id="start" class="btn" disabled>Start the race</button></div></div>
 </section>
 <div id="board"><h4>Fastest fingers</h4><ol id="top"></ol></div>
 <div id="banner"></div>
