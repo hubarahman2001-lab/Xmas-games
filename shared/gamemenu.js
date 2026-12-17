@@ -62,13 +62,21 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     .gm-deco .cl{left:18px;bottom:12px;width:170px}.gm-deco .cr{right:18px;bottom:12px;width:140px}
     .gm-deco .st{width:18px}
     @media(max-height:760px){.gm-card{padding:58px 26px 92px}.gm-deco .cl{width:150px}.gm-deco .cr{width:144px}.gm-deco .bow{width:124px;margin-left:-62px}.gm-hr .gm-howbody{font-size:.9rem;line-height:1.3;margin:.3rem 0}.gm-howbody li{margin:0 0 .3em}.gm-hr .gm-b{margin-top:5px;padding-top:9px;padding-bottom:9px}.gm-card.wide h2{font-size:1.6rem}}
+    /* match the games: Fredoka, chocolate text, chunky pink pill buttons */
+    .gm-card,.gm-card .gm-b,.gm-card .gm-row button{font-family:Fredoka,Jakarta,system-ui,sans-serif}
+    .gm-card h2{font-weight:600}.gm-card .gm-howbody{font-weight:500;color:#4a2a1c}
+    .gm-card .gm-b{border:0;border-radius:999px;background:linear-gradient(#fff6e4,#f3e2bd);color:#4a2a1c;font-weight:600;box-shadow:0 5px 0 #cdb184,inset 0 3px 0 #fffc;transition:transform .14s}.gm-card .gm-b:hover{background:linear-gradient(#fffaf0,#f8ebca)}
+    .gm-card .gm-b:active{transform:translateY(4px);box-shadow:0 1px 0 #cdb184}
+    .gm-card .gm-b.gold{background:linear-gradient(#ffc2d4,#ff9fbb);color:#4a2a1c;box-shadow:0 5px 0 #c45d80,inset 0 3px 0 #fff8}.gm-card .gm-b.gold:hover{background:linear-gradient(#ffd0de,#ffa9c2)}.gm-card .gm-b.gold:active{box-shadow:0 1px 0 #c45d80}
+    .gm-card .gm-b.warn{background:#fff0ee;color:#a51d33;box-shadow:0 5px 0 #e3a5a5}.gm-card .gm-b.warn.sure{background:#c8243b;color:#fff;box-shadow:0 5px 0 #8a1526}
+    .gm-rules{display:none}.gm-hw.open .gm-rules{display:block}
     /* How to play on a wide screen: the whole card is a painted Christmas picture frame (shared/img/xmas-frame.jpg); text sits in its empty middle. Sizes scale with --W so it looks the same on any screen. */
-    @media(min-width:821px){.gm-card.wide:has(.gm-hw){--W:min(98vw,calc(98vh*1.7778),1800px);width:var(--W);aspect-ratio:16/9;max-height:none;overflow:hidden;box-sizing:border-box;padding:calc(var(--W)*.138) calc(var(--W)*.17) calc(var(--W)*.03) calc(var(--W)*.12);border-radius:10px;background:#fbf3df url(${VB.replace(/voice\/$/, "img/xmas-frame.jpg")}) center/100% 100% no-repeat;box-shadow:0 20px 60px #000b}
+    @media(min-width:821px){.gm-card.wide:has(.gm-hw){--W:min(98vw,calc(98vh*1.7778),1800px);width:var(--W);aspect-ratio:16/9;max-height:none;overflow:hidden;box-sizing:border-box;padding:calc(var(--W)*.152) calc(var(--W)*.17) calc(var(--W)*.03) calc(var(--W)*.145);border-radius:10px;background:#fbf3df url(${VB.replace(/voice\/$/, "img/xmas-frame.jpg")}) center/100% 100% no-repeat;box-shadow:0 20px 60px #000b}
     .gm-card.wide:has(.gm-hw) .gm-deco,.gm-card.wide:has(.gm-hw) h2,.gm-card.wide:has(.gm-hw)>p{display:none}
-    .gm-card.wide:has(.gm-hw) .gm-hw{grid-template-columns:37fr 31fr;column-gap:calc(var(--W)*.03)}
-    .gm-card.wide:has(.gm-hw) .gm-hr .gm-howbody{font-size:calc(var(--W)*.0132);line-height:1.28;margin:calc(var(--W)*.004) 0}
-    .gm-card.wide:has(.gm-hw) .gm-howbody li{margin:0 0 calc(var(--W)*.003)}
-    .gm-card.wide:has(.gm-hw) .gm-hr .gm-b{font-size:calc(var(--W)*.0138);padding:calc(var(--W)*.0075) 8px;margin-top:calc(var(--W)*.005);border-radius:calc(var(--W)*.009)}}
+    .gm-card.wide:has(.gm-hw) .gm-hw{grid-template-columns:42fr 26fr;column-gap:calc(var(--W)*.03);align-items:center}.gm-card.wide:has(.gm-hw) .gm-hw.open{grid-template-columns:37fr 31fr;align-items:start}
+    .gm-card.wide:has(.gm-hw) .gm-hr .gm-howbody{font-size:calc(var(--W)*.0113);line-height:1.25;margin:calc(var(--W)*.003) 0}
+    .gm-card.wide:has(.gm-hw) .gm-howbody li{margin:0 0 calc(var(--W)*.0015)}.gm-card.wide:has(.gm-hw) .gm-hv{width:88%}.gm-card.wide:has(.gm-hw) .gm-hw.open .gm-hr .gm-b{font-size:calc(var(--W)*.0135);padding:calc(var(--W)*.0055) 8px;margin-top:calc(var(--W)*.006)}
+    .gm-card.wide:has(.gm-hw) .gm-hr .gm-b{font-size:calc(var(--W)*.0158);padding:calc(var(--W)*.0085) 8px;margin-top:calc(var(--W)*.011);border-radius:999px}}
     @media(min-width:521px){.gm-card:not(.wide){padding-bottom:112px}.gm-card:not(.wide) .gm-deco .cl{width:130px}.gm-card:not(.wide) .gm-deco .cr{width:104px}}
     @media(max-width:820px){.gm-card.wide .gm-deco .cl,.gm-card.wide .gm-deco .cr,.gm-card.wide .gm-deco .st{display:none}.gm-card.wide{padding-bottom:30px}}
     @media(max-width:520px){.gm-deco .spl,.gm-deco .spr{width:26%;left:30px}.gm-deco .spr{left:auto;right:30px}.gm-deco .cl{width:120px}.gm-deco .cr{width:116px}.gm-card{padding:66px 22px 100px}}
@@ -176,8 +184,8 @@ const XD = (function () {
     const showHow = () => {
       main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
       const vid = o.voice && VD ? `<video class="gm-vid" src="${VD}${o.voice}.mp4" playsinline controls autoplay preload="auto"></video>` : '';
-      const bk = `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`, steps = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`;
-      list.innerHTML = vid ? `<div class="gm-hw"><div class="gm-hv">${vid}</div><div class="gm-hr">${bk}${steps}</div></div>` : steps + bk;
+      const bk = `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`, steps = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`, rb = '<button class="gm-b" data-a="rules">Show the rules</button>';
+      list.innerHTML = vid ? `<div class="gm-hw"><div class="gm-hv">${vid}</div><div class="gm-hr">${bk}${rb}<div class="gm-rules">${steps}</div></div></div>` : steps + bk;
       if (vid) { try { const M = KIT.MUSIC; held = !!(M.on && M.el && !M.el.paused); if (held) M.stop(); } catch (_) {} const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
     };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
@@ -193,6 +201,7 @@ const XD = (function () {
       if (e.target === ov) return close();
       if (a === 'players') return showList();
       if (a === 'how') { howFromMenu = true; return showHow(); }
+      if (a === 'rules') { const hw = ov.querySelector('.gm-hw'), op = hw.classList.toggle('open'); e.target.textContent = op ? 'Hide the rules' : 'Show the rules'; return; }
       if (a === 'speak') return say();
       if (a === 'howback') { hush(); giveBack(); if (howFromMenu) { ov.querySelector('.gm-card').classList.remove('wide'); $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); } return close(); }
       if (a === 'back') { $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); }
