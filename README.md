@@ -106,3 +106,18 @@ Phones drop off wifi all the time (screen locks, wifi blips). Firebase's "remove
 ## Copyright
 
 © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. See LICENSE.
+
+
+## How the points work (the same text is in each game's How to play)
+
+**Cookie Rush**
+- A correct tap earns points by speed: 3 points within 0.8 seconds of the cookie appearing, 2 within 1.5 seconds, 1 after that (the cookie stays out 2.5 seconds).
+- The team gets the average of the points of everyone holding that shape (people who did not tap count 0), not the total. So a bigger team gains nothing extra.
+- A wrong tap or a burnt-cookie tap costs the team 0.5 per person, a little less in a team bigger than the smallest one, and at most 2 per round. Scores never go below 0.
+- The team's change is rounded to one decimal. First to 15 wins, but never before every shape in play has come out once.
+- Every team holds the same shapes (as many as the smallest team has players, up to 8).
+
+**Reindeer Race**
+- Every tap moves the team's reindeer by 1 divided by (taps needed per player x players on the team).
+- Taps needed per player = 150, plus 6 for every 4 players in the room (60 players: 240). The team size is fixed when the race starts.
+- The first reindeer to the finish wins. Each team's three best tappers trail behind its sleigh.
