@@ -123,3 +123,5 @@ Phones drop off wifi all the time (screen locks, wifi blips). Firebase's "remove
 - The first reindeer to the finish wins. Each team's three best tappers trail behind its sleigh.
 
 - **How to play videos** (`video/cookie.mp4`, `video/reindeer.mp4`): voice by a free offline text-to-speech, very quiet music-box Silent Night underneath, and karaoke captions with a bouncing snowflake. Captions are timed with Whisper (tiny model). Re-made on 17 Dec to match the new lobby, points and fair-shapes rules.
+
+- How to play card on wide screens uses a painted Christmas frame picture (shared/img/xmas-frame.jpg) that Huba supplied; source and licence of the picture are not known, so check before sharing the project outside the office.

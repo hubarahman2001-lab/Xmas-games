@@ -62,6 +62,13 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     .gm-deco .cl{left:18px;bottom:12px;width:170px}.gm-deco .cr{right:18px;bottom:12px;width:140px}
     .gm-deco .st{width:18px}
     @media(max-height:760px){.gm-card{padding:58px 26px 92px}.gm-deco .cl{width:150px}.gm-deco .cr{width:144px}.gm-deco .bow{width:124px;margin-left:-62px}.gm-hr .gm-howbody{font-size:.9rem;line-height:1.3;margin:.3rem 0}.gm-howbody li{margin:0 0 .3em}.gm-hr .gm-b{margin-top:5px;padding-top:9px;padding-bottom:9px}.gm-card.wide h2{font-size:1.6rem}}
+    /* How to play on a wide screen: the whole card is a painted Christmas picture frame (shared/img/xmas-frame.jpg); text sits in its empty middle. Sizes scale with --W so it looks the same on any screen. */
+    @media(min-width:821px){.gm-card.wide:has(.gm-hw){--W:min(98vw,calc(98vh*1.7778),1800px);width:var(--W);aspect-ratio:16/9;max-height:none;overflow:hidden;box-sizing:border-box;padding:calc(var(--W)*.138) calc(var(--W)*.17) calc(var(--W)*.03) calc(var(--W)*.12);border-radius:10px;background:#fbf3df url(${VB.replace(/voice\/$/, "img/xmas-frame.jpg")}) center/100% 100% no-repeat;box-shadow:0 20px 60px #000b}
+    .gm-card.wide:has(.gm-hw) .gm-deco,.gm-card.wide:has(.gm-hw) h2,.gm-card.wide:has(.gm-hw)>p{display:none}
+    .gm-card.wide:has(.gm-hw) .gm-hw{grid-template-columns:37fr 31fr;column-gap:calc(var(--W)*.03)}
+    .gm-card.wide:has(.gm-hw) .gm-hr .gm-howbody{font-size:calc(var(--W)*.0132);line-height:1.28;margin:calc(var(--W)*.004) 0}
+    .gm-card.wide:has(.gm-hw) .gm-howbody li{margin:0 0 calc(var(--W)*.003)}
+    .gm-card.wide:has(.gm-hw) .gm-hr .gm-b{font-size:calc(var(--W)*.0138);padding:calc(var(--W)*.0075) 8px;margin-top:calc(var(--W)*.005);border-radius:calc(var(--W)*.009)}}
     @media(min-width:521px){.gm-card:not(.wide){padding-bottom:112px}.gm-card:not(.wide) .gm-deco .cl{width:130px}.gm-card:not(.wide) .gm-deco .cr{width:104px}}
     @media(max-width:820px){.gm-card.wide .gm-deco .cl,.gm-card.wide .gm-deco .cr,.gm-card.wide .gm-deco .st{display:none}.gm-card.wide{padding-bottom:30px}}
     @media(max-width:520px){.gm-deco .spl,.gm-deco .spr{width:26%;left:30px}.gm-deco .spr{left:auto;right:30px}.gm-deco .cl{width:120px}.gm-deco .cr{width:116px}.gm-card{padding:66px 22px 100px}}
