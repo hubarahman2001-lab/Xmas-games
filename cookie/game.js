@@ -1,4 +1,5 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
+window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
 // Cookie Rush: the oven pops out a random shape; only players holding that shape tap. 3 teams race to 20.
 (() => {
   window.KIT_MAX = 60;
@@ -120,7 +121,7 @@
     KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); assign(); shown = new Set(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
     track(); $('lobby').classList.remove('on'); $('end').classList.remove('on'); $('play').classList.add('on'); state = 'count'; $('roundTxt').textContent = '';
     [3, 2, 1].forEach((k, i) => KIT.after(i * 900, () => { banner(k, 700); SFX.play('tick'); }));
-    KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('silent'); wait(); });
+    KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('wish'); wait(); });
   }
   function end() {
     state = 'end'; MUSIC.stop(); SFX.play('win'); const order = [...TEAMS].sort((a, b) => b.score - a.score);

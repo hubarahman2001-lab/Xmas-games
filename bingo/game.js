@@ -1,4 +1,5 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
+window.KIT_LOBBY_SONG = 'silent'; // lobby music = this game's own carol
 // Christmas Bingo (big screen): a gumball machine drops one of 36 Christmas characters at a time.
 // Each phone has its own 5x5 card (25 of the 36, no free square). The host checks every BINGO call.
 (() => {

@@ -1,4 +1,5 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
+window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
 // Reindeer Race: big-screen side. Up to 60 phones in 4 teams; every tap moves your team's reindeer.
 (() => {
   window.KIT_MAX = 60;
@@ -86,7 +87,7 @@
     TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; t.n = size(t.i); t.top = []; });   // track length fixed at the start, so someone joining or leaving mid-race changes nothing players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
     $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
-    KIT.after(2700, () => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('wish'); });
+    KIT.after(2700, () => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('jingle'); });
   }
   function end() {
     state = 'end'; MUSIC.stop(); SFX.play('win');
@@ -101,7 +102,7 @@
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
   const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
   $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute'));
-  KIT.gameMenu({ voice: 'reindeer', howTo: "<ol><li>Scan the code and type your name. You join one of 4 reindeer teams.</li><li>When the race starts, tap your phone as fast as you can!</li><li>Every tap pushes your team's reindeer forward. The finish needs the same number of taps from every player on the team.</li><li>The race takes about half a minute, longer with more players. The first reindeer to the finish wins.</li></ol>", players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'race' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
+  KIT.gameMenu({ voice: 'reindeer', howTo: "<ol><li>Scan the code and type your name. You join one of 4 reindeer teams.</li><li>When the race starts, tap your phone as fast as you can!</li><li>Every tap pushes your team's reindeer forward.</li><li>The race takes about half a minute, longer with more players. The first reindeer to the finish wins.</li></ol>", players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'race' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
 
   function step(dt) {
     T += dt;

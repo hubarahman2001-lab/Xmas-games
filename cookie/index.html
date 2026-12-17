@@ -129,9 +129,9 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 .side{display:grid;gap:16px;min-height:0;grid-auto-rows:1fr}.side.r{grid-template-rows:1fr auto;grid-auto-rows:auto}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
 .mid h1{font-size:clamp(2.2rem,3.6vw,4rem);white-space:nowrap}
-.plate{border-radius:30px;padding:3.5%;width:min(40vw,calc(100vh - 270px));margin:10px auto 10px}
+.plate{border-radius:30px;padding:3.5%;width:min(40vw,calc(100vh - 370px));margin:8px auto 8px}
 .code span{font-size:clamp(1.8rem,2.6vw,3rem);width:1.3em}
-.go{flex-direction:column;align-items:stretch;text-align:center;padding-right:0;gap:10px}.go p{padding-right:0!important}
+.go{flex-direction:column;align-items:stretch;text-align:center;padding-right:0;gap:10px}.go p{display:none}
 </style>
 </head>
 <body>
@@ -139,7 +139,7 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
   <div id="tl" class="side"></div>
   <div class="mid"><h1>Cookie Rush</h1>
     <div class="plate"><div id="qr" class="qr"></div></div><div id="code" class="code"></div>
-    <p class="small">Scan, or open<a id="link" style="display:block;white-space:nowrap;font-size:.74em;margin-top:2px"></a></p><p id="net" class="small">Getting a room ready...</p></div>
+    <p class="small">Scan, or open<a id="link" style="display:block;white-space:nowrap;font-size:clamp(8px,.66vw,13px);margin-top:2px"></a></p><p id="net" class="small">Getting a room ready...</p></div>
   <div class="side r"><div id="tr" class="side"></div>
     <div class="go"><button id="start" class="btn" disabled>Start baking</button><p>Everyone gets one cookie shape. When the oven pops out <b>your</b> shape, tap your phone fast. Faster taps score more. Wrong shape or burnt cookie? Points lost. First team to 15 wins!</p></div></div>
 </section>

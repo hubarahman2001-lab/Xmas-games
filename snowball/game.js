@@ -1,4 +1,5 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
+window.KIT_LOBBY_SONG = 'carol'; // lobby music = this game's own carol
 // Snowball Fight: big-screen side. Up to 50 phones, two teams, 90 seconds.
 (() => {
   const { SFX, MUSIC, esc, clamp, rand } = KIT;
@@ -124,7 +125,7 @@
     players.forEach(p => { p.hits = 0; p.ammo = 3; p.stun = 0; place(p); send(p, { t: 'go' }); send(p, { t: 'ammo', n: 3 }); });
     mounds.forEach(m => { m.hp = 6; m.re = 0; }); updateHud();
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
-    KIT.after(2700, () => { banner('THROW!', 800); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('jingle'); });
+    KIT.after(2700, () => { banner('THROW!', 800); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('carol'); });
   }
   function finish() {
     state = 'end'; MUSIC.stop(); SFX.play('win'); $('clock').classList.remove('hurry');

@@ -67,7 +67,7 @@
     s.classList.add('on'); if (c.j) signT = setTimeout(() => a.classList.add('on'), 3500);
     signT = setTimeout(() => { s.classList.remove('on'); signT = setTimeout(sign, 5000); }, c.j ? 9000 : 8000);
   }
-  function music() { if (!open || started) return; started = true; KIT.MUSIC.play('deck'); drawCount(); }
+  function music() { if (!open || started) return; started = true; KIT.MUSIC.play(window.KIT_LOBBY_SONG || 'deck'); drawCount(); }
   // If the browser blocks music until someone touches the page, show a small drawn pill so nobody wonders why it is quiet.
   function hint() {
     setTimeout(() => {

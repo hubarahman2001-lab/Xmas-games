@@ -1,4 +1,5 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
+window.KIT_LOBBY_SONG = 'deck'; // lobby music = this game's own carol
 // Gift Grab: webcam hand tracking (MediaPipe), 1 or 2 players per 30-second turn, shared leaderboard.
 // No camera (blocked or none)? Mouse / touch moves the sacks instead.
 const { SFX, MUSIC, esc, clamp, rand } = window.KIT;
@@ -84,7 +85,7 @@ $('goBtn').onclick = async () => {
 function startTurn() {
   P.forEach((p, i) => { p.s = 0; p.stun = 0; p.x = p.tx = nPlayers === 1 ? 800 : [560, 1040][i]; p.y = p.ty = 720; }); items.length = 0; fx.length = 0; sleigh.on = false; sleigh.x = -400;
   timeLeft = ROUND; spawnT = 0; sleighT = 5; $('s1').textContent = 0; $('s2').textContent = 0; $('time').textContent = ROUND; $('time').classList.remove('hurry'); $('hud').classList.add('on');
-  $('done').classList.remove('on'); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('carol');
+  $('done').classList.remove('on'); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('deck');
 }
 function finish() {
   state = 'done'; MUSIC.stop(); SFX.play('win'); $('hud').classList.remove('on');
