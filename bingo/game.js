@@ -40,7 +40,7 @@ window.KIT_LOBBY_SONG = 'silent'; // lobby music = this game's own carol
   // a phone that dropped and came back: same card, same marks, same round
   function resync(p) { send(p, { t: 'card', card: p.card, round, deal, m: p.m >>> 0, called, fresh: false, won: winners.some(w => w.id === p.id && w.r === round) }); }
   function render() {
-    $('count').textContent = players.size + ' / 50 joined'; $('go').disabled = !players.size || state !== 'lobby';
+    $('count').textContent = players.size + ' joined'; $('go').disabled = !players.size || state !== 'lobby';
     $('called').innerHTML = CHARS.map(c => `<i class="${called.includes(c.id) ? 'on' : ''} ${called[called.length - 1] === c.id ? 'last' : ''}" title="${c.name}">${c.svg}</i>`).join('');
     $('ncalled').textContent = called.length + ' / ' + N;
     const near = [...players.values()].filter(p => !winners.some(w => w.id === p.id && w.r === round) && (round === 1 ? missing(valid(p)) === 1 : 25 - valid(p).toString(2).replace(/0/g, '').length === 1));
