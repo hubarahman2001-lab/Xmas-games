@@ -1,6 +1,6 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
-// Cookie Rush: the oven pops out a random shape; only players holding that shape tap. 3 teams race to 20.
+// Cookie Rush: the oven pops out a random shape; only players holding that shape tap. 3 teams race to 15.
 (() => {
   window.KIT_MAX = 60;
   const { SFX, MUSIC, esc, rand } = KIT, $ = id => document.getElementById(id), GOAL = 15, OPEN = 2.5;
@@ -69,13 +69,13 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
   // what one mistake really costs the team (half a point, a little less in a bigger team so team size stays fair)
   const loseOf = p => { const sm = Math.max(1, Math.min(...TEAMS.map(t => size(t.i)).filter(Boolean))); return Math.round(.5 * sm / Math.max(1, size(p.team)) * 10) / 10; };
   function tap(p) {
-    if (state !== 'play' || KIT.paused || p.tapped || (phase !== 'show' && p.shape === cur)) return; p.tapped = true;
+    if (state !== 'play' || KIT.paused || p.tapped || phase === 'result' || (phase !== 'show' && p.shape === cur)) return; p.tapped = true;
     const ok = phase === 'show' && cur && cur !== 'burnt' && p.shape === cur, rt = (KIT.now() - showAt) / 1000;
     p.pts = ok ? (rt < .8 ? 3 : rt < 1.5 ? 2 : 1) : -1; if (ok && (!p.best || rt < p.best)) p.best = rt;
     // Everyone sees who just scored or lost a point: the player's name in their team colour, on the oven
     { const w = $('window'), n = document.createElement('div'); n.className = 'pop ' + (p.pts > 0 ? 'up' : 'down'); n.style.setProperty('--c', TEAMS[p.team].c);
-      n.style.left = '50%'; n.style.top = (14 + (popN++ % 7) * 11) + '%'; n.innerHTML = esc(p.name) + ' <b>' + (p.pts > 0 ? '+' + p.pts : '\u2212' + loseOf(p)) + '</b>';
-      const live = w.querySelectorAll('.pop'); if (live.length > 7) { const old = [...live].find(e => e.classList.contains('up')) || live[0]; old.remove(); }
+      n.style.left = '50%'; n.style.top = (14 + (popN++ % 6) * 11) + '%'; n.innerHTML = esc(p.name) + ' <b>' + (p.pts > 0 ? '+' + p.pts : '\u2212' + loseOf(p)) + '</b>';
+      const live = w.querySelectorAll('.pop'); if (live.length > 6) { const old = [...live].find(e => e.classList.contains('up')) || live[0]; old.remove(); }
       w.appendChild(n); setTimeout(() => n.remove(), 1700); }
     send(p, { t: 'res', ok, pts: p.pts }); SFX.score(p.pts);
   }
@@ -113,6 +113,7 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
       const f = $('f' + t.i); f.innerHTML = d ? `<i class="dot" style="--c:${t.c}"></i><b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' + d : d}</b>` : ''; f.classList.toggle('on', !!d); setTimeout(() => f.classList.remove('on'), 1800);
       if (size(t.i) > 0 && t.score >= GOAL && (!won || t.score > won.score)) won = t;
     });
+    if (won && TEAMS.some(t => t !== won && size(t.i) > 0 && t.score === won.score)) { won = null; banner('Tie! Keep baking!', 1600); }   // a tie at the top: the next cookies decide
     if (won && inUse.some(x => !shown.has(x) && [...players.values()].some(p => p.shape === x))) won = null;   // nobody wins before every shape in play has come out of the oven once
     timer = KIT.after(1000, won ? end : wait);
   }
@@ -129,7 +130,7 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${t.score}</b>${t.name}</div>`).join('');
     const best = [...players.values()].filter(p => p.best).sort((a, b) => a.best - b.best).slice(0, 3);
     $('best').innerHTML = '<li><b>Fastest fingers</b></li>' + best.map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span> (${p.shape}): ${p.best.toFixed(2)}s</li>`).join('');
-    $('certs').onclick = () => KIT.awards([{ award: 'Champion Team', name: 'Team ' + order[0].name, detail: 'Winners of Cookie Rush with ' + [...players.values()].filter(p => (p.team ?? p.t) === order[0].i).length + ' players', tier: 0 }].concat(best.map((p, i) => ({ award: ['Best Baker', 'Silver Spatula', 'Bronze Whisk'][i], name: p.name, detail: `${p.best.toFixed(2)}s reaction with the ${p.shape} for Team ${TEAMS[p.team].name}`, tier: i }))), 'Cookie Rush');
+    $('certs').onclick = () => KIT.awards([{ award: 'Champion Team', name: 'Team ' + order[0].name, detail: 'Winners of Cookie Rush with ' + ((k => k + (k === 1 ? ' player' : ' players'))([...players.values()].filter(p => (p.team ?? p.t) === order[0].i).length)), tier: 0 }].concat(best.map((p, i) => ({ award: ['Best Baker', 'Silver Spatula', 'Bronze Whisk'][i], name: p.name, detail: `${p.best.toFixed(2)}s reaction with the ${p.shape} for Team ${TEAMS[p.team].name}`, tier: i }))), 'Cookie Rush');
     $('end').classList.add('on'); KIT.confetti([order[0].c, '#ffe0a3', '#ff8fb1', '#fff']); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i }));
   }
   $('lights').innerHTML = '<path d="' + Array.from({ length: 25 }, (_, i) => `${i ? 'L' : 'M'}${i * 66.7} ${8 + (i % 2) * 22}`).join('') + '" stroke="#1c0d07" stroke-width="3" fill="none"/>' + Array.from({ length: 24 }, (_, i) => `<circle cx="${i * 66.7 + 33}" cy="${30}" r="8" fill="${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]}" style="filter:drop-shadow(0 0 6px ${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]})"/>`).join('');
