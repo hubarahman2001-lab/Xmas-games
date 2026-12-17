@@ -39,7 +39,7 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     .gm-b.warn{border-color:#ff8fa3;color:#ffb3c0}.gm-b.warn.sure{background:#c8243b;color:#fff;border-color:#c8243b}
     .gm-list{max-height:38vh;overflow:auto;text-align:left}.gm-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff22;font-weight:800}.gm-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .gm-row button{border:2px solid #ff8fa3;background:transparent;color:#ffb3c0;border-radius:10px;padding:6px 12px;font:800 .9rem Jakarta,system-ui,sans-serif;cursor:pointer}.gm-row button:hover{background:#c8243b;color:#fff}.gm-empty{opacity:.7;padding:10px 4px}
-    .gm-howbtn{position:fixed;bottom:18px;right:222px;z-index:9;height:54px;display:flex;align-items:center;gap:10px;padding:0 22px 0 12px;border-radius:999px;border:3px solid #f2c14e;background:#17463a;color:#fff;font:800 1.2rem/1 Jakarta,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #0b2a1f}.gm-howbtn svg{width:30px;height:30px;flex:none}.gm-howbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0b2a1f}
+    .gm-howbtn{position:fixed;bottom:18px;right:222px;z-index:9;height:54px;display:flex;align-items:center;gap:10px;padding:0 24px 0 12px;border-radius:999px;border:0;background:linear-gradient(#fff6e4,#f3e2bd);color:#3b1f14;font:600 1.2rem/1 Fredoka,Jakarta,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #cdb184,inset 0 3px 0 #fffc;transition:transform .14s}.gm-howbtn svg{width:30px;height:30px;flex:none}.gm-howbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #cdb184}
     .gm-card.wide{max-height:94vh;overflow-y:auto}.gm-card.wide:has(.gm-hw){width:min(1120px,94vw)}.gm-card.wide .gm-b.warn{display:none}.gm-hw{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}.gm-hv .gm-vid{width:100%;max-height:none;aspect-ratio:16/9;margin:0;object-fit:contain}.gm-hr .gm-howbody{font-size:clamp(1rem,1.25vw,1.2rem);margin:.6rem 0}.gm-hr .gm-b{margin-top:8px}@media(max-width:820px){.gm-hw{grid-template-columns:1fr}.gm-card.wide:has(.gm-hw){width:min(420px,92vw)}}.gm-card.wide .gm-list{max-height:none;overflow:visible}.gm-vid{display:block;width:100%;max-height:36vh;border-radius:14px;background:#0d3328;margin:0 0 .8rem;border:3px solid #f2c14e}.gm-howbody{font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.45;text-align:left}.gm-howbody ol{margin:0 0 6px;padding-left:1.4em}.gm-howbody li{margin:0 0 .55em}
     .gm-card.wide{width:min(760px,92vw)}
 /* Storybook Christmas card: cream paper, hand-drawn red ribbon line, pine sprigs, bow, holly, candy cane, gingerbread (all drawn, no emoji) */
@@ -177,7 +177,7 @@ const XD = (function () {
     let howFromMenu = true;
     // Read the steps out loud with the computer's own voice (free, built in, no files). Starts by itself when the screen opens.
     let au = null, held = false;
-    const giveBack = () => { try { const M = KIT.MUSIC; if (held && M.el) { held = false; M.on = true; M.el.play().catch(() => {}); } } catch (_) {} };
+    const giveBack = () => { try { const M = KIT.MUSIC; if (held) { held = false; if (M.cur) M.play(M.cur); else if (M.el) { M.on = true; M.el.play().catch(() => {}); } } } catch (_) {} };
     const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} try { const v = list.querySelector('video'); if (v) v.pause(); } catch (_) {} try { if (au) { au.pause(); au.currentTime = 0; } } catch (_) {} };
     const say = () => { if (o.voice && VB) { hush(); try { au = au || new Audio(VB + o.voice + '.mp3'); au.play().catch(() => speakOld()); } catch (_) { speakOld(); } return; } speakOld(); };
     const speakOld = () => { try { hush(); const u = new SpeechSynthesisUtterance([...list.querySelectorAll('li')].map((li, i) => 'Step ' + (i + 1) + '. ' + li.textContent).join(' ')); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
@@ -186,13 +186,13 @@ const XD = (function () {
       const vid = o.voice && VD ? `<video class="gm-vid" src="${VD}${o.voice}.mp4" playsinline controls autoplay preload="auto"></video>` : '';
       const bk = `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`, steps = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`, rb = '<button class="gm-b" data-a="rules">Show the rules</button>';
       list.innerHTML = vid ? `<div class="gm-hw"><div class="gm-hv">${vid}</div><div class="gm-hr">${bk}${rb}<div class="gm-rules">${steps}</div></div></div>` : steps + bk;
-      if (vid) { try { const M = KIT.MUSIC; held = !!(M.on && M.el && !M.el.paused); if (held) M.stop(); } catch (_) {} const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
+      if (vid) { try { const M = KIT.MUSIC; held = !!(M.on && (M.cur || (M.el && !M.el.paused))); if (held) M.stop(); } catch (_) {} const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
     };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
 
     btn.onclick = open;
     if (o.howTo) {   // a big "How to play" button while waiting in the lobby; Back returns to the lobby
-      const hb = document.createElement('button'); hb.className = 'gm-howbtn'; hb.innerHTML = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#f2c14e"/><path d="M11.5 12.5a4.5 4.5 0 119 0c0 3-4.5 3.4-4.5 6.5" fill="none" stroke="#17463a" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="24" r="2.1" fill="#17463a"/></svg>How to play'; hb.style.display = 'none'; document.body.appendChild(hb);
+      const hb = document.createElement('button'); hb.className = 'gm-howbtn'; hb.innerHTML = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#ff9fbb"/><path d="M11.5 12.5a4.5 4.5 0 119 0c0 3-4.5 3.4-4.5 6.5" fill="none" stroke="#3b1f14" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="24" r="2.1" fill="#3b1f14"/></svg>How to play'; hb.style.display = 'none'; document.body.appendChild(hb);
       hb.onclick = () => { open(); howFromMenu = false; showHow(); };
       setInterval(() => { hb.style.display = o.state() === 'idle' && !ov.classList.contains('on') ? '' : 'none'; }, 400);
     }

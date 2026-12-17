@@ -67,13 +67,13 @@
     s.classList.add('on'); if (c.j) signT = setTimeout(() => a.classList.add('on'), 3500);
     signT = setTimeout(() => { s.classList.remove('on'); signT = setTimeout(sign, 5000); }, c.j ? 9000 : 8000);
   }
-  function music() { if (!open || started) return; started = true; KIT.MUSIC.file('amber-lantern', .55); drawCount(); }
+  function music() { if (!open || started) return; started = true; KIT.MUSIC.play('deck'); drawCount(); }
   // If the browser blocks music until someone touches the page, show a small drawn pill so nobody wonders why it is quiet.
   function hint() {
     setTimeout(() => {
-      const m = KIT.MUSIC; if (!open || !m.el || !m.el.paused) return;
+      const m = KIT.MUSIC; if (!open || !(m.el ? m.el.paused : m.blocked())) return;
       const h = el('<div id="jjTap" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;padding:10px 22px;border-radius:999px;background:#1a2a22e6;border:2px solid #e8c25a;color:#ffe9a8;font:700 clamp(14px,1.4vw,20px) system-ui,sans-serif;pointer-events:none">Tap anywhere for music</div>');
-      document.body.append(h); const off = () => { if (!m.el.paused) { h.remove(); clearInterval(t); } }, t = setInterval(off, 300); setTimeout(() => { h.remove(); clearInterval(t); }, 20000);
+      document.body.append(h); const off = () => { if (m.el ? !m.el.paused : !m.blocked()) { h.remove(); clearInterval(t); } }, t = setInterval(off, 300); setTimeout(() => { h.remove(); clearInterval(t); }, 20000);
     }, 1500);
   }
   KIT.lobby = {

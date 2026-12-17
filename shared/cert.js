@@ -75,14 +75,14 @@
     g.font = '700 16px CertSans'; g.fillStyle = '#6b7a88'; g.textAlign = 'center'; g.fillText('© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.', W / 2, H - 92);
     return c;
   }
-  const css = `.cert-ov{position:fixed;inset:0;z-index:100;background:#1b120ddd;display:grid;place-items:center;font-family:CertSans,system-ui,sans-serif;animation:certIn .35s cubic-bezier(.32,.72,0,1)}
+  const css = `.cert-ov{position:fixed;inset:0;z-index:100;background:#1b120ddd;display:grid;place-items:center;font-family:Fredoka,CertSans,system-ui,sans-serif;animation:certIn .35s cubic-bezier(.32,.72,0,1)}
     @keyframes certIn{from{opacity:0}} .cert-box{width:min(94vw,1200px);max-height:90vh;overflow:auto;color:#3a2c24;background:#fbf5e6;border-radius:26px;padding:24px 28px;box-shadow:0 30px 80px #000a}
-    .cert-box h3{margin:0 0 14px;font:800 1.6rem CertSans,sans-serif;color:#1f5a43;display:flex;justify-content:space-between;align-items:center}
+    .cert-box h3{margin:0 0 14px;font:600 1.8rem Fredoka,CertSans,sans-serif;color:#4a2a1c;display:flex;justify-content:space-between;align-items:center}
     .cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
     .cert-item{min-width:0} .cert-item canvas{position:static;inset:auto;max-width:100%;width:100%;height:auto;border-radius:10px;box-shadow:0 8px 20px #0003;display:block;animation:certIn .5s cubic-bezier(.32,.72,0,1) backwards}
     .cert-row{display:flex;gap:8px;margin-top:10px}
-    .cert-b{flex:1;font:800 .95rem CertSans,sans-serif;padding:10px;border-radius:999px;border:2px solid #1f5a43;cursor:pointer;background:#1f5a43;color:#fff;transition:transform .14s cubic-bezier(.32,.72,0,1)}
-    .cert-b.alt{background:none;color:#1f5a43} .cert-b:active{transform:scale(.96)} .cert-x{flex:none;width:44px;height:44px;border-radius:50%;padding:0;font-size:1.4rem;line-height:1}`;
+    .cert-b{flex:1;font:600 1.05rem Fredoka,CertSans,sans-serif;padding:11px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(#ffc2d4,#ff9fbb);color:#3b1f14;box-shadow:0 5px 0 #c45d80,inset 0 3px 0 #fff8;transition:transform .14s cubic-bezier(.32,.72,0,1)}
+    .cert-b.alt{background:linear-gradient(#fff6e4,#f3e2bd);color:#3b1f14;box-shadow:0 5px 0 #cdb184,inset 0 3px 0 #fffc} .cert-b:active{transform:translateY(4px);box-shadow:0 1px 0 #c45d80} .cert-x{flex:none;width:44px;height:44px;border-radius:50%;padding:0;font-size:1.4rem;line-height:1}`;
   function print(c) {
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(f);
     f.contentDocument.write(`<style>@page{size:A4 landscape;margin:0}body{margin:0}img{width:100vw;height:100vh;object-fit:contain}</style><img src="${c.toDataURL('image/png')}">`); f.contentDocument.close();

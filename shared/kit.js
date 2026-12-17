@@ -80,10 +80,10 @@
   };
   const MUSIC = { on: false, timer: 0, speed: 1, el: null,
     // A song file from shared/music/ (Huba's Gemini songs), looped in place of a synth carol.
-    file(name, vol = .7) { this.stop(); const url = SFX_BASE.replace(/sfx\/$/, 'music/') + name + '.mp3';
+    file(name, vol = .7) { this.stop(); this.cur = null; const url = SFX_BASE.replace(/sfx\/$/, 'music/') + name + '.mp3';
       if (!this.el || this.el.src !== url) this.el = new Audio(url); Object.assign(this.el, { loop: true, volume: vol, muted }); this.on = true; this.el.play().catch(() => {}); },
     play(name) {
-      this.stop(); this.el = null; const S = SONGS[name], mel = parse(S.mel), bass = S.bass.split(' ');
+      this.stop(); this.el = null; this.cur = name; const S = SONGS[name], mel = parse(S.mel), bass = S.bass.split(' ');
       this.on = true; let i = 0, beat = 0, next = ctx().currentTime + 0.1;
       const step = () => {
         if (!this.on) return;
@@ -100,6 +100,7 @@
       };
       step();
     },
+    blocked() { try { return ctx().state !== 'running'; } catch (_) { return false; } },
     stop() { this.on = false; clearTimeout(this.timer); if (this.el) this.el.pause(); },
   };
 
