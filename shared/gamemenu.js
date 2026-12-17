@@ -106,7 +106,7 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
       $('[data-a=how]').style.display = o.howTo ? '' : 'none'; ov.querySelector('.gm-card').classList.remove('wide'); howFromMenu = true;
       resetExit(); ov.classList.add('on'); $('[data-a=resume]').focus();
     };
-    const close = () => { hush(); ov.classList.remove('on'); if (wasLive) { setPaused(false); o.onPause && o.onPause(false); } wasLive = false; resetExit(); };
+    const close = () => { hush(); giveBack(); ov.classList.remove('on'); if (wasLive) { setPaused(false); o.onPause && o.onPause(false); } wasLive = false; resetExit(); };
     const main = $('.gm-main'), list = $('.gm-list');
     const showMain = () => { ov.querySelector('.gm-card').classList.remove('wide'); main.style.display = ''; list.style.display = 'none'; $('h2').textContent = wasLive ? 'Paused' : 'Menu'; };
     const showList = () => {
@@ -115,7 +115,8 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     };
     let howFromMenu = true;
     // Read the steps out loud with the computer's own voice (free, built in, no files). Starts by itself when the screen opens.
-    let au = null;
+    let au = null, held = false;
+    const giveBack = () => { try { const M = KIT.MUSIC; if (held && M.el) { held = false; M.on = true; M.el.play().catch(() => {}); } } catch (_) {} };
     const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} try { const v = list.querySelector('video'); if (v) v.pause(); } catch (_) {} try { if (au) { au.pause(); au.currentTime = 0; } } catch (_) {} };
     const say = () => { if (o.voice && VB) { hush(); try { au = au || new Audio(VB + o.voice + '.mp3'); au.play().catch(() => speakOld()); } catch (_) { speakOld(); } return; } speakOld(); };
     const speakOld = () => { try { hush(); const u = new SpeechSynthesisUtterance([...list.querySelectorAll('li')].map((li, i) => 'Step ' + (i + 1) + '. ' + li.textContent).join(' ')); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
@@ -123,7 +124,7 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
       main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
       const vid = o.voice && VD ? `<video class="gm-vid" src="${VD}${o.voice}.mp4" playsinline controls autoplay preload="auto"></video>` : '';
       list.innerHTML = vid + `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button><div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`;
-      if (vid) { const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
+      if (vid) { try { const M = KIT.MUSIC; held = !!(M.on && M.el && !M.el.paused); if (held) M.stop(); } catch (_) {} const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
     };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
 
@@ -139,7 +140,7 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
       if (a === 'players') return showList();
       if (a === 'how') { howFromMenu = true; return showHow(); }
       if (a === 'speak') return say();
-      if (a === 'howback') { hush(); if (howFromMenu) { ov.querySelector('.gm-card').classList.remove('wide'); $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); } return close(); }
+      if (a === 'howback') { hush(); giveBack(); if (howFromMenu) { ov.querySelector('.gm-card').classList.remove('wide'); $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); } return close(); }
       if (a === 'back') { $('p').textContent = wasLive ? 'The game is frozen. Phones show a Paused screen.' : 'Pick what to do next.'; return showMain(); }
       if (k) { o.kick && o.kick(k); e.target.closest('.gm-row').remove(); if (!list.querySelector('.gm-row')) list.insertAdjacentHTML('afterbegin', '<div class="gm-empty">Nobody left to remove.</div>'); return; }
       if (a === 'resume') close();
