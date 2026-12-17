@@ -4,6 +4,7 @@
 //  - KIT.paused is true while a game is paused. Game loops feed dt = 0 and ignore phone input while it is true.
 //  - KIT.after(ms, fn) is setTimeout that stops counting while paused (used for countdowns and rounds). KIT.now() is the same for performance.now().
 //  - Phones call KIT.phonePause(true/false) to show or hide the "Paused" cover.
+const VB = (document.currentScript ? document.currentScript.src : '').replace(/gamemenu\.js.*$/, 'voice/');
 (() => {
   const K = window.KIT; if (!K) return;
   K.paused = false;
@@ -114,8 +115,10 @@
     };
     let howFromMenu = true;
     // Read the steps out loud with the computer's own voice (free, built in, no files). Starts by itself when the screen opens.
-    const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} };
-    const say = () => { try { hush(); const u = new SpeechSynthesisUtterance([...list.querySelectorAll('li')].map((li, i) => 'Step ' + (i + 1) + '. ' + li.textContent).join(' ')); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
+    let au = null;
+    const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} try { if (au) { au.pause(); au.currentTime = 0; } } catch (_) {} };
+    const say = () => { if (o.voice && VB) { hush(); try { au = au || new Audio(VB + o.voice + '.mp3'); au.play().catch(() => speakOld()); } catch (_) { speakOld(); } return; } speakOld(); };
+    const speakOld = () => { try { hush(); const u = new SpeechSynthesisUtterance([...list.querySelectorAll('li')].map((li, i) => 'Step ' + (i + 1) + '. ' + li.textContent).join(' ')); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
     const showHow = () => {
       main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
       list.innerHTML = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button><button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`;
