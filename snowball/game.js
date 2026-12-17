@@ -154,7 +154,7 @@
       if (p.bot && state === 'play') { if ((p.cool -= dt) < 0) { p.cool = rand(1.2, 3); p.mv = [-1, 0, 1][Math.floor(rand(0, 3))]; p.fw = [-1, 0, 1][Math.floor(rand(0, 3))]; throwBall(p, rand(-.4, .4), -1, rand(.4, 1)); } }
       // phone up = towards the other team, phone right = the player's right (flipped for Team Frost, who face left)
       const s = p.team ? -1 : 1, dx = p.fw * s, dy = p.mv * s, len = Math.hypot(dx, dy), sp = (p.stun ? 120 : 300) * dt;
-      if (len) { p.x = clamp(p.x + dx / len * sp, p.team ? 960 : 70, p.team ? 1530 : 640); p.y = clamp(p.y + dy / len * sp, 165, 860); p.ang = Math.atan2(dy, dx); }
+      if (len) { p.x = clamp(p.x + dx / len * sp, p.team ? 960 : 70, p.team ? 1530 : 640); p.y = clamp(p.y + dy / len * sp, 165, 800); p.ang = Math.atan2(dy, dx); }
       if (len && (p.pt = (p.pt || 0) + dt) > .14) { p.pt = 0; p.foot = !p.foot; const o = p.foot ? 6 : -6; prints.push({ x: p.x - Math.sin(p.ang) * o, y: p.y + 2 + Math.cos(p.ang) * o, a: p.ang, t: 0 }); if (prints.length > 600) prints.shift(); }
       if (p.ammo < 3 && (p.regen += dt) > 1) { p.regen = 0; p.ammo++; send(p, { t: 'ammo', n: p.ammo }); }
     });
