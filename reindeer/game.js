@@ -92,7 +92,7 @@
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${[2, 1, 3][k]}</b>${t.name}</div>`).join('');
     $('fingers').innerHTML = '<li class="lilita" style="font-size:1.4rem">Fastest fingers</li>' + top(3).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span>: ${p.taps} taps</li>`).join('');
     $('end').classList.add('on'); players.forEach(p => send(p, { t: 'end', place: order.indexOf(TEAMS[p.team]) + 1, taps: p.taps }));
-    $('certs').onclick = () => KIT.awards(top(3).filter(p => p.taps).map((p, i) => ({ award: ['Fastest Fingers', 'Silver Hooves', 'Bronze Hooves'][i], name: p.name, detail: `${p.taps} taps for Team ${TEAMS[p.team].name}`, tier: i })), 'Reindeer Race');
+    $('certs').onclick = () => KIT.awards([{ award: 'Champion Team', name: 'Team ' + order[0].name, detail: 'Winners of Reindeer Race with ' + [...players.values()].filter(p => (p.team ?? p.t) === order[0].i).length + ' players', tier: 0 }].concat(top(3).filter(p => p.taps).map((p, i) => ({ award: ['Fastest Fingers', 'Silver Hooves', 'Bronze Hooves'][i], name: p.name, detail: `${p.taps} taps for Team ${TEAMS[p.team].name}`, tier: i }))), 'Reindeer Race');
     for (let i = 0; i < 150; i++) dust.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(150, 280), r: rand(4, 8), t: 0, life: 4, c: TEAMS[i % 4].c, conf: true });
   }
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
