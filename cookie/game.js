@@ -23,7 +23,7 @@
     <path d="M28 36q-2 10 0 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2.5 3" opacity=".8"/><path d="M52 36q2 10 0 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2.5 3" opacity=".8"/></svg>`; };
 
   function lobby() {
-    $('trays').innerHTML = TEAMS.map(t => `<div class="tray"><h2><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><em>${size(t.i)} bakers</em></h2><div class="chips">${[...players.values()].filter(p => p.team === t.i)
+    $('trays').innerHTML = TEAMS.map(t => `<div class="tray"><h2><span><span class="dot" style="--c:${t.c}"></span>${t.name}</span><em>${size(t.i)} ${size(t.i) === 1 ? "baker" : "bakers"}</em></h2><div class="chips">${[...players.values()].filter(p => p.team === t.i)
       .map(p => `<span class="chip"><svg viewBox="0 0 100 100">${icon(p.shape)}</svg>${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for bakers...</p>'}</div></div>`).join('');
     KIT.fitChips($('trays'), '.tray');
     $('start').disabled = players.size < 2;
