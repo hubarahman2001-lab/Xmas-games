@@ -25,7 +25,7 @@
   .jjc small{font-family:inherit;opacity:.7;font-size:.95em}
   .jjtap{display:block;margin-top:4px;font-size:.85em;opacity:.75;animation:jjBlink 1.6s infinite alternate}
   @keyframes jjBump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}} @keyframes jjBlink{to{opacity:.35}}
-  #jjSleigh{position:fixed;top:32vh;left:0;z-index:30;pointer-events:none;display:flex;align-items:center;transform:translateX(105vw);filter:drop-shadow(0 6px 10px #0005)}
+  #jjSleigh{position:fixed;top:6px;left:0;z-index:30;pointer-events:none;display:flex;align-items:center;transform:translateX(105vw);filter:drop-shadow(0 6px 10px #0005)}
   #jjSleigh.fly{animation:jjFly 6s linear forwards} @keyframes jjFly{0%{transform:translateX(105vw)}85%{opacity:1}100%{transform:translateX(31vw);opacity:0}}
   #jjSleigh svg{width:clamp(150px,13vw,230px);height:auto;animation:jjBob 1s ease-in-out infinite alternate} @keyframes jjBob{to{translate:0 -8px}}
   #jjSleigh .rope{width:30px;height:2px;background:#e0a73a;margin:0 -2px}
@@ -64,6 +64,8 @@
     s.querySelector('h4').textContent = c.j ? 'CRACKER JOKE' : 'DID YOU KNOW?';
     s.querySelector('p').textContent = c.j ? c.j[0] : c.f;
     const a = s.querySelector('.a'); a.textContent = c.j ? c.j[1] : ''; a.classList.remove('on');
+    { const q = document.getElementById('qr'), bx = q && q.closest('.plate,.sticker,.ticket,.card'), w = s.offsetWidth || Math.min(440, innerWidth * .4);   // slide the card to whichever side of the join code has more room, so it never covers the code
+      if (bx) { const r = bx.getBoundingClientRect(), x = r.left >= innerWidth - r.right ? r.left - w / 2 - 40 : r.right + w / 2 + 40; s.style.left = Math.max(w / 2 + 8, Math.min(innerWidth - w / 2 - 8, x)) + 'px'; } }
     s.classList.add('on'); if (c.j) signT = setTimeout(() => a.classList.add('on'), 3500);
     signT = setTimeout(() => { s.classList.remove('on'); signT = setTimeout(sign, 5000); }, c.j ? 9000 : 8000);
   }

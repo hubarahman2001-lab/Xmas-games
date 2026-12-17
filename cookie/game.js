@@ -106,12 +106,12 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
     phase = 'result'; let won = null; const smallest = Math.max(1, Math.min(...TEAMS.map(t => size(t.i)).filter(Boolean)));
     TEAMS.forEach(t => {
       const m = [...players.values()].filter(p => p.team === t.i), holders = m.filter(p => p.shape === cur);
-      const gain = holders.length ? holders.reduce((a, p) => a + Math.max(0, p.pts), 0) / holders.length : 0, loss = Math.min(2, m.filter(p => p.pts < 0).length * .5 * smallest / m.length);   // a bigger team is not punished more for having more people
-      const d = Math.round((gain - loss) * 10) / 10; t.score = Math.max(0, Math.round((t.score + d) * 10) / 10);
+      const gain = holders.length ? holders.reduce((a, p) => a + Math.max(0, p.pts), 0) / holders.length : 0, loss = Math.min(2, m.filter(p => p.pts < 0).length * .5 * smallest / Math.max(1, m.length));   // a bigger team is not punished more for having more people
+      const d = Math.round((gain - loss) * 10) / 10; t.score = Number.isFinite(d) ? Math.max(0, Math.round((t.score + d) * 10) / 10) : t.score;
       if (d > 0) { const r = $('r' + t.i); r.classList.remove('jump'); void r.offsetWidth; r.classList.add('jump'); KIT.bump($('s' + t.i)); }
       $('s' + t.i).textContent = t.score; $('r' + t.i).style.left = `calc(12px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`; $('fl' + t.i).style.width = `calc(60px + (100% - 150px) * ${Math.min(1, t.score / GOAL)})`;
       const f = $('f' + t.i); f.innerHTML = d ? `<i class="dot" style="--c:${t.c}"></i><b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' + d : d}</b>` : ''; f.classList.toggle('on', !!d); setTimeout(() => f.classList.remove('on'), 1800);
-      if (t.score >= GOAL && (!won || t.score > won.score)) won = t;
+      if (size(t.i) > 0 && t.score >= GOAL && (!won || t.score > won.score)) won = t;
     });
     if (won && inUse.some(x => !shown.has(x))) won = null;   // nobody wins before every shape in play has come out of the oven once
     timer = KIT.after(1000, won ? end : wait);
@@ -124,7 +124,7 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
     KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('wish'); wait(); });
   }
   function end() {
-    state = 'end'; MUSIC.stop(); SFX.play('win'); const order = [...TEAMS].sort((a, b) => b.score - a.score);
+    state = 'end'; MUSIC.stop(); SFX.play('win'); const rank = t => size(t.i) > 0 ? (t.score || 0) : -1, order = [...TEAMS].sort((a, b) => rank(b) - rank(a));   // a team with nobody left can never place first
     $('winner').innerHTML = `Team <span style="color:${order[0].c}">${order[0].name}</span> wins!`;
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${t.score}</b>${t.name}</div>`).join('');
     const best = [...players.values()].filter(p => p.best).sort((a, b) => a.best - b.best).slice(0, 3);
