@@ -50,7 +50,7 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     .gm-card .gm-b.gold{background:#c8243b;color:#fff;border-color:#9d1d33}.gm-card .gm-b.gold:hover{background:#d8344a}
     .gm-card .gm-b.warn{border-color:#c8243b;color:#a51d33}.gm-card .gm-b.warn.sure{background:#c8243b;color:#fff}
     .gm-card .gm-row{border-bottom-color:#4a2a1c22}.gm-card .gm-row button{border-color:#c8243b;color:#a51d33}.gm-card .gm-row button:hover{background:#c8243b;color:#fff}
-    .gm-card .gm-vid{border:3px solid #b3263a}
+    .gm-card .gm-vid{border:3px solid #b3263a}.gm-hv{position:relative}.gm-play{position:absolute;left:50%;top:50%;width:min(16%,110px);aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 5px 0 #c45d80);transition:transform .14s}.gm-play:hover{transform:translate(-50%,-50%) scale(1.08)}.gm-play svg{width:100%;height:100%;display:block}
     .gm-card>*{position:relative;z-index:1}.gm-card>.gm-deco{position:absolute;inset:0;z-index:0;pointer-events:none}
     .gm-deco>*{position:absolute}.gm-deco svg{overflow:visible;display:block}
     .gm-deco .wt,.gm-deco .wb{left:20px;right:20px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='14'%3E%3Cpath d='M0 7Q17 -2 35 7T70 7' fill='none' stroke='%23d8344a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x}
@@ -184,10 +184,10 @@ const XD = (function () {
     const speakOld = () => { try { hush(); const u = new SpeechSynthesisUtterance([...list.querySelectorAll('li')].map((li, i) => 'Step ' + (i + 1) + '. ' + li.textContent).join(' ')); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
     const showHow = () => {
       main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
-      const vid = o.voice && VD ? `<video class="gm-vid" src="${VD}${o.voice}.mp4" playsinline controls autoplay preload="auto"></video>` : '';
+      const vid = o.voice && VD ? `<video class="gm-vid" src="${VD}${o.voice}.mp4" playsinline controls preload="metadata" poster="${VD}${o.voice}.jpg"></video><button class="gm-play" aria-label="Play the video"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ff9fbb" stroke="#3b1f14" stroke-width="3"/><path d="M26 19l19 13-19 13z" fill="#3b1f14"/></svg></button>` : '';
       const bk = `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`, steps = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`, rb = '<button class="gm-b" data-a="rules">Show the rules</button>';
       list.innerHTML = vid ? `<div class="gm-hw"><div class="gm-hv">${vid}</div><div class="gm-hr">${bk}${rb}<div class="gm-rules">${steps}</div></div></div>` : steps + bk;
-      if (vid) { try { const M = KIT.MUSIC; held = !!(M.on && (M.cur || (M.el && !M.el.paused))); if (held) M.stop(); } catch (_) {} const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
+      if (vid) { const v = list.querySelector('video'), pb = list.querySelector('.gm-play'); v.addEventListener('play', () => { pb.style.display = 'none'; try { const M = KIT.MUSIC; if (!held) held = !!(M.on && (M.cur || (M.el && !M.el.paused))); if (held) M.stop(); } catch (_) {} }); pb.onclick = () => v.play().catch(() => {}); } else say();
     };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
 
