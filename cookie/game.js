@@ -113,7 +113,7 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
       const f = $('f' + t.i); f.innerHTML = d ? `<i class="dot" style="--c:${t.c}"></i><b class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' + d : d}</b>` : ''; f.classList.toggle('on', !!d); setTimeout(() => f.classList.remove('on'), 1800);
       if (size(t.i) > 0 && t.score >= GOAL && (!won || t.score > won.score)) won = t;
     });
-    if (won && inUse.some(x => !shown.has(x))) won = null;   // nobody wins before every shape in play has come out of the oven once
+    if (won && inUse.some(x => !shown.has(x) && [...players.values()].some(p => p.shape === x))) won = null;   // nobody wins before every shape in play has come out of the oven once
     timer = KIT.after(1000, won ? end : wait);
   }
   function banner(t, ms) { const b = $('banner'); b.textContent = t; b.style.fontSize = String(t).length > 5 ? '6.5rem' : ''; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
