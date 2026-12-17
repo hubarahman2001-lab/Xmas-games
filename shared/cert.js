@@ -98,7 +98,9 @@
       const r = document.createElement('div'); r.className = 'cert-row'; r.innerHTML = '<button class="cert-b">Download</button><button class="cert-b alt">Print</button>';
       r.children[0].onclick = () => save(c, a.name + ' ' + a.award); r.children[1].onclick = () => print(c); d.appendChild(r); grid.appendChild(d); });
     if (!list.length) grid.innerHTML = '<p>No winners yet. Play a round first!</p>';
-    ov.querySelector('[data-close]').onclick = () => ov.remove(); ov.querySelector('[data-all]').onclick = () => made.forEach(([a, c], i) => setTimeout(() => save(c, a.name + ' ' + a.award), i * 400));
+    // Esc closes the certificates (before the pause menu sees the key)
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } }, shut = () => { ov.remove(); removeEventListener('keydown', key, true); };
+    addEventListener('keydown', key, true); ov.querySelector('[data-close]').onclick = shut; ov.querySelector('[data-all]').onclick = () => made.forEach(([a, c], i) => setTimeout(() => save(c, a.name + ' ' + a.award), i * 400));
     document.body.appendChild(ov);
   };
 })();

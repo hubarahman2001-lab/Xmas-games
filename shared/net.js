@@ -165,6 +165,10 @@
     J.peer = { destroy: cleanup };
     if (bad) { setTimeout(() => handlers.error && handlers.error({ type: 'noconfig' }), 0); return J; }
     const room = db.ref('rooms/' + code);
+    // The big screen has gone (the game moved on) and this tab is in the background: let go of the connection now, so old tabs don't use up
+    // the free plan's ~100 connections while everyone scans the next game. Coming back to this tab reconnects (keepAwake's nudge).
+    const rest = () => { if (!hostUp && document.visibilityState === 'hidden') { try { db.goOffline(); } catch (_) {} } };
+    document.addEventListener('visibilitychange', rest);
     // (Re)announce this phone. Runs on the first connect and after every reconnect, because the
     // server runs the old "remove me" job when the connection dropped and forgets it afterwards.
     function announce() {
@@ -205,6 +209,7 @@
           closeT = setTimeout(() => handlers.close && handlers.close(), 25000);
           // Big screen gone for 3 minutes (the game moved on): let go of the connection, because Firebase's free plan allows about 100 at once and old tabs count.
           freeT = setTimeout(() => { try { db.goOffline(); } catch (_) {} }, 180000);
+          rest();
         }
       });
     }, () => handlers.error && handlers.error({ type: 'network' }));

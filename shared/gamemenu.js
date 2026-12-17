@@ -91,7 +91,10 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
   K.fitChips = (box, sel) => {
     const run = () => {
       if (!box.offsetParent && getComputedStyle(box).position !== 'fixed') return;
-      const over = () => [...box.querySelectorAll(sel)].some(t => { const c = t.querySelector('.chips'), k = c && c.lastElementChild; return k && k.getBoundingClientRect().bottom > t.getBoundingClientRect().bottom - 3; });
+      const over = () => [...box.querySelectorAll(sel)].some(t => { const c = t.querySelector('.chips'), k = c && c.lastElementChild; if (!k) return false;
+        // layout numbers only (offsets, clientHeight): the cards are tilted and the names drop in with an animation, and both throw off on-screen boxes
+        if (k.offsetParent === c && c.offsetParent === t) return c.offsetTop + k.offsetTop + k.offsetHeight > t.clientHeight - 2;
+        return k.getBoundingClientRect().bottom > t.getBoundingClientRect().bottom - 3; });
       let cs = 1; box.style.setProperty('--cs', 1);
       while (cs > .4 && over()) { cs = Math.round((cs - .03) * 100) / 100; box.style.setProperty('--cs', cs); }
     };
