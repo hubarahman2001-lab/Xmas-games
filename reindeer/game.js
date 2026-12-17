@@ -55,6 +55,7 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
   function add(id, conn, name, bot) {
     const team = [0, 1, 2, 3].sort((a, b) => size(a) - size(b))[0];
     const p = { id, conn, name: String(name || 'Elf').slice(0, 12), team, taps: 0, bot, rate: rand(4, 8) }; players.set(id, p);
+    if (state === 'count' || state === 'race') TEAMS[team].n = (TEAMS[team].n || 0) + 1;   // a late joiner adds to the distance their team must cover, so it stays fair
     hello(p); SFX.play('join'); lobby(); KIT.lobby.set(players.size, p.name);
   }
   // (also sent again to a phone that dropped and came back; live = the race is already running)
@@ -75,8 +76,8 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
 
   // ---------- race ----------
   function tap(p, n) {
-    const t = TEAMS[p.team]; if (t.place || !n) return;
-    p.taps += n; t.p = Math.min(1, t.p + n / (taps() * Math.max(1, t.n || size(p.team)))); t.v += n;
+    const t = TEAMS[p.team]; if (!n) return; p.taps += n;   // every tap until the race ends counts for Fastest fingers (the phone counts them too)
+    if (t.place) return; t.p = Math.min(1, t.p + n / (taps() * Math.max(1, t.n || size(p.team)))); t.v += n;
     if (t.p >= 1) { t.place = ++finished; if (finished === 1) fireworks(); for (let k = 0; k < 40; k++) { const a = rand(0, 7), v = rand(80, 340); dust.push({ x: FINISH + 30, y: laneY(t.i) - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 6), t: 0, life: rand(.6, 1.2), c: k % 2 ? t.c : '#ffe27a' }); } SFX.play(finished === 1 ? 'gold' : 'catch'); if (finished === 1) banner(t.name + ' wins!', 1600); if (finished === 1) KIT.after(2600, end); }
   }
   function fireworks() { for (let k = 0; k < 12; k++) setTimeout(() => { const x = rand(180, 1420), y = rand(70, 260), c = ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a', '#ff8fd8', '#fff'][k % 6]; SFX.play('dab');
@@ -97,7 +98,7 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${[2, 1, 3][k]}</b>${t.name}</div>`).join('');
     $('fingers').innerHTML = '<li class="lilita" style="font-size:1.4rem">Fastest fingers</li>' + top(3).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span>: ${p.taps} taps</li>`).join('');
     $('end').classList.add('on'); players.forEach(p => send(p, { t: 'end', place: order.indexOf(TEAMS[p.team]) + 1, taps: p.taps }));
-    $('certs').onclick = () => KIT.awards([{ award: 'Champion Team', name: 'Team ' + order[0].name, detail: 'Winners of Reindeer Race with ' + [...players.values()].filter(p => (p.team ?? p.t) === order[0].i).length + ' players', tier: 0 }].concat(top(3).filter(p => p.taps).map((p, i) => ({ award: ['Fastest Fingers', 'Silver Hooves', 'Bronze Hooves'][i], name: p.name, detail: `${p.taps} taps for Team ${TEAMS[p.team].name}`, tier: i }))), 'Reindeer Race');
+    $('certs').onclick = () => KIT.awards([{ award: 'Champion Team', name: 'Team ' + order[0].name, detail: 'Winners of Reindeer Race with ' + ((k => k + (k === 1 ? ' player' : ' players'))([...players.values()].filter(p => (p.team ?? p.t) === order[0].i).length)), tier: 0 }].concat(top(3).filter(p => p.taps).map((p, i) => ({ award: ['Fastest Fingers', 'Silver Hooves', 'Bronze Hooves'][i], name: p.name, detail: `${p.taps} taps for Team ${TEAMS[p.team].name}`, tier: i }))), 'Reindeer Race');
     for (let i = 0; i < 150; i++) dust.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(150, 280), r: rand(4, 8), t: 0, life: 4, c: TEAMS[i % 4].c, conf: true });
   }
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);

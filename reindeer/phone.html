@@ -66,7 +66,7 @@ input { width: 100%; font: inherit; font-size: 1.3rem; padding: 9px 14px; border
   const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
   $('code').value = (qs.get('c') || '').toUpperCase(); $('name').value = localStorage.getItem('xmasName') || '';
   let J = null, live = false, pend = 0, mine = 0;
-  setInterval(() => { if (pend && J && live) { J.send({ t: 'tap', n: Math.min(pend, 6) }); pend = 0; } }, 220);
+  setInterval(() => { if (pend && J && live) { const n = Math.min(pend, 6); J.send({ t: 'tap', n }); pend -= n; } }, 220);   // taps over 6 wait for the next send instead of being lost
   const tapBtn = $('tap');
   tapBtn.addEventListener('pointerdown', e => { e.preventDefault(); tapBtn.classList.add('down'); if (!live) return; const r = document.createElement('i'); r.className = 'ring'; tapBtn.appendChild(r); setTimeout(() => r.remove(), 520);  pend++; mine++; $('count').textContent = mine + ' taps'; KIT.buzz(8); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tapBtn.addEventListener(ev, () => tapBtn.classList.remove('down')));
