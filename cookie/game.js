@@ -65,13 +65,15 @@
   for (let i = 0, b = +new URLSearchParams(location.search).get('bots') || 0; i < b; i++) add('bot' + i, null, ['Jingle', 'Pip', 'Tinsel', 'Sprout', 'Clove', 'Fizz', 'Nutmeg', 'Holly'][i % 8] + (i > 7 ? i : ''), true);
 
   // ---------- rounds ----------
+  // what one mistake really costs the team (half a point, a little less in a bigger team so team size stays fair)
+  const loseOf = p => { const sm = Math.max(1, Math.min(...TEAMS.map(t => size(t.i)).filter(Boolean))); return Math.round(.5 * sm / Math.max(1, size(p.team)) * 10) / 10; };
   function tap(p) {
     if (state !== 'play' || KIT.paused || p.tapped || (phase !== 'show' && p.shape === cur)) return; p.tapped = true;
     const ok = phase === 'show' && cur && cur !== 'burnt' && p.shape === cur, rt = (KIT.now() - showAt) / 1000;
     p.pts = ok ? (rt < .8 ? 3 : rt < 1.5 ? 2 : 1) : -1; if (ok && (!p.best || rt < p.best)) p.best = rt;
     // Everyone sees who just scored or lost a point: the player's name in their team colour, on the oven
     { const w = $('window'), n = document.createElement('div'); n.className = 'pop ' + (p.pts > 0 ? 'up' : 'down'); n.style.setProperty('--c', TEAMS[p.team].c);
-      n.style.left = '50%'; n.style.top = (14 + (popN++ % 7) * 11) + '%'; n.innerHTML = esc(p.name) + ' <b>' + (p.pts > 0 ? '+' : '\u2212') + Math.abs(p.pts) + '</b>';
+      n.style.left = '50%'; n.style.top = (14 + (popN++ % 7) * 11) + '%'; n.innerHTML = esc(p.name) + ' <b>' + (p.pts > 0 ? '+' + p.pts : '\u2212' + loseOf(p)) + '</b>';
       const live = w.querySelectorAll('.pop'); if (live.length > 7) { const old = [...live].find(e => e.classList.contains('up')) || live[0]; old.remove(); }
       w.appendChild(n); setTimeout(() => n.remove(), 1700); }
     send(p, { t: 'res', ok, pts: p.pts }); SFX.score(p.pts);
