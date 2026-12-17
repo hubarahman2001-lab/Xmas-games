@@ -68,12 +68,21 @@
     signT = setTimeout(() => { s.classList.remove('on'); signT = setTimeout(sign, 5000); }, c.j ? 9000 : 8000);
   }
   function music() { if (!open || started) return; started = true; KIT.MUSIC.file('amber-lantern', .55); drawCount(); }
+  // If the browser blocks music until someone touches the page, show a small drawn pill so nobody wonders why it is quiet.
+  function hint() {
+    setTimeout(() => {
+      const m = KIT.MUSIC; if (!open || !m.el || !m.el.paused) return;
+      const h = el('<div id="jjTap" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;padding:10px 22px;border-radius:999px;background:#1a2a22e6;border:2px solid #e8c25a;color:#ffe9a8;font:700 clamp(14px,1.4vw,20px) system-ui,sans-serif;pointer-events:none">Tap anywhere for music</div>');
+      document.body.append(h); const off = () => { if (!m.el.paused) { h.remove(); clearInterval(t); } }, t = setInterval(off, 300); setTimeout(() => { h.remove(); clearInterval(t); }, 20000);
+    }, 1500);
+  }
   KIT.lobby = {
     open(netEl) {
       net = netEl; if (open || done) return drawCount(); open = true; // done: a started game never gets the lobby show back
       if (!document.getElementById('jjLobbyCss')) { const st = document.createElement('style'); st.id = 'jjLobbyCss'; st.textContent = css; document.head.appendChild(st); }
       document.body.append(el(`<div id="jjSleigh">${SLEIGH}<i class="rope"></i><span class="ban"></span></div>`), el(`<div id="jjSign"><div class="str"><i></i><i></i></div><div class="card">${BOW.replace('<svg', '<svg class="bow"')}<h4></h4><p></p><div class="a"></div></div></div>`));
       addEventListener('pointerdown', music, { once: true }); addEventListener('keydown', music, { once: true });
+      music(); hint(); // try to start at once; if the browser blocks it, the first tap or key press starts it (revive in kit.js retries every second)
       drawCount(); signT = setTimeout(sign, 2500);
     },
     set(n, name) { const up = n > count; count = n; drawCount(up); if (name && open) { queue.push(KIT.esc(name)); fly(); } },
