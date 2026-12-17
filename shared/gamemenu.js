@@ -71,11 +71,11 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     .gm-card .gm-b.warn{background:#fff0ee;color:#a51d33;box-shadow:0 5px 0 #e3a5a5}.gm-card .gm-b.warn.sure{background:#c8243b;color:#fff;box-shadow:0 5px 0 #8a1526}
     .gm-rules{display:none}.gm-hw.open .gm-rules{display:block}
     /* How to play on a wide screen: the whole card is a painted Christmas picture frame (shared/img/xmas-frame.jpg); text sits in its empty middle. Sizes scale with --W so it looks the same on any screen. */
-    @media(min-width:821px){.gm-card.wide:has(.gm-hw){--W:min(98vw,calc(98vh*1.7778),1800px);width:var(--W);aspect-ratio:16/9;max-height:none;overflow:hidden;box-sizing:border-box;padding:calc(var(--W)*.152) calc(var(--W)*.17) calc(var(--W)*.03) calc(var(--W)*.145);border-radius:10px;background:#fbf3df url(${VB.replace(/voice\/$/, "img/xmas-frame.jpg")}) center/100% 100% no-repeat;box-shadow:0 20px 60px #000b}
+    @media(min-width:821px){.gm-card.wide:has(.gm-hw){--W:min(98vw,calc(98vh*1.7778),1800px);width:var(--W);aspect-ratio:16/9;max-height:none;overflow:hidden;box-sizing:border-box;padding:calc(var(--W)*.142) calc(var(--W)*.15) calc(var(--W)*.04) calc(var(--W)*.105);border-radius:10px;background:#fbf3df url(${VB.replace(/voice\/$/, "img/xmas-frame.jpg")}) center/100% 100% no-repeat;box-shadow:0 20px 60px #000b}
     .gm-card.wide:has(.gm-hw) .gm-deco,.gm-card.wide:has(.gm-hw) h2,.gm-card.wide:has(.gm-hw)>p{display:none}
-    .gm-card.wide:has(.gm-hw) .gm-hw{grid-template-columns:42fr 26fr;column-gap:calc(var(--W)*.03);align-items:center}.gm-card.wide:has(.gm-hw) .gm-hw.open{grid-template-columns:37fr 31fr;align-items:start}
-    .gm-card.wide:has(.gm-hw) .gm-hr .gm-howbody{font-size:calc(var(--W)*.0113);line-height:1.25;margin:calc(var(--W)*.003) 0}
-    .gm-card.wide:has(.gm-hw) .gm-howbody li{margin:0 0 calc(var(--W)*.0015)}.gm-card.wide:has(.gm-hw) .gm-hv{width:88%}.gm-card.wide:has(.gm-hw) .gm-hw.open .gm-hr .gm-b{font-size:calc(var(--W)*.0135);padding:calc(var(--W)*.0055) 8px;margin-top:calc(var(--W)*.006)}
+    .gm-card.wide:has(.gm-hw) .gm-hw{grid-template-columns:56fr 26fr;column-gap:calc(var(--W)*.03);align-items:center}.gm-card.wide:has(.gm-hw) .gm-hw.open{grid-template-columns:50fr 38fr;align-items:start}
+    .gm-card.wide:has(.gm-hw) .gm-hr .gm-howbody{font-size:calc(var(--W)*.0128);line-height:1.26;margin:calc(var(--W)*.003) 0}
+    .gm-card.wide:has(.gm-hw) .gm-howbody li{margin:0 0 calc(var(--W)*.0015)}.gm-card.wide:has(.gm-hw) .gm-hv{width:90%;justify-self:end}.gm-card.wide:has(.gm-hw) .gm-hw.open .gm-hr .gm-b{font-size:calc(var(--W)*.0155);padding:calc(var(--W)*.0065) 8px;margin-top:calc(var(--W)*.007)}
     .gm-card.wide:has(.gm-hw) .gm-hr .gm-b{font-size:calc(var(--W)*.0158);padding:calc(var(--W)*.0085) 8px;margin-top:calc(var(--W)*.011);border-radius:999px}}
     @media(min-width:521px){.gm-card:not(.wide){padding-bottom:112px}.gm-card:not(.wide) .gm-deco .cl{width:130px}.gm-card:not(.wide) .gm-deco .cr{width:104px}}
     @media(max-width:820px){.gm-card.wide .gm-deco .cl,.gm-card.wide .gm-deco .cr,.gm-card.wide .gm-deco .st{display:none}.gm-card.wide{padding-bottom:30px}}
