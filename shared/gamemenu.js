@@ -39,8 +39,8 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     .gm-b.warn{border-color:#ff8fa3;color:#ffb3c0}.gm-b.warn.sure{background:#c8243b;color:#fff;border-color:#c8243b}
     .gm-list{max-height:38vh;overflow:auto;text-align:left}.gm-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff22;font-weight:800}.gm-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .gm-row button{border:2px solid #ff8fa3;background:transparent;color:#ffb3c0;border-radius:10px;padding:6px 12px;font:800 .9rem Jakarta,system-ui,sans-serif;cursor:pointer}.gm-row button:hover{background:#c8243b;color:#fff}.gm-empty{opacity:.7;padding:10px 4px}
-    .gm-howbtn{position:fixed;bottom:18px;right:222px;z-index:9;padding:12px 22px;border-radius:999px;border:3px solid #f2c14e;background:#17463a;color:#fff;font:800 1.2rem/1 Jakarta,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #0b2a1f}.gm-howbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0b2a1f}
-    .gm-card.wide{max-height:94vh;overflow-y:auto}.gm-card.wide .gm-list{max-height:none;overflow:visible}.gm-vid{display:block;width:100%;max-height:36vh;border-radius:14px;background:#0d3328;margin:0 0 .8rem;border:3px solid #f2c14e}.gm-howbody{font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.45;text-align:left}.gm-howbody ol{margin:0 0 6px;padding-left:1.4em}.gm-howbody li{margin:0 0 .55em}
+    .gm-howbtn{position:fixed;bottom:18px;right:222px;z-index:9;height:54px;display:flex;align-items:center;gap:10px;padding:0 22px 0 12px;border-radius:999px;border:3px solid #f2c14e;background:#17463a;color:#fff;font:800 1.2rem/1 Jakarta,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #0b2a1f}.gm-howbtn svg{width:30px;height:30px;flex:none}.gm-howbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0b2a1f}
+    .gm-card.wide{max-height:94vh;overflow-y:auto}.gm-card.wide:has(.gm-hw){width:min(1120px,94vw)}.gm-card.wide .gm-b.warn{display:none}.gm-hw{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}.gm-hv .gm-vid{width:100%;max-height:none;aspect-ratio:16/9;margin:0;object-fit:contain}.gm-hr .gm-howbody{font-size:clamp(1rem,1.25vw,1.2rem);margin:.6rem 0}.gm-hr .gm-b{margin-top:8px}@media(max-width:820px){.gm-hw{grid-template-columns:1fr}.gm-card.wide:has(.gm-hw){width:min(420px,92vw)}}.gm-card.wide .gm-list{max-height:none;overflow:visible}.gm-vid{display:block;width:100%;max-height:36vh;border-radius:14px;background:#0d3328;margin:0 0 .8rem;border:3px solid #f2c14e}.gm-howbody{font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.45;text-align:left}.gm-howbody ol{margin:0 0 6px;padding-left:1.4em}.gm-howbody li{margin:0 0 .55em}
     .gm-card.wide{width:min(760px,92vw)}
     .gm-ph{position:fixed;inset:0;z-index:999;display:none;place-items:center;align-content:center;gap:6px;background:#050b14ee;color:#fff;text-align:center;font-family:Jakarta,system-ui,sans-serif;padding:24px;touch-action:none}
     .gm-ph.on{display:grid}.gm-ph b{font-size:2.2rem;color:#f2c14e}.gm-ph span{opacity:.85;font-size:1.05rem}
@@ -123,14 +123,15 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     const showHow = () => {
       main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
       const vid = o.voice && VD ? `<video class="gm-vid" src="${VD}${o.voice}.mp4" playsinline controls autoplay preload="auto"></video>` : '';
-      list.innerHTML = vid + `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button><div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`;
+      const bk = `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`, steps = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`;
+      list.innerHTML = vid ? `<div class="gm-hw"><div class="gm-hv">${vid}</div><div class="gm-hr">${bk}${steps}</div></div>` : steps + bk;
       if (vid) { try { const M = KIT.MUSIC; held = !!(M.on && M.el && !M.el.paused); if (held) M.stop(); } catch (_) {} const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
     };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
 
     btn.onclick = open;
     if (o.howTo) {   // a big "How to play" button while waiting in the lobby; Back returns to the lobby
-      const hb = document.createElement('button'); hb.className = 'gm-howbtn'; hb.textContent = '? How to play'; hb.style.display = 'none'; document.body.appendChild(hb);
+      const hb = document.createElement('button'); hb.className = 'gm-howbtn'; hb.innerHTML = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#f2c14e"/><path d="M11.5 12.5a4.5 4.5 0 119 0c0 3-4.5 3.4-4.5 6.5" fill="none" stroke="#17463a" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="24" r="2.1" fill="#17463a"/></svg>How to play'; hb.style.display = 'none'; document.body.appendChild(hb);
       hb.onclick = () => { open(); howFromMenu = false; showHow(); };
       setInterval(() => { hb.style.display = o.state() === 'idle' && !ov.classList.contains('on') ? '' : 'none'; }, 400);
     }
