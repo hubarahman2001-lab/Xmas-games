@@ -83,7 +83,7 @@
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.style.fontSize = String(txt).length > 4 ? '6.5rem' : ''; b.style.whiteSpace = 'nowrap'; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
     KIT.track('reindeer-race'); SFX.unlock(); KIT.clearAfter(); state = 'count'; finished = 0; raceT = 0; stretch = false;
-    TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; t.n = size(t.i); });   // track length fixed at the start, so someone joining or leaving mid-race changes nothing players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
+    TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; t.n = size(t.i); t.top = []; });   // track length fixed at the start, so someone joining or leaving mid-race changes nothing players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
     $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('wish'); });
@@ -109,7 +109,7 @@
       raceT += dt;
       players.forEach(p => { if (p.bot && Math.random() < p.rate * dt) tap(p, 1); });
       if (!stretch && !finished && TEAMS.some(t => t.p > .75)) { stretch = true; banner('Final stretch!', 1400); SFX.play('dab'); }
-      if ((posT -= dt) < 0) { posT = .25; $('top').innerHTML = top(5).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span><span>${p.taps}</span></li>`).join('');
+      if ((posT -= dt) < 0) { posT = .25; TEAMS.forEach(t => t.top = [...players.values()].filter(p => p.team === t.i && p.taps).sort((a, b) => b.taps - a.taps).slice(0, 3).map(p => ({ name: p.name, taps: p.taps }))); $('top').innerHTML = top(5).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span><span>${p.taps}</span></li>`).join('');
         const rank = [...TEAMS].sort((a, b) => b.p - a.p); players.forEach(p => { const r = rank.indexOf(TEAMS[p.team]) + 1; if (p.rank !== r) { p.rank = r; send(p, { t: 'pos', r }); } }); }
     }
     let avg = 0; TEAMS.forEach(t => { t.speed = (t.speed || 0) * Math.exp(-dt * 3) + t.v * (1 - Math.exp(-dt * 3)) / Math.max(dt, .001) * .5 / Math.max(1, size(t.i)); t.v = 0; avg += t.speed / 4;
@@ -156,6 +156,10 @@
     g.fillStyle = '#2a1748e6'; g.beginPath(); g.roundRect(8, y - 44, lw, 84, 16); g.fill(); g.fillStyle = t.c; g.beginPath(); g.roundRect(8, y - 44, 10, 84, [16, 0, 0, 16]); g.fill();
     g.fillStyle = '#fff'; g.fillText(t.name, 30, y - 8);
     g.font = '800 22px Jakarta, sans-serif'; g.fillStyle = '#ffd2a6'; g.fillText(size(t.i) + ' players', 30, y + 26);
+    // the team's three best tappers trail behind the sleigh, with their tap counts
+    if (t.top && t.top.length) { g.font = '800 24px Jakarta, sans-serif'; g.textAlign = 'right'; const wd = Math.max(...t.top.map(p => g.measureText(p.name + '   ' + p.taps).width)) + 16, rx = x - 178;
+      if (rx - wd > lw + 22) t.top.forEach((p, k) => { const ty = y - 18 + k * 30; g.globalAlpha = k ? .85 : 1; g.fillStyle = '#2a1748cc'; g.beginPath(); g.roundRect(rx - wd - 14, ty - 22, wd + 24, 28, 14); g.fill();
+        g.fillStyle = t.c; g.beginPath(); g.arc(rx - wd - 2, ty - 8, 5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(p.name, rx - wd + 8, ty); g.fillStyle = '#ffd2a6'; g.textAlign = 'right'; g.fillText(String(p.taps), rx + 2, ty); }); g.globalAlpha = 1; }
     if (t === leader()) crown(x + 62, y - 122 + Math.sin(T * 6) * 5 - bob);
     if (t.place) { g.font = '400 30px Lilita'; g.fillStyle = t.c; g.textAlign = 'center'; g.fillText(['', '1st', '2nd', '3rd', '4th'][t.place], FINISH + 120, y + 10); }
   }
