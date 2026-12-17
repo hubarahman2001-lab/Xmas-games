@@ -4,7 +4,7 @@
 //  - KIT.paused is true while a game is paused. Game loops feed dt = 0 and ignore phone input while it is true.
 //  - KIT.after(ms, fn) is setTimeout that stops counting while paused (used for countdowns and rounds). KIT.now() is the same for performance.now().
 //  - Phones call KIT.phonePause(true/false) to show or hide the "Paused" cover.
-const VB = (document.currentScript ? document.currentScript.src : '').replace(/gamemenu\.js.*$/, 'voice/');
+const VB = (document.currentScript ? document.currentScript.src : '').replace(/gamemenu\.js.*$/, 'voice/'), VD = VB.replace(/shared\/voice\/$/, 'video/');
 (() => {
   const K = window.KIT; if (!K) return;
   K.paused = false;
@@ -37,10 +37,10 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     .gm-b:hover{background:#ffffff18}.gm-b:active{transform:scale(.97)}
     .gm-b.gold{background:#f2c14e;color:#3a2408}.gm-b.gold:hover{background:#ffd56b}
     .gm-b.warn{border-color:#ff8fa3;color:#ffb3c0}.gm-b.warn.sure{background:#c8243b;color:#fff;border-color:#c8243b}
-    .gm-list{max-height:52vh;overflow:auto;text-align:left}.gm-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff22;font-weight:800}.gm-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .gm-list{max-height:38vh;overflow:auto;text-align:left}.gm-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ffffff22;font-weight:800}.gm-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .gm-row button{border:2px solid #ff8fa3;background:transparent;color:#ffb3c0;border-radius:10px;padding:6px 12px;font:800 .9rem Jakarta,system-ui,sans-serif;cursor:pointer}.gm-row button:hover{background:#c8243b;color:#fff}.gm-empty{opacity:.7;padding:10px 4px}
     .gm-howbtn{position:fixed;bottom:18px;right:222px;z-index:9;padding:12px 22px;border-radius:999px;border:3px solid #f2c14e;background:#17463a;color:#fff;font:800 1.2rem/1 Jakarta,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #0b2a1f}.gm-howbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #0b2a1f}
-    .gm-howbody{font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.45;text-align:left}.gm-howbody ol{margin:0 0 6px;padding-left:1.4em}.gm-howbody li{margin:0 0 .55em}
+    .gm-card.wide{max-height:94vh;overflow-y:auto}.gm-card.wide .gm-list{max-height:none;overflow:visible}.gm-vid{display:block;width:100%;max-height:36vh;border-radius:14px;background:#0d3328;margin:0 0 .8rem;border:3px solid #f2c14e}.gm-howbody{font-size:clamp(1.15rem,1.7vw,1.6rem);line-height:1.45;text-align:left}.gm-howbody ol{margin:0 0 6px;padding-left:1.4em}.gm-howbody li{margin:0 0 .55em}
     .gm-card.wide{width:min(760px,92vw)}
     .gm-ph{position:fixed;inset:0;z-index:999;display:none;place-items:center;align-content:center;gap:6px;background:#050b14ee;color:#fff;text-align:center;font-family:Jakarta,system-ui,sans-serif;padding:24px;touch-action:none}
     .gm-ph.on{display:grid}.gm-ph b{font-size:2.2rem;color:#f2c14e}.gm-ph span{opacity:.85;font-size:1.05rem}
@@ -116,13 +116,14 @@ const VB = (document.currentScript ? document.currentScript.src : '').replace(/g
     let howFromMenu = true;
     // Read the steps out loud with the computer's own voice (free, built in, no files). Starts by itself when the screen opens.
     let au = null;
-    const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} try { if (au) { au.pause(); au.currentTime = 0; } } catch (_) {} };
+    const hush = () => { try { speechSynthesis.cancel(); } catch (_) {} try { const v = list.querySelector('video'); if (v) v.pause(); } catch (_) {} try { if (au) { au.pause(); au.currentTime = 0; } } catch (_) {} };
     const say = () => { if (o.voice && VB) { hush(); try { au = au || new Audio(VB + o.voice + '.mp3'); au.play().catch(() => speakOld()); } catch (_) { speakOld(); } return; } speakOld(); };
     const speakOld = () => { try { hush(); const u = new SpeechSynthesisUtterance([...list.querySelectorAll('li')].map((li, i) => 'Step ' + (i + 1) + '. ' + li.textContent).join(' ')); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); } catch (_) {} };
     const showHow = () => {
       main.style.display = 'none'; list.style.display = ''; $('h2').textContent = 'How to play'; $('p').textContent = ''; ov.querySelector('.gm-card').classList.add('wide');
-      list.innerHTML = `<div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button><button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button>`;
-      say();
+      const vid = o.voice && VD ? `<video class="gm-vid" src="${VD}${o.voice}.mp4" playsinline controls autoplay preload="auto"></video>` : '';
+      list.innerHTML = vid + `<button class="gm-b gold" data-a="howback">${howFromMenu ? 'Back' : 'Back to the lobby'}</button><div class="gm-howbody">${o.howTo}</div><button class="gm-b" data-a="speak">Read it out loud</button>`;
+      if (vid) { const v = list.querySelector('video'); v.play().catch(() => {}); } else say();
     };
     const resetExit = () => { clearTimeout(sure); exitB.classList.remove('sure'); exitB.textContent = 'Exit to all games'; };
 
