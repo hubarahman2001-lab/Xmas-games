@@ -121,3 +121,5 @@ Phones drop off wifi all the time (screen locks, wifi blips). Firebase's "remove
 - Every tap moves the team's reindeer by 1 divided by (taps needed per player x players on the team).
 - Taps needed per player = 150, plus 6 for every 4 players in the room (60 players: 240). The team size is fixed when the race starts.
 - The first reindeer to the finish wins. Each team's three best tappers trail behind its sleigh.
+
+- **How to play videos** (`video/cookie.mp4`, `video/reindeer.mp4`): voice by a free offline text-to-speech, very quiet music-box Silent Night underneath, and karaoke captions with a bouncing snowflake. Captions are timed with Whisper (tiny model). Re-made on 17 Dec to match the new lobby, points and fair-shapes rules.
