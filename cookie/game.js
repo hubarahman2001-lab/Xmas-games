@@ -74,7 +74,7 @@
       n.style.left = '50%'; n.style.top = (14 + (popN++ % 7) * 11) + '%'; n.innerHTML = esc(p.name) + ' <b>' + (p.pts > 0 ? '+' : '\u2212') + Math.abs(p.pts) + '</b>';
       const live = w.querySelectorAll('.pop'); if (live.length > 7) { const old = [...live].find(e => e.classList.contains('up')) || live[0]; old.remove(); }
       w.appendChild(n); setTimeout(() => n.remove(), 1700); }
-    send(p, { t: 'res', ok, pts: p.pts }); SFX.play(ok ? 'catch' : 'coal');
+    send(p, { t: 'res', ok, pts: p.pts }); SFX.score(p.pts);
   }
   function pick() {
     // A shuffled bag of the shapes in play: each one comes out once before any repeats, so nobody's shape is skipped.

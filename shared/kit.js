@@ -27,6 +27,15 @@
   const SFX = {
     unlock() { try { ctx().resume(); } catch (_) {} },
     set mute(v) { muted = v; }, get mute() { return muted; },
+    // A score sound for one player's tap: the more points, the higher the ting. A lost point is a low falling zing.
+    score(pts) {
+      if (muted) return; const n = performance.now(); if (n - (this._sc || 0) < 70) return; this._sc = n;
+      try {
+        if (pts <= 0) { tone(620, 0, .28, 'sawtooth', .07, -480); tone(310, 0, .28, 'square', .03, -220); return; }
+        const f = pts >= 3 ? 2349 : pts === 2 ? 1760 : 1319;   // D7, A6, E6
+        tone(f, 0, .5, 'sine', .1); tone(f * 2.01, 0, .25, 'sine', .04); if (pts >= 3) tone(f * 1.5, .07, .4, 'sine', .06);
+      } catch (_) {}
+    },
     play(name) {
       if (muted) return;
       if (BUF[name]) { try { const a = ctx(), src = a.createBufferSource(), g = a.createGain(); src.buffer = BUF[name]; g.gain.value = SFX_VOL[name]; src.connect(g).connect(a.destination); src.start(); return; } catch (_) {} }
