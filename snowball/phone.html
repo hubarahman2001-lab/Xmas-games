@@ -96,7 +96,7 @@ body.hit #pad { animation: shake .4s; background: #ffd9de; } @keyframes shake { 
           if (typeof d.ammo === 'number') ammo = d.ammo; drawAmmo(); setTimeout(size, 50);
           if (d.state === 'play') { live = true; $('status').textContent = ''; }     // reconnected in the middle of a round
         }
-        if (d.t === 'go') { $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = ''; }, 2700); }
+        if (d.t === 'go') { live = false; $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = ''; }, 2700); }
         if (d.t === 'ammo') { ammo = d.n; drawAmmo(); }
         if (d.t === 'hit') { KIT.buzz([80, 40, 120]); document.body.classList.add('hit'); setTimeout(() => document.body.classList.remove('hit'), 450); }
         if (d.t === 'got') KIT.buzz(30);

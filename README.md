@@ -61,6 +61,15 @@ The big screen asks the browser not to sleep while a game is open (the four phon
 - **Who is reconnecting:** the big screen names the phones that dropped ("Ann and Bob are reconnecting...", or "Ann, Bob, Cy and 2 others..." for more). A phone that loses its connection dims and says "Reconnecting..." in big type, so the person knows to wait and keep the page open.
 - **Certificates:** fixed the layout in Snowball Fight, Reindeer Race and Gift Grab (the page-wide canvas style was stretching them), and the 1st/2nd/3rd label now sits on a dark pill so it is easy to read.
 
+## Snowball Fight fixes (18 Dec, after a 50-phone test)
+
+- Snowballs still in the air when the time runs out no longer score after the winner is shown.
+- Someone who joins during the 3-2-1 countdown can throw as soon as the round starts (before, they were stuck on "Wait for the start" for the whole round).
+- A phone that reconnects on the results screen shows its team's real result (before, it always said "A draw!").
+- The clock shows 90 during the countdown of every round, not 0 from the last one.
+- With many players, the lobby names shrink to fit, so the Start the fight button stays on screen on a laptop (before, 50 names pushed it off a 1366x768 screen).
+- The lobby line says "slide the joystick", which matches the phone.
+
 ## Winner certificates
 
 Every winner screen has a **Certificates** button. It makes certificates for the top players, which you can download as a PNG or print on landscape A4. Each one has the award, the player's name and score, a gold, silver or bronze seal, and the party date (the day it's made). The awards are:

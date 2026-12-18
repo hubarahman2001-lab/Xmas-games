@@ -62,12 +62,14 @@ window.KIT_LOBBY_SONG = 'carol'; // lobby music = this game's own carol
     const p = { id, conn, name: (name || 'Elf').slice(0, 12), team, mv: 0, fw: 0, ammo: 3, regen: 0, stun: 0, throwT: 0, hits: 0, bot, cool: rand(1, 3), bob: rand(0, 6) };
     players.set(id, p); place(p); lobbyList(); SFX.play('join'); KIT.lobby.set(players.size, p.name);
     send(p, { t: 'hello', team, name: TEAMS[team].name, color: TEAMS[team].c, ammo: p.ammo, state });
+    if (state === 'count') send(p, { t: 'go' }); if (KIT.paused) send(p, { t: 'pause', on: true });   // joined during the 3-2-1 or a pause: same messages everyone else got
   }
   const send = (p, m) => p.conn && net && net.send(p.conn, m);
   function lobbyList() {
     [0, 1].forEach(t => { const list = [...players.values()].filter(p => p.team === t);
       $(t ? 'cF' : 'cH').innerHTML = list.map(p => `<span class="chip">${esc(p.name)}</span>`).join('') || '<p class="wait">Waiting for players...</p>'; $(t ? 'nF' : 'nH').textContent = list.length; });
     $('start').disabled = !(teamCount(0) && teamCount(1));
+    KIT.fitChips($('lobby'), '.team');   // names shrink so 50 players still leave the Start button on screen
   }
 
   // ---------- network ----------
@@ -90,7 +92,7 @@ window.KIT_LOBBY_SONG = 'carol'; // lobby music = this game's own carol
   function resync(p) {
     send(p, { t: 'hello', team: p.team, name: TEAMS[p.team].name, color: TEAMS[p.team].c, ammo: p.ammo, state });
     if (state === 'count') send(p, { t: 'go' });
-    if (state === 'end') send(p, { t: 'end', win: false, draw: true });
+    if (state === 'end') send(p, { t: 'end', win: won === p.team, draw: won < 0 });
     if (KIT.paused) send(p, { t: 'pause', on: true });
   }
   const bots = +new URLSearchParams(location.search).get('bots') || 0;
@@ -121,15 +123,17 @@ window.KIT_LOBBY_SONG = 'carol'; // lobby music = this game's own carol
   function splat(x, y, n = 10, c = '#ffffff') { for (let i = 0; i < n; i++) { const a = rand(0, 7), s = rand(60, 260); fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rand(3, 8), life: rand(.35, .7), t: 0, c }); } }
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() { KIT.track('snowball-round');
-    SFX.unlock(); state = 'count'; score = [0, 0]; timeLeft = ROUND; balls.length = 0; $('lobby').classList.add('off'); $('end').classList.remove('on'); $('hud').classList.add('on'); $('clock').classList.remove('hurry');
+    SFX.unlock(); state = 'count'; score = [0, 0]; timeLeft = ROUND; balls.length = 0; $('lobby').classList.add('off'); $('end').classList.remove('on'); $('hud').classList.add('on'); $('clock').classList.remove('hurry'); $('clock').textContent = ROUND;
     players.forEach(p => { p.hits = 0; p.ammo = 3; p.stun = 0; place(p); send(p, { t: 'go' }); send(p, { t: 'ammo', n: 3 }); });
     mounds.forEach(m => { m.hp = 6; m.re = 0; }); updateHud();
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('THROW!', 800); state = 'play'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('carol'); });
   }
+  let won = -1;   // the last round's winner (-1 = draw), for phones that rejoin on the results screen
   function finish() {
     state = 'end'; MUSIC.stop(); SFX.play('win'); $('clock').classList.remove('hurry');
-    const w = score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1;
+    balls.length = 0;   // snowballs still in the air at the whistle don't count
+    const w = score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1; won = w;
     $('winner').innerHTML = w < 0 ? 'It\'s a draw!' : `<span style="color:${TEAMS[w].c}">${TEAMS[w].name}</span> win!`;
     $('mvp').innerHTML = '<li><b>Top throwers</b><b>Hits</b></li>' + [...players.values()].sort((a, b) => b.hits - a.hits).slice(0, 5)
       .map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span><span>${p.hits}</span></li>`).join('');

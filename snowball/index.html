@@ -27,7 +27,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 .btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink), inset 0 3px 0 #ffffff66; }
 .btn:disabled { filter: grayscale(.7) opacity(.6); cursor: default; }
 .icon-btn { position: fixed; right: 18px; bottom: 18px; z-index: 9; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink); cursor: pointer; display: grid; place-items: center; }
-#lobby { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 28px; padding: 36px 48px; z-index: 5;
+#lobby { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(320px, 420px) 1fr; grid-template-rows: minmax(0, 1fr); gap: 28px; padding: 36px 48px; z-index: 5;
   background: radial-gradient(90% 70% at 30% 20%, #ffffffee, #e4f3ffcc 60%, #cfe8fbaa); transition: opacity .4s var(--ease); }
 #lobby.off { opacity: 0; pointer-events: none; }
 h1 { margin: 0; font-size: clamp(3rem, 6vw, 5.4rem); line-height: .9; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 0 6px 0 var(--ink); }
@@ -43,7 +43,7 @@ h1 small { display: block; font-size: .32em; -webkit-text-stroke: 0; color: var(
 .team h2 b { font-size: 1.2rem; opacity: .7; }
 .team.holly h2 { color: var(--holly); } .team.frost h2 { color: var(--frost); }
 .chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; min-height: 60px; align-content: flex-start; align-items: flex-start; }
-.teams { min-height: 44vh; align-content: stretch; } .team { position: relative; } .team::after { content: ""; position: absolute; left: 15%; right: 15%; bottom: 0; height: 60%; background: var(--tc); opacity: .14; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2266%22%20r%3D%2224%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%2215%22/%3E%3Cpath%20d%3D%22M34%2026q4-26%2034-20l14%2016-8%204-6-4z%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2224%22%20r%3D%226%22/%3E%3C/svg%3E") center bottom / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2266%22%20r%3D%2224%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%2215%22/%3E%3Cpath%20d%3D%22M34%2026q4-26%2034-20l14%2016-8%204-6-4z%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2224%22%20r%3D%226%22/%3E%3C/svg%3E") center bottom / contain no-repeat; pointer-events: none; }
+.teams { min-height: 44vh; align-content: stretch; grid-template-rows: minmax(0, 1fr); } .team { position: relative; padding-bottom: 6px; }   /* a little room under the last name, so the fit check can tell 'just fits' from 'too many' */ .team::after { content: ""; position: absolute; left: 15%; right: 15%; bottom: 0; height: 60%; background: var(--tc); opacity: .14; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2266%22%20r%3D%2224%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%2215%22/%3E%3Cpath%20d%3D%22M34%2026q4-26%2034-20l14%2016-8%204-6-4z%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2224%22%20r%3D%226%22/%3E%3C/svg%3E") center bottom / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2266%22%20r%3D%2224%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%2215%22/%3E%3Cpath%20d%3D%22M34%2026q4-26%2034-20l14%2016-8%204-6-4z%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2224%22%20r%3D%226%22/%3E%3C/svg%3E") center bottom / contain no-repeat; pointer-events: none; }
 .team.holly { --tc: var(--holly); } .team.frost { --tc: var(--frost); }
 .wait { margin: 4px 0 0; font-weight: 700; opacity: .45; animation: breathe 1.6s infinite alternate; } @keyframes breathe { to { opacity: .15; } }
 .chip { padding: 2px 12px; border-radius: 999px; font-weight: 700; color: #fff; border: 2px solid var(--ink); animation: pop .35s var(--ease); }
@@ -51,7 +51,7 @@ h1 small { display: block; font-size: .32em; -webkit-text-stroke: 0; color: var(
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
 .go { grid-column: 1 / -1; display: flex; gap: 18px; align-items: center; }
 .go p { margin: 0; font-weight: 700; font-size: 1.1rem; }
-.right { display: grid; gap: 20px; align-content: start; }
+.right { display: grid; gap: 20px; align-content: start; grid-template-rows: minmax(0, auto) auto; min-height: 0; }
 #hud { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 14px; z-index: 4; }
 #hud.on { display: flex; }
 .score { min-width: 160px; padding: 4px 18px; border-radius: 18px; border: 3px solid var(--ink); color: #fff; font-weight: 800; font-size: 2.4rem; text-align: center; box-shadow: 0 5px 0 var(--ink); line-height: 1.1; }
@@ -73,7 +73,7 @@ h1 small { display: block; font-size: .32em; -webkit-text-stroke: 0; color: var(
 </style>
 <style id="bigscreen">
 /* Bigger text so it reads from the back of the room */
-.chip{font-size:clamp(1.15rem,1.7vw,2rem);padding:4px 16px}.team h2{font-size:clamp(2rem,3.2vw,3.4rem)}.team h2 b{font-size:clamp(1.2rem,1.9vw,2.1rem)}.wait{font-size:clamp(1.15rem,1.6vw,1.9rem)}.small{font-size:clamp(1.05rem,1.4vw,1.6rem)}h1 small{font-size:clamp(1.15rem,1.8vw,2rem)}.score small{font-size:clamp(1.1rem,1.5vw,1.6rem)}
+.chip{font-size:calc(clamp(1.15rem,1.7vw,2rem)*var(--cs,1));padding:4px 16px}.team h2{font-size:clamp(2rem,3.2vw,3.4rem)}.team h2 b{font-size:clamp(1.2rem,1.9vw,2.1rem)}.wait{font-size:clamp(1.15rem,1.6vw,1.9rem)}.small{font-size:clamp(1.05rem,1.4vw,1.6rem)}h1 small{font-size:clamp(1.15rem,1.8vw,2rem)}.score small{font-size:clamp(1.1rem,1.5vw,1.6rem)}
 </style>
 </head>
 <body>
@@ -95,7 +95,7 @@ h1 small { display: block; font-size: .32em; -webkit-text-stroke: 0; color: var(
     </div>
     <div class="card go">
       <button id="start" class="btn" disabled>Start the fight</button>
-      <p>On your phone: pull back and let go to throw. Hold the arrows to roam your half. Each hit scores a point for your team. 90 seconds.</p>
+      <p>On your phone: pull back and let go to throw. Slide the joystick to roam your half. Each hit scores a point for your team. 90 seconds.</p>
     </div>
   </div>
 </section>
