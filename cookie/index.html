@@ -103,6 +103,33 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
 .icon-btn.home { right: 84px; text-decoration: none; }
 .go p { padding-right: 150px; }
 /* visual polish only */ .tray { filter: drop-shadow(0 10px 16px #0007); } .chip { filter: drop-shadow(0 2px 3px #0005); } #lobby h1 { filter: drop-shadow(0 0 22px #ffb84d66); }
+/* rounds: running total on each round's card, and the End game screen with every round */
+.rlbl { margin: 0 0 6px; font-size: 1.25rem; font-weight: 600; color: #a8692c; }
+.totals { margin: 0 0 18px; font-size: 1.15rem; font-weight: 600; }
+#final { place-items: center; background: #3b2418cc; z-index: 5; }
+.fin { display: flex; flex-direction: column; max-height: calc(100vh - 90px); max-width: calc(100vw - 32px); padding: 24px 34px; }
+.fin h2 { font-size: 3rem; }
+.fsub { margin: 6px 0 0; font-size: 1.15rem; font-weight: 600; color: #a8692c; }
+.fgrid { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 30px; margin-top: 16px; min-height: 0; }
+.fleft { display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 16px; }
+.fleft .podium { margin: 0; }
+.fright { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 380px; }
+.pwrap { overflow: auto; scrollbar-width: none; min-height: 0; }
+.pwrap::-webkit-scrollbar { display: none; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+.tbl th { font-weight: 600; font-size: .9rem; color: #a8692c; text-align: right; padding: 4px 10px; position: sticky; top: 0; background: var(--cream); }
+.tbl td { padding: 5px 10px; text-align: right; border-top: 1.5px solid #3b24181f; font-variant-numeric: tabular-nums; }
+.tbl td:first-child, .tbl th:first-child { text-align: left; }
+.tbl .won { font-weight: 700; color: #c8742f; }
+.tbl .tot { font-weight: 700; }
+.tdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+/* the two ways to play, picked in the lobby */
+.modes { display: flex; gap: 10px; }
+.mode { flex: 1; font: inherit; cursor: pointer; display: grid; line-height: 1.15; padding: 7px 10px; border-radius: 16px; border: 3px solid #fff1dc44; background: #3b2418aa; color: var(--cream); transition: transform .14s var(--ease), background .2s, color .2s; }
+.mode b { font-size: clamp(1rem, 1.45vw, 1.45rem); font-weight: 600; }
+.mode span { font-size: clamp(.8rem, .95vw, 1rem); opacity: .85; }
+.mode.on { background: var(--cream); color: var(--choc); border-color: #e9b56c; box-shadow: 0 4px 0 #a8692c; }
+.mode:active { transform: translateY(2px); }
 </style>
 <style id="bigscreen">
 /* Bigger text so it reads from the back of the room */
@@ -142,14 +169,15 @@ h1 small { display: block; font-size: .3em; color: var(--pink); text-shadow: non
     <div class="plate"><div id="qr" class="qr"></div></div><div id="code" class="code"></div>
     <p class="small">Scan, or open<a id="link" style="display:block;white-space:nowrap;font-size:clamp(8px,.66vw,13px);margin-top:2px"></a></p><p id="net" class="small">Getting a room ready...</p></div>
   <div class="side r"><div id="tr" class="side"></div>
-    <div class="go"><button id="start" class="btn" disabled>Start baking</button><p>Everyone gets one cookie shape. When the oven pops out <b>your</b> shape, tap your phone fast. Faster taps score more. Wrong shape or burnt cookie? Points lost. First team to 15 wins!</p></div></div>
+    <div class="go"><div class="modes"><button class="mode on" data-m="a"><b>15 points</b><span>3 rounds</span></button><button class="mode" data-m="b"><b>50 points</b><span>1 round</span></button></div><button id="start" class="btn" disabled>Start baking</button><p>Everyone gets one cookie shape. When the oven pops out <b>your</b> shape, tap your phone fast. Faster taps score more. Wrong shape or burnt cookie? Points lost. Play 3 rounds to 15 points, or 1 round to 50!</p></div></div>
 </section>
 <section id="play" class="screen">
   <h1>Cookie Rush <span id="roundTxt"></span></h1>
   <div class="oven"><svg class="holly" viewBox="0 0 120 70"><path d="M60 40C40 10 14 8 2 22c12 2 12 14 24 12-4 12 10 14 14 22 6-6 14-10 20-16z" fill="#1f5a43"/><path d="M60 40c20-30 46-32 58-18-12 2-12 14-24 12 4 12-10 14-14 22-6-6-14-10-20-16z" fill="#2a7457"/><circle cx="52" cy="40" r="9" fill="#e2384f"/><circle cx="68" cy="42" r="9" fill="#c8243b"/><circle cx="60" cy="28" r="9" fill="#ff4d6a"/><circle cx="57" cy="25" r="3" fill="#fff9"/></svg><div class="knobs"><i></i><i></i><i></i><i></i></div><div id="window" class="window off"><div class="door"></div><span class="steam"></span><span class="steam"></span><span class="steam"></span><div id="timer"><i id="timeBar"></i></div><svg id="big" viewBox="0 0 100 100"></svg><div id="shapeName"></div></div></div>
   <div id="track" class="track"></div>
 </section>
-<section id="end" class="screen"><div class="card"><h2 id="winner"></h2><div id="podium" class="podium"></div><ol id="best"></ol><button id="again" class="btn">Bake again</button> <button id="certs" class="btn" style="background:linear-gradient(#fff1dc,#e9b56c);box-shadow:0 6px 0 #a8692c">Certificates</button></div></section>
+<section id="end" class="screen"><div class="card"><p id="roundLbl" class="rlbl"></p><h2 id="winner"></h2><div id="podium" class="podium"></div><ol id="best"></ol><p id="totals" class="totals"></p><button id="again" class="btn">Bake round 2</button> <button id="finish" class="btn" style="background:linear-gradient(#fff1dc,#e9b56c);box-shadow:0 6px 0 #a8692c">End game</button></div></section>
+<section id="final" class="screen"><div class="card fin"><h2 id="fwin"></h2><p id="fsub" class="fsub"></p><div class="fgrid"><div class="fleft"><div id="fpod" class="podium"></div><div><button id="certs" class="btn" style="background:linear-gradient(#fff1dc,#e9b56c);box-shadow:0 6px 0 #a8692c">Certificates</button> <button id="newgame" class="btn">New game</button></div></div><div class="fright"><table id="tteams" class="tbl"></table><div class="pwrap"><table id="tplayers" class="tbl"></table></div></div></div></div></section>
 <svg id="lights" viewBox="0 0 1600 56" preserveAspectRatio="none"></svg>
 <div id="banner"></div>
 <a href="../" class="icon-btn home" aria-label="Back to all games" title="All games"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5.5 9.5V20h13V9.5" fill="currentColor" fill-opacity=".18"/><path d="M10 20v-5.5h4V20"/><path d="M15.5 5.5V3.5h2.5v4.3"/></svg></a>

@@ -82,12 +82,13 @@ input { width: 100%; font: inherit; font-size: 1.3rem; padding: 9px 14px; border
       close: () => { live = false; $('status').textContent = 'The big screen closed the game.'; },
       data: d => {
         if (d.t === 'kicked') KIT.phoneKicked();
-        if (d.t === 'pause' || d.t === 'go' || d.t === 'end') KIT.phonePause(d.t === 'pause' && d.on);
+        if (d.t === 'pause' || d.t === 'go' || d.t === 'end' || d.t === 'final') KIT.phonePause(d.t === 'pause' && d.on);
         if (d.t === 'full') return $('msg').textContent = 'This bake is full (60 players).';
         if (d.t === 'hello') { document.documentElement.style.setProperty('--c', d.color); $('team').textContent = 'Team ' + d.team; $('shape').textContent = d.shape; $('art').innerHTML = art(d.shape); $('vJoin').classList.remove('on'); $('vPlay').classList.add('on'); if (d.live) { live = true; $('status').textContent = 'Watch the oven. Tap when YOUR shape pops out!'; } }
         if (d.t === 'go') { $('status').textContent = 'Get ready...'; setTimeout(() => { live = true; $('status').textContent = 'Watch the oven. Tap when YOUR shape pops out!'; KIT.buzz(150); }, 2700); }
         if (d.t === 'res') { if (d.ok) { pop('+' + d.pts, '#9ff0c4'); KIT.SFX.play('catch'); } else { pop('Oops!', '#ff8fa3'); KIT.buzz([60, 40, 60]); KIT.SFX.play('coal'); } }
-        if (d.t === 'end') { live = false; $('status').textContent = d.win ? 'Your team won!' : 'Great baking!'; if (d.win) KIT.SFX.play('win'); }
+        if (d.t === 'end') { live = false; $('status').textContent = d.win ? (d.more ? 'Your team won this round!' : 'Your team won!') : (d.more ? 'Great baking! Next round soon.' : 'Great baking!'); if (d.win) KIT.SFX.play('win'); }
+        if (d.t === 'final') { live = false; $('status').textContent = d.place === 1 ? 'Your team won the game!' : d.place ? 'Your team came ' + ['', '1st', '2nd', '3rd'][d.place] + ' overall. Great baking!' : 'Thanks for playing!'; if (d.place === 1) KIT.SFX.play('win'); }
       },
     });
   };

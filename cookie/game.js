@@ -1,12 +1,16 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
-// Cookie Rush: the oven pops out a random shape; only players holding that shape tap. 3 teams race to 15.
+// Cookie Rush: the oven pops out a random shape; only players holding that shape tap. 3 teams race to 15 (3 rounds) or to 50 (1 round).
 (() => {
   window.KIT_MAX = 60;
-  const { SFX, MUSIC, esc, rand } = KIT, $ = id => document.getElementById(id), GOAL = 15, OPEN = 2.5;
+  const { SFX, MUSIC, esc, rand } = KIT, $ = id => document.getElementById(id), OPEN = 2;   // a cookie stays out 2s; with the result (0.7s) and the gap (0.6-1.2s) a new cookie comes every 3.3-3.9s
   const TEAMS = [['Gingerbread', '#c8742f'], ['Sugarplum', '#b45cc7'], ['Peppermint', '#e2384f']].map(([name, c], i) => ({ name, c, i, score: 0 }));
-  const players = new Map(); let net, popN = 0, shown = new Set(), state = 'lobby', phase = 'wait', cur = null, showAt = 0, round = 0, n = 0, timer = 0, bag = [];
+  const players = new Map(); let net, popN = 0, shown = new Set(), state = 'lobby', phase = 'wait', cur = null, showAt = 0, round = 0, n = 0, timer = 0, bag = [], rounds = [];   // rounds: one record per finished round, for the totals
+  const MODES = { a: { goal: 15, rounds: 3 }, b: { goal: 50, rounds: 1 } }; let mode = MODES.a, GOAL = 15;   // the two ways to play, picked in the lobby
   const size = t => [...players.values()].filter(p => p.team === t).length;
+  const r1 = x => Math.round(x * 10) / 10, rname = i => (rounds.length > 4 ? 'R' : 'Round ') + (i + 1), rlabel = k => mode.rounds > 1 ? 'Round ' + k + ' of ' + mode.rounds : 'Race to ' + mode.goal;
+  // totals over every finished round: points added up; equal points go to the team that won more rounds
+  const standings = () => TEAMS.filter(t => rounds.some(r => r.n[t.i])).map(t => ({ ...t, tot: r1(rounds.reduce((s, r) => s + r.t[t.i], 0)), wins: rounds.filter(r => r.w === t.i).length })).sort((a, b) => b.tot - a.tot || b.wins - a.wins);
   const icon = (shape, fill = '#ffe9b8') => `<path d="${shapePath(shape)}" fill="${fill}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
   const cookie = shape => `<defs><radialGradient id="cg" cx="40%" cy="35%"><stop offset="0" stop-color="#f8d596"/><stop offset="1" stop-color="#c98a3e"/></radialGradient></defs>
     <circle cx="50" cy="50" r="48" fill="url(#cg)" stroke="#a8692c" stroke-width="2.5"/>${[[24, 30], [70, 26], [76, 66], [30, 74], [52, 86], [14, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#a8692c99"/>`).join('')}
@@ -79,9 +83,13 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
       w.appendChild(n); setTimeout(() => n.remove(), 1700); }
     send(p, { t: 'res', ok, pts: p.pts }); SFX.score(p.pts);
   }
+  // At least one burnt cookie every game, at a random moment: a random round and a random cookie (4th to 9th) are picked when the game
+  // starts, and if no burnt cookie has come out by then, that one is burnt. It also comes before any team can reach the goal, so it can't be missed.
+  let due = null, bn = 0;   // due: { r: round, c: cookie }; bn: burnt cookies so far this round
+  const owed = () => !!due && !bn && !rounds.some(r => r.b) && rounds.length + 1 === due.r && (round >= due.c || Math.max(...TEAMS.map(t => t.score)) + 3 >= GOAL);
   function pick() {
     // A shuffled bag of the shapes in play: each one comes out once before any repeats, so nobody's shape is skipped.
-    if (round > 3 && cur !== 'burnt' && Math.random() < .15) return 'burnt';   // decided first, so a burnt cookie never uses up a shape from the bag
+    if (round > 3 && cur !== 'burnt' && (Math.random() < .15 || owed())) { bn++; return 'burnt'; }   // decided first, so a burnt cookie never uses up a shape from the bag
     const heldNow = new Set([...players.values()].map(p => p.shape));   // never pull out a shape nobody holds any more
     bag = bag.filter(x => heldNow.has(x));
     if (!bag.length) bag = inUse.filter(x => heldNow.has(x)).sort(() => Math.random() - .5);
@@ -92,10 +100,10 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
   }
   function wait() {
     phase = 'wait'; cur = cur === 'burnt' ? null : cur; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = '';
-    players.forEach(p => { p.tapped = false; p.pts = 0; }); timer = KIT.after(rand(1200, 2300), show);
+    players.forEach(p => { p.tapped = false; p.pts = 0; }); timer = KIT.after(rand(600, 1200), show);
   }
   function show() {
-    round++; cur = pick(); if (cur !== 'burnt') shown.add(cur); phase = 'show'; showAt = KIT.now(); $('roundTxt').textContent = 'Cookie ' + round;
+    round++; cur = pick(); if (cur !== 'burnt') shown.add(cur); phase = 'show'; showAt = KIT.now(); $('roundTxt').textContent = rlabel(rounds.length + 1) + ' · Cookie ' + round;
     $('big').innerHTML = cur === 'burnt' ? burnt : cookie(cur); $('shapeName').textContent = cur === 'burnt' ? '' : cur;
     $('window').classList.remove('off'); $('big').classList.add('on'); SFX.play(cur === 'burnt' ? 'coal' : 'dab'); if (cur === 'burnt') setTimeout(() => KIT.shake(document.querySelector('.oven'), 12), 300);
     const bar = $('timeBar'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; requestAnimationFrame(() => { bar.style.transition = `transform ${OPEN}s linear`; bar.style.transform = 'scaleX(0)'; });
@@ -103,7 +111,8 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
     timer = KIT.after(OPEN * 1000, result);
   }
   function result() {
-    phase = 'result'; let won = null; const smallest = Math.max(1, Math.min(...TEAMS.map(t => size(t.i)).filter(Boolean)));
+    phase = 'result'; let won = null; players.forEach(p => { if (p.pts > 0) p.rp = (p.rp || 0) + p.pts; else if (p.pts < 0) p.rp = (p.rp || 0) - .5; });   // each player's own points, for the results table
+    const smallest = Math.max(1, Math.min(...TEAMS.map(t => size(t.i)).filter(Boolean)));
     TEAMS.forEach(t => {
       const m = [...players.values()].filter(p => p.team === t.i), holders = m.filter(p => p.shape === cur);
       const gain = holders.length ? holders.reduce((a, p) => a + Math.max(0, p.pts), 0) / holders.length : 0, loss = Math.min(2, m.filter(p => p.pts < 0).length * .5 * smallest / Math.max(1, m.length));   // a bigger team is not punished more for having more people
@@ -115,12 +124,13 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
     });
     if (won && TEAMS.some(t => t !== won && size(t.i) > 0 && t.score === won.score)) { won = null; banner('Tie! Keep baking!', 1600); }   // a tie at the top: the next cookies decide
     if (won && inUse.some(x => !shown.has(x) && [...players.values()].some(p => p.shape === x))) won = null;   // nobody wins before every shape in play has come out of the oven once
-    timer = KIT.after(1000, won ? end : wait);
+    timer = KIT.after(700, won ? end : wait);
   }
   function banner(t, ms) { const b = $('banner'); b.textContent = t; b.style.fontSize = String(t).length > 5 ? '6.5rem' : ''; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
   function begin() {
-    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); assign(); shown = new Set(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; send(p, { t: 'go' }); });
-    track(); $('lobby').classList.remove('on'); $('end').classList.remove('on'); $('play').classList.add('on'); state = 'count'; $('roundTxt').textContent = '';
+    bn = 0; if (!rounds.length) due = { r: 1 + Math.floor(Math.random() * mode.rounds), c: 4 + Math.floor(Math.random() * 6) };   // a new game: pick when its sure burnt cookie comes
+    KIT.track('cookie-round'); SFX.unlock(); KIT.clearAfter(); assign(); shown = new Set(); round = 0; cur = null; bag = []; TEAMS.forEach(t => t.score = 0); players.forEach(p => { p.best = 0; p.rp = 0; send(p, { t: 'go' }); });
+    track(); $('lobby').classList.remove('on'); $('end').classList.remove('on'); $('final').classList.remove('on'); $('play').classList.add('on'); state = 'count'; GOAL = mode.goal; $('roundTxt').textContent = rlabel(rounds.length + 1);
     [3, 2, 1].forEach((k, i) => KIT.after(i * 900, () => { banner(k, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('Bake!', 700); state = 'play'; SFX.play('start'); MUSIC.play('wish'); wait(); });
   }
@@ -130,17 +140,35 @@ window.KIT_LOBBY_SONG = 'wish'; // lobby music = this game's own carol
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${t.score}</b>${t.name}</div>`).join('');
     const best = [...players.values()].filter(p => p.best).sort((a, b) => a.best - b.best).slice(0, 3);
     $('best').innerHTML = '<li><b>Fastest fingers</b></li>' + best.map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span> (${p.shape}): ${p.best.toFixed(2)}s</li>`).join('');
-    $('certs').onclick = () => KIT.awards([{ award: 'Champion Team', name: 'Team ' + order[0].name, detail: 'Winners of Cookie Rush with ' + ((k => k + (k === 1 ? ' player' : ' players'))([...players.values()].filter(p => (p.team ?? p.t) === order[0].i).length)), tier: 0 }].concat(best.map((p, i) => ({ award: ['Best Baker', 'Silver Spatula', 'Bronze Whisk'][i], name: p.name, detail: `${p.best.toFixed(2)}s reaction with the ${p.shape} for Team ${TEAMS[p.team].name}`, tier: i }))), 'Cookie Rush');
-    $('end').classList.add('on'); KIT.confetti([order[0].c, '#ffe0a3', '#ff8fb1', '#fff']); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i }));
+    rounds.push({ w: order[0].i, b: bn, t: TEAMS.map(t => t.score), n: TEAMS.map(t => size(t.i)), p: [...players.values()].map(p => ({ id: p.id, name: p.name, team: p.team, v: r1(p.rp || 0) })) });
+    const more = rounds.length < mode.rounds; $('roundLbl').textContent = rlabel(rounds.length); $('again').textContent = 'Bake round ' + (rounds.length + 1); $('again').style.display = more ? '' : 'none';
+    $('finish').textContent = more ? 'End game' : 'Final results'; $('totals').style.display = mode.rounds > 1 ? '' : 'none';
+    $('totals').innerHTML = 'Total after ' + rounds.length + (rounds.length > 1 ? ' rounds: ' : ' round: ') + standings().map(t => `<span style="color:${t.c}">${t.name} ${t.tot}</span>`).join(', ');
+    $('end').classList.add('on'); KIT.confetti([order[0].c, '#ffe0a3', '#ff8fb1', '#fff']); players.forEach(p => send(p, { t: 'end', win: p.team === order[0].i, more: rounds.length < mode.rounds }));
   }
   $('lights').innerHTML = '<path d="' + Array.from({ length: 25 }, (_, i) => `${i ? 'L' : 'M'}${i * 66.7} ${8 + (i % 2) * 22}`).join('') + '" stroke="#1c0d07" stroke-width="3" fill="none"/>' + Array.from({ length: 24 }, (_, i) => `<circle cx="${i * 66.7 + 33}" cy="${30}" r="8" fill="${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]}" style="filter:drop-shadow(0 0 6px ${['#ff4d6a', '#ffd34d', '#3fd17a', '#4fb3ff'][i % 4]})"/>`).join('');
-  const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
-  $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute')); lobby();
+  function final() {
+    state = 'final'; $('end').classList.remove('on'); SFX.play('win');
+    const st = standings(), top = st.filter(t => t.tot === st[0].tot && t.wins === st[0].wins), R = rounds.length, rs = R > 1 ? ' rounds' : ' round';
+    $('fwin').innerHTML = top.length > 1 ? 'A tie: ' + top.map(t => `<span style="color:${t.c}">${t.name}</span>`).join(' and ') + '!' : `Team <span style="color:${st[0].c}">${st[0].name}</span> wins the game!`;
+    $('fsub').textContent = mode.rounds > 1 ? 'Total points after ' + R + rs : 'One round to ' + mode.goal + ' points';
+    $('fpod').innerHTML = [st[1], st[0], st[2]].map((t, k) => t ? `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${t.tot}</b>${t.name}</div>` : '').join('');
+    $('tteams').innerHTML = '<tr><th>Team</th>' + rounds.map((_, i) => `<th>${rname(i)}</th>`).join('') + '<th>Total</th></tr>' + st.map(t => `<tr><td><i class="tdot" style="background:${t.c}"></i>${t.name}</td>` + rounds.map(r => `<td class="${r.w === t.i ? 'won' : ''}">${r.n[t.i] ? r.t[t.i] : '–'}</td>`).join('') + `<td class="tot">${t.tot}</td></tr>`).join('');
+    const ppl = new Map(); rounds.forEach((r, i) => r.p.forEach(q => { const e = ppl.get(q.id) || { name: q.name, v: [] }; e.team = q.team; e.v[i] = q.v; ppl.set(q.id, e); }));   // everyone who played any round
+    const rows = [...ppl.values()].map(e => ({ ...e, tot: r1(e.v.reduce((s, x) => s + (x || 0), 0)) })).sort((a, b) => b.tot - a.tot);
+    $('tplayers').innerHTML = '<tr><th>Player</th>' + rounds.map((_, i) => `<th>${rname(i)}</th>`).join('') + '<th>Total</th></tr>' + rows.map(e => `<tr><td><i class="tdot" style="background:${TEAMS[e.team].c}"></i>${esc(e.name)}</td>` + rounds.map((_, i) => `<td>${e.v[i] === undefined ? '–' : e.v[i]}</td>`).join('') + `<td class="tot">${e.tot}</td></tr>`).join('');
+    $('certs').onclick = () => KIT.awards(top.map(t => ({ award: 'Champion Team', name: 'Team ' + t.name, detail: `Winners of Cookie Rush with ${t.tot} points over ${R}${rs}`, tier: 0 })).concat(rows.filter(e => e.tot > 0).slice(0, 3).map((e, i) => ({ award: ['Best Baker', 'Silver Spatula', 'Bronze Whisk'][i], name: e.name, detail: `${e.tot} points over ${R}${rs} for Team ${TEAMS[e.team].name}`, tier: i }))), 'Cookie Rush');
+    $('final').classList.add('on'); KIT.confetti([st[0].c, '#ffe0a3', '#ff8fb1', '#fff']);
+    players.forEach(p => { const k = st.findIndex(t => t.i === p.team); send(p, { t: 'final', place: top.some(t => t.i === p.team) ? 1 : k + 1 }); });
+  }
+  const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); $('final').classList.remove('on'); KIT.intro('Cookie Rush', 'WATCH THE OVEN', '#c8742f').then(begin); };
+  $('start').onclick = go; $('again').onclick = go; $('finish').onclick = final; $('newgame').onclick = () => { rounds = []; state = 'lobby'; $('final').classList.remove('on'); $('play').classList.remove('on'); $('lobby').classList.add('on'); lobby(); };   // back to the lobby: same players and teams, pick a game again
+  document.querySelectorAll('.mode').forEach(b => b.onclick = () => { mode = MODES[b.dataset.m]; document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x === b)); SFX.play('tick'); }); KIT.muteButton($('mute')); lobby();
   let barAt = null;   // the countdown bar freezes while paused
-  KIT.gameMenu({ voice: 'cookie', howTo: '<ol><li>Scan the code and type your name. You get a cookie shape, and every team gets the same shapes.</li><li>The oven on the big screen pops out one shape at a time.</li><li>Tap your phone only when YOUR shape comes out.</li><li>Points: tap within 0.8 seconds for 3, within 1.5 seconds for 2, later for 1. Your team gets the average of everyone holding that shape.</li><li>A wrong tap, or a tap on a burnt cookie, costs your team half a point, and everyone sees your name.</li><li>First team to 15 points wins.</li></ol>', players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' ? 'done' : 'idle',
+  KIT.gameMenu({ voice: 'cookie', howTo: '<ol><li>Scan the code and type your name. You get a cookie shape, and every team gets the same shapes.</li><li>The oven on the big screen pops out one shape at a time.</li><li>Tap your phone only when YOUR shape comes out.</li><li>Points: tap within 0.8 seconds for 3, within 1.5 seconds for 2, later for 1. Your team gets the average of everyone holding that shape.</li><li>A wrong tap, or a tap on a burnt cookie, costs your team half a point, and everyone sees your name.</li><li>Two ways to play, picked in the lobby: 3 rounds where the first team to 15 points wins each round, or 1 big round to 50 points.</li></ol>', players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'play' ? 'live' : state === 'end' || state === 'final' ? 'done' : 'idle',
     onPause: on => { players.forEach(p => send(p, { t: 'pause', on })); const bar = $('timeBar');
       if (on && phase === 'show') { barAt = new DOMMatrix(getComputedStyle(bar).transform).a; bar.style.transition = 'none'; bar.style.transform = `scaleX(${barAt})`; }
       else if (!on && barAt !== null) { void bar.offsetWidth; bar.style.transition = `transform ${OPEN * barAt}s linear`; bar.style.transform = 'scaleX(0)'; barAt = null; } },
-    restart: () => { barAt = null; phase = 'wait'; cur = null; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = ''; begin(); } });
-  window.__ck = { players, TEAMS, begin, get state() { return state; } };
+    restart: () => { if (state === 'final' || (state === 'end' && rounds.length >= mode.rounds)) rounds = []; barAt = null; phase = 'wait'; cur = null; $('window').classList.add('off'); $('big').classList.remove('on'); $('shapeName').textContent = ''; begin(); } });
+  window.__ck = { players, TEAMS, begin, get state() { return state; }, get rounds() { return rounds; } };
 })();

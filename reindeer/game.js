@@ -8,7 +8,7 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
   const TEAMS = [['Dasher', '#ff4d6a'], ['Comet', '#3fa9ff'], ['Blitzen', '#2fc27a'], ['Cupid', '#ffae2b']].map(([name, c], i) => ({ name, c, i, p: 0, v: 0, place: 0, phase: rand(0, 6) }));
   const players = new Map(), dust = [], flakes = [];
   const cv = $('cv'), g = cv.getContext('2d');
-  let state = 'lobby', net, sc = 1, ox = 0, oy = 0, T = 0, last = performance.now(), scroll = 0, raceT = 0, finished = 0, posT = 0, stretch = false;
+  let state = 'lobby', net, sc = 1, ox = 0, oy = 0, T = 0, last = performance.now(), scroll = 0, raceT = 0, finished = 0, posT = 0, stretch = false, rounds = [];   // rounds: one record per finished race, for the totals
 
   function resize() { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; sc = Math.min(cv.width / W, cv.height / H); ox = (cv.width - W * sc) / 2; oy = (cv.height - H * sc) / 2; }
   addEventListener('resize', resize); resize();
@@ -83,11 +83,14 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
   function fireworks() { for (let k = 0; k < 12; k++) setTimeout(() => { const x = rand(180, 1420), y = rand(70, 260), c = ['#ff4d6a', '#ffd34d', '#3fa9ff', '#2fc27a', '#ff8fd8', '#fff'][k % 6]; SFX.play('dab');
     for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, v = rand(150, 260); dust.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(2, 3.5), t: 0, life: rand(.8, 1.3), c }); } }, k * 260); }
   function banner(txt, ms) { const b = $('banner'); b.textContent = txt; b.style.fontSize = String(txt).length > 4 ? '6.5rem' : ''; b.style.whiteSpace = 'nowrap'; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
+  const PTS = [0, 4, 3, 2, 1], ord = k => ['', '1st', '2nd', '3rd', '4th'][k] || '', rname = i => (rounds.length > 4 ? 'R' : 'Round ') + (i + 1);
+  // totals over every finished race: 4/3/2/1 points for 1st to 4th; equal points go to more wins, then to more distance covered
+  const standings = () => TEAMS.filter(t => rounds.some(r => r.pl[t.i])).map(t => ({ ...t, tot: rounds.reduce((s, r) => s + PTS[r.pl[t.i]], 0), wins: rounds.filter(r => r.pl[t.i] === 1).length, dist: rounds.reduce((s, r) => s + r.d[t.i], 0) })).sort((a, b) => b.tot - a.tot || b.wins - a.wins || b.dist - a.dist);
   function begin() {
     KIT.track('reindeer-race'); SFX.unlock(); KIT.clearAfter(); state = 'count'; finished = 0; raceT = 0; stretch = false;
     TEAMS.forEach(t => { t.p = 0; t.v = 0; t.place = 0; t.n = size(t.i); t.top = []; });   // track length fixed at the start, so someone joining or leaving mid-race changes nothing
     players.forEach(p => { p.taps = 0; send(p, { t: 'go' }); });
-    $('lobby').classList.add('off'); $('end').classList.remove('on'); $('board').classList.add('on');
+    $('lobby').classList.add('off'); $('end').classList.remove('on'); $('final').classList.remove('on'); $('board').classList.add('on'); $('brnd').textContent = 'Round ' + (rounds.length + 1);
     [3, 2, 1].forEach((n, i) => KIT.after(i * 900, () => { banner(n, 700); SFX.play('tick'); }));
     KIT.after(2700, () => { banner('GO!', 700); state = 'race'; SFX.play('start'); MUSIC.speed = 1; MUSIC.play('jingle'); });
   }
@@ -97,14 +100,31 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
     $('winner').innerHTML = `<span style="color:${order[0].c}">${order[0].name}</span> wins!`;
     $('podium').innerHTML = [order[1], order[0], order[2]].map((t, k) => `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${[2, 1, 3][k]}</b>${t.name}</div>`).join('');
     $('fingers').innerHTML = '<li class="lilita" style="font-size:1.4rem">Fastest fingers</li>' + top(3).map(p => `<li><span style="color:${TEAMS[p.team].c}">${esc(p.name)}</span>: ${p.taps} taps</li>`).join('');
+    const live = order.filter(t => t.n || size(t.i));   // places count only teams with players
+    rounds.push({ pl: TEAMS.map(t => live.indexOf(t) + 1), d: TEAMS.map(t => Math.min(1, t.p)), p: [...players.values()].map(p => ({ id: p.id, name: p.name, team: p.team, v: p.taps })) });
+    $('roundLbl').textContent = 'Round ' + rounds.length; $('again').textContent = 'Race round ' + (rounds.length + 1);
+    $('totals').innerHTML = 'Points after ' + rounds.length + (rounds.length > 1 ? ' rounds: ' : ' round: ') + standings().map(t => `<span style="color:${t.c}">${t.name} ${t.tot}</span>`).join(', ');
     $('end').classList.add('on'); players.forEach(p => send(p, { t: 'end', place: order.indexOf(TEAMS[p.team]) + 1, taps: p.taps }));
-    $('certs').onclick = () => KIT.awards([{ award: 'Champion Team', name: 'Team ' + order[0].name, detail: 'Winners of Reindeer Race with ' + ((k => k + (k === 1 ? ' player' : ' players'))([...players.values()].filter(p => (p.team ?? p.t) === order[0].i).length)), tier: 0 }].concat(top(3).filter(p => p.taps).map((p, i) => ({ award: ['Fastest Fingers', 'Silver Hooves', 'Bronze Hooves'][i], name: p.name, detail: `${p.taps} taps for Team ${TEAMS[p.team].name}`, tier: i }))), 'Reindeer Race');
     for (let i = 0; i < 150; i++) dust.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(150, 280), r: rand(4, 8), t: 0, life: 4, c: TEAMS[i % 4].c, conf: true });
   }
   const top = n => [...players.values()].sort((a, b) => b.taps - a.taps).slice(0, n);
-  const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
-  $('start').onclick = go; $('again').onclick = go; KIT.muteButton($('mute'));
-  KIT.gameMenu({ voice: 'reindeer', howTo: "<ol><li>Scan the code and type your name. You join one of 4 reindeer teams.</li><li>When the race starts, tap your phone as fast as you can!</li><li>Every tap pushes your team's reindeer forward.</li><li>The race takes about half a minute, longer with more players. The first reindeer to the finish wins.</li></ol>", players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'race' ? 'live' : state === 'end' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: begin });
+  function final() {
+    state = 'final'; $('end').classList.remove('on'); $('board').classList.remove('on'); SFX.play('win');
+    const st = standings(), top = st.filter(t => t.tot === st[0].tot && t.wins === st[0].wins && t.dist === st[0].dist), R = rounds.length, rs = R > 1 ? ' rounds' : ' round';
+    $('fwin').innerHTML = top.length > 1 ? 'A tie: ' + top.map(t => `<span style="color:${t.c}">${t.name}</span>`).join(' and ') + '!' : `<span style="color:${st[0].c}">${st[0].name}</span> wins the game!`;
+    $('fsub').textContent = 'Points after ' + R + rs + ': 1st 4, 2nd 3, 3rd 2, 4th 1';
+    $('fpod').innerHTML = [st[1], st[0], st[2]].map((t, k) => t ? `<div style="background:${t.c};height:${[110, 150, 80][k]}px"><b>${t.tot}</b>${t.name}</div>` : '').join('');
+    $('tteams').innerHTML = '<tr><th>Team</th>' + rounds.map((_, i) => `<th>${rname(i)}</th>`).join('') + '<th>Points</th></tr>' + st.map(t => `<tr><td><i class="tdot" style="background:${t.c}"></i>${t.name}</td>` + rounds.map(r => `<td class="${r.pl[t.i] === 1 ? 'won' : ''}">${r.pl[t.i] ? ord(r.pl[t.i]) : '–'}</td>`).join('') + `<td class="tot">${t.tot}</td></tr>`).join('');
+    const ppl = new Map(); rounds.forEach((r, i) => r.p.forEach(q => { const e = ppl.get(q.id) || { name: q.name, v: [] }; e.team = q.team; e.v[i] = q.v; ppl.set(q.id, e); }));   // everyone who raced any round
+    const rows = [...ppl.values()].map(e => ({ ...e, tot: e.v.reduce((s, x) => s + (x || 0), 0) })).sort((a, b) => b.tot - a.tot);
+    $('tplayers').innerHTML = '<tr><th>Player (taps)</th>' + rounds.map((_, i) => `<th>${rname(i)}</th>`).join('') + '<th>Total</th></tr>' + rows.map(e => `<tr><td><i class="tdot" style="background:${TEAMS[e.team].c}"></i>${esc(e.name)}</td>` + rounds.map((_, i) => `<td>${e.v[i] === undefined ? '–' : e.v[i]}</td>`).join('') + `<td class="tot">${e.tot}</td></tr>`).join('');
+    $('certs').onclick = () => KIT.awards(top.map(t => ({ award: 'Champion Team', name: 'Team ' + t.name, detail: `Winners of Reindeer Race with ${t.tot} points over ${R}${rs}`, tier: 0 })).concat(rows.filter(e => e.tot > 0).slice(0, 3).map((e, i) => ({ award: ['Fastest Fingers', 'Silver Hooves', 'Bronze Hooves'][i], name: e.name, detail: `${e.tot} taps over ${R}${rs} for Team ${TEAMS[e.team].name}`, tier: i }))), 'Reindeer Race');
+    $('final').classList.add('on'); for (let i = 0; i < 150; i++) dust.push({ x: rand(0, W), y: rand(-300, 0), vx: rand(-30, 30), vy: rand(150, 280), r: rand(4, 8), t: 0, life: 4, c: st[i % st.length].c, conf: true });
+    players.forEach(p => { const k = st.findIndex(t => t.i === p.team); send(p, { t: 'final', place: top.some(t => t.i === p.team) ? 1 : k + 1 }); });
+  }
+  const go = () => { KIT.lobby.close(); $('end').classList.remove('on'); $('final').classList.remove('on'); KIT.intro('Reindeer Race', 'TAP TAP TAP!', '#ff4d7a').then(begin); };
+  $('start').onclick = go; $('again').onclick = go; $('finish').onclick = final; $('newgame').onclick = () => { rounds = []; go(); }; KIT.muteButton($('mute'));
+  KIT.gameMenu({ voice: 'reindeer', howTo: "<ol><li>Scan the code and type your name. You join one of 4 reindeer teams.</li><li>When the race starts, tap your phone as fast as you can!</li><li>Every tap pushes your team's reindeer forward.</li><li>The race takes about half a minute, longer with more players. The first reindeer to the finish wins.</li></ol>", players: () => [...players.values()].map(p => ({ id: p.id, name: p.name })), kick: id => { const p = players.get(id); if (!p) return; if (p.conn && net) net.kick(p.conn); else { players.delete(id); lobby(); KIT.lobby.set(players.size); } }, state: () => state === 'count' || state === 'race' ? 'live' : state === 'end' || state === 'final' ? 'done' : 'idle', onPause: on => players.forEach(p => send(p, { t: 'pause', on })), restart: () => { if (state === 'final') rounds = []; begin(); } });
 
   function step(dt) {
     T += dt;
@@ -187,5 +207,5 @@ window.KIT_LOBBY_SONG = 'jingle'; // lobby music = this game's own carol
   }
   lobby();
   (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(KIT.paused ? 0 : dt); draw(); requestAnimationFrame(loop); })(last);
-  window.__rr = { TEAMS, players, begin, get state() { return state; } };
+  window.__rr = { TEAMS, players, begin, get state() { return state; }, get rounds() { return rounds; } };
 })();

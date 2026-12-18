@@ -20,9 +20,21 @@ The code is in `shared/brand.js`.
 
 - **Snowball Fight** (`snowball/`): Team Holly vs Team Frost, up to 50 phones. Slide your thumb on the joystick to walk in any of 8 directions, and pull back on the big pad and let go to throw. Straight up the pad is straight at the other team, and the arrow shows where the snowball will go (a 75 degree wedge each side, with a little aim assist when an opponent is close to your line). The same controls work whether the phone is upright or sideways, with auto-rotate on or off. A hit stuns the other player and scores a point for your team. Snow mounds in the middle block shots, then grow back. The round lasts 90 seconds.
 - **Gift Grab** (`gift-grab/`): webcam hand tracking. Two players per 30-second turn move sacks with their hands to catch presents (+10), stars (+15), candy canes (+5) and gold presents (+50), and dodge the coal (-20). A leaderboard for the night is saved in the browser. If there is no camera, the mouse or touch moves the sacks.
-- **Reindeer Race** (`reindeer/`): up to 60 phones in 4 teams (Dasher, Comet, Blitzen, Cupid). Everyone taps their phone as fast as they can, and each tap pushes their team's reindeer forward. Progress is shared fairly by team size, so a small team isn't at a disadvantage. A race takes about 20 seconds and ends on a podium plus the fastest fingers. The finish line needs 150 taps per player, plus 6 more per 4 players in the room (60 players: 240 each), so a bigger party gets a longer race. Teams with more players need more taps in total. Each team's three best tappers (name and tap count) trail behind its sleigh.
-- **Cookie Rush** (`cookie/`): up to 60 phones in 3 teams (Gingerbread, Sugarplum, Peppermint). Each player gets one of 8 cookie shapes: Snowball, Star, Tree, Bell, Heart, Mitten, Present or Gingerbread. The oven on the big screen pops out a random shape, and only players holding that shape tap their phone. A tap under 0.8 seconds scores 3, under 1.5 seconds scores 2, and anything else in the window scores 1. Tapping the wrong shape, or a burnt cookie trap, costs the team 0.5. Points are averaged per shape-holder, so team size doesn't matter. First team to 15 wins.
+- **Reindeer Race** (`reindeer/`): up to 60 phones in 4 teams (Dasher, Comet, Blitzen, Cupid). Everyone taps their phone as fast as they can, and each tap pushes their team's reindeer forward. Progress is shared fairly by team size, so a small team isn't at a disadvantage. A race takes about 20 seconds and ends on a podium plus the fastest fingers. The finish line needs 150 taps per player, plus 6 more per 4 players in the room (60 players: 240 each), so a bigger party gets a longer race. Teams with more players need more taps in total. Each team's three best tappers (name and tap count) trail behind its sleigh. Play as many races as you like with the same teams (see Rounds below).
+- **Cookie Rush** (`cookie/`): up to 60 phones in 3 teams (Gingerbread, Sugarplum, Peppermint). Each player gets one of 8 cookie shapes: Snowball, Star, Tree, Bell, Heart, Mitten, Present or Gingerbread. The oven on the big screen pops out a random shape, and only players holding that shape tap their phone. A tap under 0.8 seconds scores 3, under 1.5 seconds scores 2, and anything else in the window scores 1. Tapping the wrong shape, or a burnt cookie trap, costs the team 0.5. Points are averaged per shape-holder, so team size doesn't matter. Pick in the lobby: 3 rounds where the first team to 15 wins each round, or 1 big round to 50. A cookie stays out 2 seconds and a new one comes every 3.3 to 3.9 seconds. Every game has at least one burnt cookie, in a random round at a random moment, on top of a 15% chance for each cookie from the 4th on.
 - **Christmas Bingo** (`bingo/`): up to 50 phones. A Christmas gumball machine on the big screen tumbles and drops one of 36 hand-drawn characters at a time, including Santa, Rudolph, a snowman, a nutcracker, a polar bear, a snowy owl and a gingerbread man. Every phone has its own 5x5 card of 25 characters with no free square. Phones are told each character the moment it is shown on the big screen, and a square can only be stamped once its character has dropped (tapping an uncalled one just shows "Not called yet!"). Players dab with Christmas stamps. The host checks every BINGO call, and a wrong call freezes that player for 15 seconds. First line wins round 1, then the full card. The big screen shows everything dropped so far and a "One away!" list. Balls come out on their own, one every 10 seconds, with a "Next ball in Ns" countdown on the big screen. The host can pause, or drop the next ball straight away.
+
+## Rounds and the combined result (Cookie Rush and Reindeer Race)
+
+1. **Cookie Rush:** in the lobby, pick **15 points, 3 rounds** or **50 points, 1 round**, then press Start baking. **Reindeer Race:** play as many rounds as you like.
+2. After each round, the results card shows that round's winner and the running total, with **Bake round 2** / **Race round 2** (same teams, next round) and **End game**. After the last Cookie Rush round the button says **Final results**. Anyone who joins late goes into the smallest team.
+3. **End game** shows the overall winner and a podium of the totals, a team table with each team's result in every round, a player table with what each person scored in every round and their total (it scrolls when there are many players), **Certificates** for the whole game (the Champion Team plus the top 3 players) and **New game**. Reindeer Race starts again from round 1 with the same players; Cookie Rush goes back to the lobby (same players and teams) so you can pick 3 rounds or 1 round again.
+4. Every phone shows its team's overall place.
+
+How the totals work:
+
+- **Cookie Rush:** each team's round points are added up. Equal totals go to the team that won more rounds. A player's own points are 3, 2 or 1 for each tap on their shape, minus 0.5 for each wrong tap.
+- **Reindeer Race:** each race gives points by place: 1st 4, 2nd 3, 3rd 2, 4th 1. Equal points go to the team with more wins, then to the team that covered more distance. A player's number is their taps.
 
 ## Pause, restart and exit
 
@@ -54,8 +66,8 @@ The big screen asks the browser not to sleep while a game is open (the four phon
 Every winner screen has a **Certificates** button. It makes certificates for the top players, which you can download as a PNG or print on landscape A4. Each one has the award, the player's name and score, a gold, silver or bronze seal, and the party date (the day it's made). The awards are:
 
 - Snowball Fight: Snowball Sharpshooter
-- Reindeer Race: Fastest Fingers
-- Cookie Rush: Best Baker
+- Reindeer Race: Champion Team, then Fastest Fingers, Silver Hooves and Bronze Hooves (most taps over the whole game)
+- Cookie Rush: Champion Team, then Best Baker, Silver Spatula and Bronze Whisk (most points over the whole game)
 - Gift Grab: Gift Grabber
 - Bingo: Line Legend and Bingo Champion
 
@@ -111,10 +123,10 @@ Phones drop off wifi all the time (screen locks, wifi blips). Firebase's "remove
 ## How the points work (the same text is in each game's How to play)
 
 **Cookie Rush**
-- A correct tap earns points by speed: 3 points within 0.8 seconds of the cookie appearing, 2 within 1.5 seconds, 1 after that (the cookie stays out 2.5 seconds).
+- A correct tap earns points by speed: 3 points within 0.8 seconds of the cookie appearing, 2 within 1.5 seconds, 1 after that (the cookie stays out 2 seconds).
 - The team gets the average of the points of everyone holding that shape (people who did not tap count 0), not the total. So a bigger team gains nothing extra.
 - A wrong tap or a burnt-cookie tap costs the team 0.5 per person, a little less in a team bigger than the smallest one, and at most 2 per round. Scores never go below 0.
-- The team's change is rounded to one decimal. First to 15 wins, but never before every shape in play has come out once.
+- The team's change is rounded to one decimal. First to 15 (or 50 in the 1-round game) wins the round, but never before every shape in play has come out once.
 - Every team holds the same shapes (as many as the smallest team has players, up to 8).
 
 **Reindeer Race**
